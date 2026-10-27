@@ -1,19 +1,30 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Search, SlidersHorizontal, X } from "lucide-react";
-import { Input } from "../components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
-import { Wordmark, BlossomCorner } from "../components/ui/decor";
+import { Blossom } from "../components/ui/decor";
+import { SectionHeading, TextBox } from "../components/v3/paper";
+import { BlogPost } from "../components/v3/BlogPost";
+import { creator } from "../data/creator";
 import { ReviewCard } from "../components/ReviewCard";
 import { PlatformIcon } from "../components/PlatformIcon";
 import { fetchReviews } from "../lib/api";
 import { TIERS, getTier, getTierColor, getTierLabel, compareReviewsByRank } from "../lib/tier";
-import { ReviewsDataSkeleton } from "../components/ui/skeleton";
 import { usePageTitle } from "../hooks/usePageTitle";
 
 const SORTS = ["recent", "oldest", "standing", "score-desc", "score-asc", "a-z"];
 const VERDICTS = ["all", "recommended", "avoid"];
 const TIER_SLUG = { "★": "favorite", "S+": "splus", "S": "s", "A": "a", "B": "b", "C": "c", "D": "d", "F": "f" };
+
+const VIEW_KEY = "patepic-reviews-view";
+
+const readView = () => {
+  try {
+    return localStorage.getItem(VIEW_KEY) === "list" ? "list" : "cards";
+  } catch {
+    return "cards";
+  }
+};
 
 const parseTiers = (param) => {
   const slugs = param.split(",");
@@ -34,6 +45,11 @@ export default function Reviews() {
   const [loading, setLoading] = useState(true);
   const [params, setParams] = useSearchParams();
   const [mobileFilters, setMobileFilters] = useState(false);
+  const [view, setView] = useState(readView);
+  const chooseView = (next) => {
+    setView(next);
+    try { localStorage.setItem(VIEW_KEY, next); } catch { /* the choice just isn't remembered */ }
+  };
 
   useEffect(() => {
     if (openedFromRestoredTab() && window.location.search) setParams({}, { replace: true });
@@ -125,168 +141,133 @@ export default function Reviews() {
   const activeCount = (platformFiltered ? 1 : 0) + selectedGenres.length + (tierFiltered ? 1 : 0) + (query ? 1 : 0) + (verdict !== "all" ? 1 : 0);
 
   return (
-    <div>
-      <div className="relative pb-20 md:pb-28">
-        <section className="relative pt-12 lg:pt-16">
-          <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <Wordmark text="Reviews" tag="every review" className="wordmark text-6xl sm:text-7xl lg:text-8xl text-charcoal-brown" tagClassName="text-charcoal-brown/70" />
-            <p className="mt-5 max-w-xl mx-auto text-sm sm:text-base leading-relaxed text-charcoal-brown">
-              Every game I've finished, written up in full. Filter by verdict,
-              platform, genre or tier. Newest reviews show first unless you change the order.
-            </p>
-            <p className="mt-2 min-h-[1.5em] text-sm sm:text-base leading-relaxed text-charcoal-brown">
-              {latestReview?.date && (
-                <>
-                  The latest one is{" "}
-                  <Link to={`/reviews/${latestReview.slug}`} className="hl underline decoration-pink decoration-2 underline-offset-4">{latestReview.title}</Link>
-                  , from {latestReview.date}.
-                </>
-              )}
-            </p>
+    <div className="v3-pageroot">
+      <SectionHeading as="h1" className="v3-page-title flipin d2">Reviews</SectionHeading>
+      <TextBox name={creator.name} className="v3-intro flipin d3">
+        Every game I've finished, written up in full.
+        {latestReview?.date && (
+          <> The latest one is <Link to={`/reviews/${latestReview.slug}`} className="v3-link">{latestReview.title}</Link>, from {latestReview.date}.</>
+        )}
+      </TextBox>
+
+      <section className="v3-section v3-menu-panel flipin d4">
+        <Blossom detailed className="phc-blossom v3-panel-blossom text-mango-yellow" />
+        <div className="v3-fields">
+          <label className="v3-field v3-search">
+            <Search className="w-4 h-4" aria-hidden="true" />
+            <input placeholder="Search reviews…" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search reviews" />
+          </label>
+          <Select value={verdict} onValueChange={setVerdict}>
+            <SelectTrigger aria-label="Verdict" className="v3-field v3-select"><SelectValue /></SelectTrigger>
+            <SelectContent className="v3-select-menu">
+              <SelectItem value="all">All verdicts</SelectItem>
+              <SelectItem value="recommended">✓ Recommended</SelectItem>
+              <SelectItem value="avoid">✕ Avoid</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select value={selectedGenres[0] ?? "all"} onValueChange={(v) => setSelectedGenres(v === "all" ? [] : [v])}>
+            <SelectTrigger aria-label="Genre" className="v3-field v3-select"><SelectValue placeholder="All genres" /></SelectTrigger>
+            <SelectContent className="v3-select-menu">
+              <SelectItem value="all">All genres</SelectItem>
+              {GENRES.map((g) => <SelectItem key={g} value={g}>{g}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          <Select value={sort} onValueChange={setSort}>
+            <SelectTrigger aria-label="Sort order" className="v3-field v3-select"><SelectValue /></SelectTrigger>
+            <SelectContent className="v3-select-menu">
+              <SelectItem value="recent">Newest first</SelectItem>
+              <SelectItem value="oldest">Oldest first</SelectItem>
+              <SelectItem value="standing">Best ranked</SelectItem>
+              <SelectItem value="score-desc">Highest score</SelectItem>
+              <SelectItem value="score-asc">Lowest score</SelectItem>
+              <SelectItem value="a-z">A → Z</SelectItem>
+            </SelectContent>
+          </Select>
+          <button type="button" onClick={() => setMobileFilters(!mobileFilters)} className="v3-field v3-filters-toggle" aria-expanded={mobileFilters}>
+            <SlidersHorizontal className="w-4 h-4" aria-hidden="true" /> Filters
+            {activeCount > 0 && <span className="v3-count-badge">{activeCount}</span>}
+          </button>
+        </div>
+
+        <div className={`v3-filter-rows${mobileFilters ? " is-open" : ""}`}>
+          <div className="v3-chips" role="group" aria-label="Filter by tier">
+            <span className="v3-lbl">Tier</span>
+            {TIERS.map((tier) => {
+              const on = tierFiltered && selectedTiers.includes(tier);
+              return (
+                <button key={tier} type="button" onClick={() => toggleTier(tier)} aria-pressed={on} aria-label={getTierLabel(tier)} title={getTierLabel(tier)}
+                  style={{ "--c": getTierColor(tier) }} className={`v3-chip-tier${on ? " is-on" : ""}`}>
+                  {tier}
+                </button>
+              );
+            })}
           </div>
-        </section>
-
-        <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
-          <div className="game-panel p-5 sm:p-7 corner-ticks">
-            <BlossomCorner />
-            <div className="relative flex flex-col md:flex-row gap-3">
-              <div className="relative flex-1">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-charcoal-brown/85" />
-                <Input placeholder="Search reviews…" value={query} onChange={(e) => setQuery(e.target.value)}
-                  className="pl-11 h-12 bg-white border-honey text-charcoal-brown placeholder:text-charcoal-brown/70 focus-visible:!ring-pink focus-visible:border-pink" />
-              </div>
-              <Select value={verdict} onValueChange={setVerdict}>
-                <SelectTrigger aria-label="Verdict" className="md:w-44 h-12 bg-white border-honey text-charcoal-brown"><SelectValue /></SelectTrigger>
-                <SelectContent className="bg-white border-honey text-charcoal-brown">
-                  <SelectItem value="all">All verdicts</SelectItem>
-                  <SelectItem value="recommended">✓ Recommended</SelectItem>
-                  <SelectItem value="avoid">✕ Avoid</SelectItem>
-                </SelectContent>
-              </Select>
-              <Select value={selectedGenres[0] ?? "all"} onValueChange={(v) => setSelectedGenres(v === "all" ? [] : [v])}>
-                <SelectTrigger aria-label="Genre" className="md:w-44 h-12 bg-white border-honey text-charcoal-brown"><SelectValue placeholder="All genres" /></SelectTrigger>
-                <SelectContent className="bg-white border-honey text-charcoal-brown">
-                  <SelectItem value="all">All genres</SelectItem>
-                  {GENRES.map((g) => <SelectItem key={g} value={g}>{g}</SelectItem>)}
-                </SelectContent>
-              </Select>
-              <Select value={sort} onValueChange={setSort}>
-                <SelectTrigger aria-label="Sort order" className="md:w-44 h-12 bg-white border-honey text-charcoal-brown"><SelectValue /></SelectTrigger>
-                <SelectContent className="bg-white border-honey text-charcoal-brown">
-                  <SelectItem value="recent">Newest first</SelectItem>
-                  <SelectItem value="oldest">Oldest first</SelectItem>
-                  <SelectItem value="standing">Best ranked</SelectItem>
-                  <SelectItem value="score-desc">Highest score</SelectItem>
-                  <SelectItem value="score-asc">Lowest score</SelectItem>
-                  <SelectItem value="a-z">A → Z</SelectItem>
-                </SelectContent>
-              </Select>
-              <button onClick={() => setMobileFilters(!mobileFilters)}
-                className="md:hidden pill pill-outline h-12 px-5 text-sm">
-                <SlidersHorizontal className="w-4 h-4" /> Filters
-                {activeCount > 0 && <span className="ml-1 px-2 py-0.5 rounded-full bg-charcoal-brown text-white text-sm">{activeCount}</span>}
-              </button>
-            </div>
-
-            <div className={`relative mt-6 flex-wrap xl:flex-nowrap justify-between gap-x-8 gap-y-6 ${mobileFilters ? "flex" : "hidden md:flex"}`}>
-              <div>
-                <p className="eyebrow mb-3">Platform</p>
-                <div className="flex gap-1 flex-wrap" role="group" aria-label="Filter by platform">
-                  {PLATFORMS.map((platform) => {
-                    const on = !platformFiltered || pickedPlatforms.includes(platform);
-                    return (
-                      <button
-                        key={platform}
-                        type="button"
-                        onClick={() => togglePlatform(platform)}
-                        aria-pressed={platformFiltered && on}
-                        aria-label={platform}
-                        title={platform}
-                        className={`platform-chip${platformFiltered ? (on ? " is-on" : " is-off") : ""}`}
-                      >
-                        <PlatformIcon platform={platform} />
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-              <div>
-                <p className="eyebrow mb-3">Tiers</p>
-                <div className="flex gap-1.5 flex-wrap sm:flex-nowrap" role="group" aria-label="Filter by tier">
-                  {TIERS.map((tier) => {
-                    const on = selectedTiers.includes(tier);
-                    return (
-                      <button
-                        key={tier}
-                        type="button"
-                        onClick={() => toggleTier(tier)}
-                        aria-pressed={on}
-                        aria-label={getTierLabel(tier)}
-                        title={getTierLabel(tier)}
-                        style={{ "--tier-color": getTierColor(tier) }}
-                        className={`h-9 min-w-9 px-2 rounded-full grid place-items-center text-[13px] font-extrabold text-charcoal-brown border-2 transition-colors ${
-                          on ? "bg-[var(--tier-color)] border-tier-ink text-tier-ink" : "bg-white border-[color-mix(in_srgb,var(--tier-color)_62%,var(--color-tier-ink))] hover:bg-[color-mix(in_srgb,var(--tier-color)_30%,var(--color-soft-white))]"
-                        }`}
-                      >
-                        {tier}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 lg:mt-16">
-          <div className="mb-6 min-h-9 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-charcoal-brown/85">
-              {loading ? "Loading reviews…" : (
-                filtered.length === 0 ? "No reviews to show" : <>Showing {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, filtered.length)} of {filtered.length} reviews</>
-              )}
-            </p>
+          <div className="v3-chips" role="group" aria-label="Filter by platform">
+            <span className="v3-lbl">Platform</span>
+            {PLATFORMS.map((platform) => {
+              const on = platformFiltered && pickedPlatforms.includes(platform);
+              return (
+                <button key={platform} type="button" onClick={() => togglePlatform(platform)} aria-pressed={on} className={`v3-chip-platform${on ? " is-on" : ""}`}>
+                  <PlatformIcon platform={platform} />
+                  {platform}
+                </button>
+              );
+            })}
             {(activeCount > 0 || sort !== "recent") && (
-              <button onClick={clearAll} className="pill pill-outline h-9 px-4 text-sm">
-                <X className="w-3 h-3" /> Clear filters
-              </button>
+              <button type="button" onClick={clearAll} className="v3-clear">Clear all <X className="w-3.5 h-3.5" aria-hidden="true" /></button>
             )}
           </div>
+        </div>
+      </section>
 
-          {loading ? (
-            <ReviewsDataSkeleton />
-          ) : filtered.length === 0 ? (
-            <div className="border border-honey bg-white p-12 text-center">
-              <p className="display-heading text-2xl text-charcoal-brown mb-2">No reviews match those filters.</p>
-              <p className="mt-6 text-sm text-charcoal-brown/85 italic">Try changing or clearing the filters.</p>
+      <div className="v3-count-row">
+        <span>{loading ? "Loading reviews…" : <><b>{filtered.length}</b> {filtered.length === 1 ? "review" : "reviews"}</>}</span>
+        <span className="v3-toggle" role="group" aria-label="View">
+          {["cards", "list"].map((v) => (
+            <button key={v} type="button" aria-pressed={view === v} className={view === v ? "is-on" : undefined} onClick={() => chooseView(v)}>
+              {v === "cards" ? "Cards" : "List"}
+            </button>
+          ))}
+        </span>
+      </div>
+
+      {loading ? (
+        <div className="v3-card-grid" aria-label="Loading reviews">
+          {Array.from({ length: 8 }, (_, i) => <div key={i} className="v3-skel aspect-[5/8]" />)}
+        </div>
+      ) : filtered.length === 0 ? (
+        <TextBox name={creator.name} className="v3-intro">
+          No reviews match those filters. Try changing or <button type="button" onClick={clearAll} className="v3-link">clearing them</button>.
+        </TextBox>
+      ) : (
+        <>
+          {view === "cards" ? (
+            <div className="v3-card-grid">
+              {paginated.map((r, i) => (
+                <div key={r.slug} className={`flipin d${(i % 6) + 1}`}><ReviewCard review={r} /></div>
+              ))}
             </div>
           ) : (
-            <>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-xs sm:max-w-none mx-auto">
-                {paginated.map((r) => <ReviewCard key={r.slug} review={r} />)}
-              </div>
-
-              {totalPages > 1 && (
-                <div className="mt-12 flex items-center justify-center gap-3 flex-wrap">
-                  <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}
-                    className="pill pill-outline h-9 px-4 text-sm disabled:opacity-30">← Prev</button>
-                  <div className="flex gap-1">
-                    {Array.from({ length: totalPages }, (_, i) => i + 1).filter((p) => p === 1 || p === totalPages || Math.abs(p - page) <= 1)
-                      .reduce((acc, p, idx, arr) => { if (idx > 0 && p - arr[idx - 1] > 1) acc.push("…"); acc.push(p); return acc; }, [])
-                      .map((p, i) => p === "…" ? (
-                        <span key={`e-${i}`} className="h-9 w-9 flex items-center justify-center text-sm text-charcoal-brown">…</span>
-                      ) : (
-                        <button key={p} onClick={() => setPage(p)}
-                          className={`h-9 w-9 rounded-md text-sm font-bold transition-colors ${page === p ? "bg-charcoal-brown text-white" : "bg-white border border-honey text-charcoal-brown"}`}>{p}</button>
-                      ))}
-                  </div>
-                  <button onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page === totalPages}
-                    className="pill pill-outline h-9 px-4 text-sm disabled:opacity-30">Next →</button>
-                </div>
-              )}
-            </>
+            <div className="v3-read">
+              {paginated.map((r) => <BlogPost key={r.slug} review={r} />)}
+            </div>
           )}
-        </section>
-      </div>
+
+          {totalPages > 1 && (
+            <nav className="v3-pager" aria-label="Pages">
+              <button type="button" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1} className="v3-pg is-arrow" aria-label="Previous page">◀</button>
+              {Array.from({ length: totalPages }, (_, i) => i + 1).filter((p) => p === 1 || p === totalPages || Math.abs(p - page) <= 1)
+                .reduce((acc, p, idx, arr) => { if (idx > 0 && p - arr[idx - 1] > 1) acc.push("…"); acc.push(p); return acc; }, [])
+                .map((p, i) => p === "…" ? (
+                  <span key={`e-${i}`} className="v3-pg-gap">…</span>
+                ) : (
+                  <button key={p} type="button" onClick={() => setPage(p)} aria-current={page === p ? "page" : undefined} className={`v3-pg${page === p ? " is-on" : ""}`}>{p}</button>
+                ))}
+              <button type="button" onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page === totalPages} className="v3-pg is-arrow" aria-label="Next page">▶</button>
+            </nav>
+          )}
+        </>
+      )}
     </div>
   );
 }
