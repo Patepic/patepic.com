@@ -15,6 +15,8 @@ import { usePageTitle } from "../hooks/usePageTitle";
 
 // Flip on when streaming again.
 const SHOW_LIVE_CTA = false;
+// Flip on when uploading again.
+const SHOW_LATEST_VIDEO = false;
 
 const HERO_SPARKLES = [
   ["hero-sparkle-1", "text-mango-yellow"], ["hero-sparkle-2", null], ["hero-sparkle-3", null],
@@ -79,7 +81,7 @@ export default function Home() {
         </section>
       )}
 
-      {(videosLoading || latestVideo) && (
+      {SHOW_LATEST_VIDEO && (videosLoading || latestVideo) && (
         <>
           <div className="mt-24 mb-20 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <div className="max-w-md mx-auto">
