@@ -19,7 +19,7 @@ export function useScrollReveal(rootRef) {
 
     const seen = new WeakSet();
     const tag = () => {
-      root.querySelectorAll("section:not(.hero)").forEach((el) => {
+      root.querySelectorAll("section:not(.hero):not(.v3-section)").forEach((el) => {
         if (seen.has(el) || el.getAttribute("data-reveal") === "in") return;
         seen.add(el);
         if (el.getBoundingClientRect().top < window.innerHeight) return;
