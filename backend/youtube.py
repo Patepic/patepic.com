@@ -10,7 +10,7 @@ import httpx
 
 logger = logging.getLogger(__name__)
 
-YOUTUBE_CHANNEL_ID = "UCe06wovCKUw5WeGB53hbyEg"
+YOUTUBE_CHANNEL_ID = "UCahKkSPFYLTz_NK-Hp9q1dw"
 
 SUCCESS_TTL_SECONDS = 45 * 60
 FAILURE_TTL_SECONDS = 5 * 60

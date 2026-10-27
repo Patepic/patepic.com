@@ -13,6 +13,9 @@ import { ArrowUpRight, ArrowDown, BookOpen, Play, Sparkle, Trophy } from "lucide
 import { useMemo } from "react";
 import { usePageTitle } from "../hooks/usePageTitle";
 
+// Flip on when streaming again.
+const SHOW_LIVE_CTA = false;
+
 const HERO_SPARKLES = [
   ["hero-sparkle-1", "text-mango-yellow"], ["hero-sparkle-2", null], ["hero-sparkle-3", null],
   ["hero-sparkle-4", "text-pink-dusty"], ["hero-sparkle-5", "text-sky"], ["hero-sparkle-6", null],
@@ -51,11 +54,13 @@ export default function Home() {
           </div>
           <p className="hero-tagline">Reviewer · Streamer · VTuber</p>
 
-          <a href={creator.pixie.url} target="_blank" rel="noopener noreferrer" className="hero-cta mt-8">
-            <span className="hero-cta-bg" aria-hidden="true" />
-            <span className="hero-cta-icon" aria-hidden="true"><Play className="w-5 h-5" fill="currentColor" /></span>
-            <span className="hero-cta-label">Watch on Pixie</span>
-          </a>
+          {SHOW_LIVE_CTA && (
+            <a href={creator.twitch.url} target="_blank" rel="noopener noreferrer" className="hero-cta mt-8">
+              <span className="hero-cta-bg" aria-hidden="true" />
+              <span className="hero-cta-icon" aria-hidden="true"><Play className="w-5 h-5" fill="currentColor" /></span>
+              <span className="hero-cta-label">Watch me live</span>
+            </a>
+          )}
 
           <SocialRow className="hero-follow mt-7" />
         </div>
@@ -82,7 +87,7 @@ export default function Home() {
                 text="Latest Video"
                 className="wordmark text-4xl sm:text-5xl text-charcoal-brown"
               />
-              <p className="mt-2 text-sm text-charcoal-brown/70">My newest upload on {creator.pixie.url ? "the Pixie channel" : "the channel"}.</p>
+              <p className="mt-2 text-sm text-charcoal-brown/70">My newest upload on the channel.</p>
             </div>
           </div>
 

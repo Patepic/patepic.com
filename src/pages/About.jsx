@@ -229,7 +229,7 @@ export default function About() {
             className="wordmark text-4xl sm:text-5xl text-charcoal-brown"
           />
           <div
-            className={`mt-10 grid grid-cols-1 gap-6 ${creator.pixie.url ? "md:grid-cols-3" : "md:grid-cols-2"}`}
+            className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2"
           >
             <WatchCard
               href={creator.twitch.url}
@@ -245,15 +245,6 @@ export default function About() {
               title={`YouTube · ${creator.youtube.handle}`}
               body="My main channel. No new uploads for now."
             />
-            {creator.pixie.url && (
-              <WatchCard
-                href={creator.pixie.url}
-                color="var(--color-charcoal-brown)"
-                Icon={Youtube}
-                title={`YouTube · ${creator.pixie.handle || creator.pixie.name}`}
-                body="My second channel, where new videos are going up."
-              />
-            )}
           </div>
         </div>
       </section>

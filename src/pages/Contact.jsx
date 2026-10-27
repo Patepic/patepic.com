@@ -138,9 +138,6 @@ export default function Contact() {
 
           <ChannelTile href={creator.twitch.url} color="var(--color-charcoal-brown)" Icon={Twitch} title={`Twitch · ${creator.twitch.handle}`} body="Live streams and the schedule." />
           <ChannelTile href={creator.youtube.url} color="var(--color-charcoal-brown)" Icon={Youtube} title={`YouTube · ${creator.youtube.handle}`} body="My main channel." />
-          {creator.pixie.url && (
-            <ChannelTile href={creator.pixie.url} color="var(--color-charcoal-brown)" Icon={Youtube} title={`YouTube · ${creator.pixie.handle || creator.pixie.name}`} body="My second channel, with the newest videos." />
-          )}
         </div>
       </section>
     </div>

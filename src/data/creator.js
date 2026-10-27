@@ -11,15 +11,9 @@ const base = {
     handle: "@patepic",
     url: "https://youtube.com/@patepic",
   },
-
-  pixie: {
-    name: "Pixie",
-    handle: "@PixieTheHiddenTrack",
-    url: "https://www.youtube.com/@PixieTheHiddenTrack",
-  },
 };
 
 export const creator = {
   ...base,
-  youtubeChannels: [base.youtube, base.pixie].filter((c) => c.url),
+  youtubeChannels: [base.youtube],
 };
