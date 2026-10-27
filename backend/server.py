@@ -136,17 +136,6 @@ class ReviewUpdate(BaseModel):
     imageCreditUrl: Optional[str] = None
     awards: Optional[List[AwardIn]] = None
 
-class NowPlayingIn(BaseModel):
-    model_config = ConfigDict(extra="ignore")
-
-    title: str = Field(..., min_length=1, max_length=200)
-    cover_url: str = Field("", max_length=1024)
-    platform: str = Field("", max_length=60)
-    note: str = Field("", max_length=120)
-    imageCredit: str = Field("", max_length=120)
-    imageCreditUrl: str = Field("", max_length=1024)
-
-
 class LoginIn(BaseModel):
     email: EmailStr
     password: str
@@ -224,17 +213,6 @@ async def unique_slug(base: str, exclude_slug: Optional[str] = None) -> str:
         suffix += 1
 
 
-def same_title(a: Optional[str], b: Optional[str]) -> bool:
-    norm = lambda v: re.sub(r"[^a-z0-9]+", "", (v or "").lower())
-    return bool(norm(a)) and norm(a) == norm(b)
-
-
-async def clear_now_playing_if_reviewed(title: str) -> None:
-    current = await db.settings.find_one({"_id": "now_playing"})
-    if current and same_title(current.get("title"), title):
-        await db.settings.delete_one({"_id": "now_playing"})
-
-
 def url_variants(url: str) -> list[str]:
     bare = (url or "").strip().split("://", 1)[-1]
     return [bare, f"https://{bare}", f"http://{bare}"]
@@ -250,8 +228,6 @@ async def delete_image_if_unused(url: Optional[str]) -> bool:
         return False
     variants = url_variants(url)
     if await db.reviews.find_one({"cover_url": {"$in": variants}}, {"_id": 1}):
-        return False
-    if await db.settings.find_one({"_id": "now_playing", "cover_url": {"$in": variants}}, {"_id": 1}):
         return False
     return await asyncio.to_thread(delete_image_by_url, full_url(url))
 
@@ -380,12 +356,8 @@ async def share_image(slug: str):
 
 @api_router.get("/now-playing")
 async def now_playing(request: Request):
-    doc = await db.settings.find_one({"_id": "now_playing"}, {"_id": 0})
-    if doc:
-        data = {**doc, "source": "manual"}
-    else:
-        game = await get_playing_game(TWITCH_HANDLE)
-        data = {**game, "platform": "", "note": "Live on Twitch now", "source": "twitch"} if game else None
+    game = await get_playing_game(TWITCH_HANDLE)
+    data = {**game, "note": "Live on Twitch now"} if game else None
     body = json.dumps(data, separators=(",", ":"), sort_keys=True)
     etag = '"' + hashlib.sha1(body.encode()).hexdigest() + '"'
     headers = {"Cache-Control": "no-cache", "ETag": etag}
@@ -447,11 +419,6 @@ async def me(admin=Depends(require_admin)):
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024
 
 
-@api_router.delete("/admin/upload")
-async def admin_discard_upload(url: str = Query(...), admin=Depends(require_admin)):
-    return {"deleted": await delete_image_if_unused(url)}
-
-
 @api_router.post("/admin/upload")
 async def admin_upload(
     admin=Depends(require_admin),
@@ -485,7 +452,6 @@ async def create_review(payload: ReviewIn, admin=Depends(require_admin)):
         }
     )
     await db.reviews.insert_one(doc)
-    await clear_now_playing_if_reviewed(doc["title"])
     if doc.get("isFeatured"):
         await clear_other_featured(slug)
     return serialize_review(doc)
@@ -523,36 +489,9 @@ async def update_review(slug: str, payload: ReviewUpdate, admin=Depends(require_
     )
 
     doc = await db.reviews.find_one({"slug": new_slug}, {"_id": 0})
-    if doc and "title" in updates:
-        await clear_now_playing_if_reviewed(doc["title"])
     if "cover_url" in updates and old_cover and url_variants(old_cover)[0] != url_variants(updates["cover_url"] or "")[0]:
         await delete_image_if_unused(old_cover)
     return doc
-
-
-@api_router.get("/admin/now-playing")
-async def admin_get_now_playing(admin=Depends(require_admin)):
-    return await db.settings.find_one({"_id": "now_playing"}, {"_id": 0})
-
-
-@api_router.put("/admin/now-playing")
-async def admin_set_now_playing(payload: NowPlayingIn, admin=Depends(require_admin)):
-    doc = {k: v.strip() for k, v in payload.model_dump().items()}
-    doc["updated_at"] = now_iso()
-    previous = await db.settings.find_one({"_id": "now_playing"}) or {}
-    await db.settings.update_one({"_id": "now_playing"}, {"$set": doc}, upsert=True)
-    old_cover = previous.get("cover_url") or ""
-    if old_cover and url_variants(old_cover)[0] != url_variants(doc["cover_url"])[0]:
-        await delete_image_if_unused(old_cover)
-    return doc
-
-
-@api_router.delete("/admin/now-playing")
-async def admin_clear_now_playing(admin=Depends(require_admin)):
-    previous = await db.settings.find_one({"_id": "now_playing"}) or {}
-    await db.settings.delete_one({"_id": "now_playing"})
-    await delete_image_if_unused(previous.get("cover_url"))
-    return {"cleared": True}
 
 
 @api_router.delete("/admin/reviews/{slug}")

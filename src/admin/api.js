@@ -47,23 +47,3 @@ export const adminUploadImage = async (file, onProgress) => {
   });
   return data;
 };
-
-export const adminDiscardUpload = async (url) => {
-  const { data } = await api.delete("/admin/upload", { params: { url } });
-  return data;
-};
-
-export const adminGetNowPlaying = async () => {
-  const { data } = await api.get("/admin/now-playing");
-  return data || null;
-};
-
-export const adminSetNowPlaying = async (payload) => {
-  const { data } = await api.put("/admin/now-playing", payload);
-  return data;
-};
-
-export const adminClearNowPlaying = async () => {
-  const { data } = await api.delete("/admin/now-playing");
-  return data;
-};

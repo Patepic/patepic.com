@@ -14,7 +14,6 @@ import {
   ArrowUpRight,
   Clock,
   Trophy,
-  Hourglass,
   LogOut,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -51,10 +50,6 @@ import {
   adminUpdateReview,
   adminDeleteReview,
   adminUploadImage,
-  adminGetNowPlaying,
-  adminSetNowPlaying,
-  adminClearNowPlaying,
-  adminDiscardUpload,
   errorMessage,
 } from "./api";
 import { AWARDS_START_YEAR, getYearFromDate } from "@/lib/year";
@@ -240,8 +235,6 @@ const paginated = useMemo(() => {
           </button>
         </div>
       </div>
-
-      <NowPlayingPanel />
 
       <div className="relative mb-6">
         <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-charcoal-brown/65" />
@@ -1187,160 +1180,3 @@ const AwardsEditor = ({ items, onChange, onAdd, onRemove, usedAwards }) => (
     )}
   </div>
 );
-
-const emptyNowPlaying = { title: "", cover_url: "", platform: "", note: "", imageCredit: "", imageCreditUrl: "" };
-
-function NowPlayingPanel() {
-  const [form, setForm] = useState(emptyNowPlaying);
-  const [saved, setSaved] = useState(null);
-  const [busy, setBusy] = useState(false);
-  const [uploading, setUploading] = useState(false);
-  const fileInput = useRef(null);
-  const lastUpload = useRef(null);
-
-  useEffect(() => {
-    adminGetNowPlaying()
-      .then((data) => {
-        if (data) {
-          setSaved(data);
-          setForm({ ...emptyNowPlaying, ...data });
-        }
-      })
-      .catch((e) => toast.error(errorMessage(e)));
-  }, []);
-
-  const set = (key, value) => setForm((f) => ({ ...f, [key]: value }));
-  const dirty = !saved
-    ? Boolean(form.title.trim())
-    : ["title", "cover_url", "platform", "note", "imageCredit", "imageCreditUrl"].some((k) => (form[k] || "") !== (saved[k] || ""));
-
-  const upload = async (e) => {
-    const file = e.target.files?.[0];
-    if (fileInput.current) fileInput.current.value = "";
-    if (!file) return;
-    setUploading(true);
-    try {
-      const res = await adminUploadImage(file);
-      const previous = form.cover_url;
-      set("cover_url", res.url);
-      if (previous && previous === lastUpload.current && previous !== saved?.cover_url) {
-        adminDiscardUpload(previous).catch(() => {});
-      }
-      lastUpload.current = res.url;
-    } catch (err) {
-      toast.error(errorMessage(err));
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const save = async () => {
-    setBusy(true);
-    try {
-      const data = await adminSetNowPlaying(form);
-      setSaved(data);
-      setForm({ ...emptyNowPlaying, ...data });
-      toast.success(`Now playing: ${data.title}`);
-    } catch (e) {
-      toast.error(errorMessage(e));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const clear = async () => {
-    setBusy(true);
-    try {
-      await adminClearNowPlaying();
-      setSaved(null);
-      setForm(emptyNowPlaying);
-      toast.success("Now playing cleared");
-    } catch (e) {
-      toast.error(errorMessage(e));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const cover = form.cover_url ? (form.cover_url.startsWith("http") ? form.cover_url : `https://${form.cover_url}`) : null;
-
-  return (
-    <section className="rounded-2xl border border-charcoal-brown/15 bg-white p-5 sm:p-6 mb-8" data-testid="admin-now-playing">
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <div className="flex items-center gap-2">
-          <Hourglass className="w-4 h-4 text-charcoal-brown" />
-          <h2 className="font-display text-xl text-charcoal-brown">Now playing</h2>
-          <span className="text-xs text-charcoal-brown/70">
-            {saved ? "Showing on the homepage" : "Not set (shows your Twitch game while you're live)"}
-          </span>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-[7rem_1fr] gap-5">
-        <div className="w-28 aspect-[4/3] rounded-md overflow-hidden border border-charcoal-brown/15 bg-charcoal-brown/5 grid place-items-center">
-          {cover ? <img src={cover} alt="" className="w-full h-full object-cover" /> : <ImageIcon className="w-6 h-6 text-charcoal-brown/55" />}
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="space-y-1.5">
-            <Label className="text-xs text-charcoal-brown/85">Game title *</Label>
-            <Input value={form.title} onChange={(e) => set("title", e.target.value)} placeholder="Game title" className="h-10 bg-white border-charcoal-brown/15 text-charcoal-brown" />
-          </div>
-          <div className="space-y-1.5">
-            <Label className="text-xs text-charcoal-brown/85">Platform</Label>
-            <Input value={form.platform} onChange={(e) => set("platform", e.target.value)} placeholder="Platform" className="h-10 bg-white border-charcoal-brown/15 text-charcoal-brown" />
-          </div>
-          <div className="space-y-1.5">
-            <Label className="text-xs text-charcoal-brown/85">Progress note</Label>
-            <Input value={form.note} onChange={(e) => set("note", e.target.value)} maxLength={120} placeholder="Where you are in the game (optional)" className="h-10 bg-white border-charcoal-brown/15 text-charcoal-brown" />
-          </div>
-          <div className="space-y-1.5">
-            <Label className="text-xs text-charcoal-brown/85">Cover</Label>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => fileInput.current?.click()}
-                disabled={uploading}
-                className="inline-flex items-center gap-2 h-10 px-4 rounded-full bg-white border border-charcoal-brown/15 hover:border-honey text-sm text-charcoal-brown/90 shrink-0 disabled:opacity-50"
-              >
-                <Upload className="w-4 h-4" /> {uploading ? "Uploading…" : "Upload"}
-              </button>
-              <input ref={fileInput} type="file" accept="image/*" onChange={upload} className="hidden" />
-              <Input value={form.cover_url} onChange={(e) => set("cover_url", e.target.value)} placeholder="…or paste an image URL" className="h-10 bg-white border-charcoal-brown/15 text-charcoal-brown" />
-            </div>
-          </div>
-          <div className="space-y-1.5">
-            <Label className="text-xs text-charcoal-brown/85">Image credit</Label>
-            <Input value={form.imageCredit} onChange={(e) => set("imageCredit", e.target.value)} maxLength={120} placeholder="Artist name (optional)" data-testid="admin-now-playing-credit" className="h-10 bg-white border-charcoal-brown/15 text-charcoal-brown" />
-          </div>
-          <div className="space-y-1.5">
-            <Label className="text-xs text-charcoal-brown/85">Artist link</Label>
-            <Input value={form.imageCreditUrl} onChange={(e) => set("imageCreditUrl", e.target.value)} placeholder="https://… (optional)" data-testid="admin-now-playing-credit-url" className="h-10 bg-white border-charcoal-brown/15 text-charcoal-brown" />
-          </div>
-        </div>
-      </div>
-
-      <div className="flex flex-wrap items-center justify-end gap-2 mt-5">
-        {saved && (
-          <button
-            type="button"
-            onClick={clear}
-            disabled={busy}
-            className="inline-flex items-center gap-2 h-10 px-4 rounded-full bg-white border border-charcoal-brown/15 hover:border-honey text-sm text-charcoal-brown/90 disabled:opacity-50"
-          >
-            <XIcon className="w-4 h-4" /> Clear
-          </button>
-        )}
-        <button
-          type="button"
-          onClick={save}
-          disabled={busy || uploading || !form.title.trim() || !dirty}
-          className="inline-flex items-center gap-2 h-10 px-5 rounded-full bg-charcoal-brown text-white filter hover:brightness-90 text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed"
-        >
-          <Save className="w-4 h-4" /> Save
-        </button>
-      </div>
-      <p className="text-xs text-charcoal-brown/70 mt-3">Clears itself when you publish a review with the same title.</p>
-    </section>
-  );
-}

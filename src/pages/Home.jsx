@@ -33,9 +33,7 @@ export default function Home() {
     () => [...reviews].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).filter((r) => r.slug !== goldStandard?.slug).slice(0, 3),
     [reviews, goldStandard],
   );
-  const nowPlayingRaw = useNowPlaying();
-  const sameTitle = (a, b) => a.toLowerCase().replace(/[^a-z0-9]+/g, "") === b.toLowerCase().replace(/[^a-z0-9]+/g, "");
-  const nowPlaying = nowPlayingRaw && !reviews.some((r) => sameTitle(r.title || "", nowPlayingRaw.title)) ? nowPlayingRaw : null;
+  const nowPlaying = useNowPlaying();
   if (error) return <HomeDataState title="Could not load reviews" />;
 
 
