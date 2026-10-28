@@ -933,3 +933,32 @@ textarea.v3-in { resize: vertical; min-height: 120px; }
 
 @media (max-width: 839px) { .v3-contact { grid-template-columns: 1fr; } }
 @media (max-width: 559px) { .v3-letter-row { grid-template-columns: 1fr; margin-right: 0; } .v3-letter-title { margin-right: 70px; } }
+
+/* ---------- Guidelines ---------- */
+.v3-intro-wide { max-width: 640px; }
+/* tier key: sticker on the left, meaning on the right */
+.v3-key { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+.v3-key-row { position: relative; display: grid; grid-template-columns: 76px minmax(0, 1fr); border: 3px solid var(--ink); border-radius: 14px; background: color-mix(in srgb, var(--tier) 16%, var(--paper)); box-shadow: var(--paper-shadow); }
+.v3-key-sticker { display: grid; place-items: center; border-right: 3px solid var(--ink); border-radius: 11px 0 0 11px; background: var(--tier); }
+.v3-key-sticker span { font-size: 2rem; line-height: 1; color: #fff; }
+.v3-key-body { padding: 10px 14px 12px; }
+.v3-key-body h3 { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0; font-size: 1rem; font-weight: 900; }
+.v3-key-body h3 .pc-rarity { font-size: 1rem; }
+.v3-key-body p { margin: 4px 0 0; font-size: 0.86rem; font-weight: 600; line-height: 1.5; color: color-mix(in srgb, var(--ink) 85%, transparent); }
+
+/* principles: numbered, slightly tilted pastel notes; the row gap keeps badges off the row above */
+.v3-rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 34px 18px; margin: 30px 0 0; padding: 0; list-style: none; }
+.v3-rule { --tilt: -1deg; position: relative; padding: 28px 14px 14px; border: 3px solid var(--ink); border-radius: 10px; background: var(--c); box-shadow: var(--paper-shadow); rotate: var(--tilt); }
+.v3-rule:nth-child(2n) { --tilt: 1deg; }
+.v3-rule-num { position: absolute; top: -18px; left: 12px; display: grid; place-items: center; width: 38px; height: 38px; border: 3px solid var(--ink); border-radius: 50%; background: var(--color-mango-yellow); color: #fff; font-size: 1.15rem; -webkit-text-stroke-width: 4px; text-shadow: none; }
+.v3-rule h3 { margin: 0; font-size: 1rem; font-weight: 900; }
+.v3-rule p { margin: 6px 0 0; font-size: 0.86rem; font-weight: 600; line-height: 1.5; }
+
+.v3-box.v3-quote { max-width: 620px; margin: 56px auto 0; padding: 26px 24px 28px; text-align: center; font-size: 1.3rem; font-weight: 900; line-height: 1.45; }
+
+@media (max-width: 767px) {
+  .v3-key { grid-template-columns: 1fr; }
+  .v3-rules { grid-template-columns: 1fr; }
+}
+@media (min-width: 768px) and (max-width: 979px) { .v3-rules { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.v3-key-row:has(.v3-panel-blossom) .v3-key-body h3 { padding-right: 34px; }
