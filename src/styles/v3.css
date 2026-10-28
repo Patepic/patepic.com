@@ -893,3 +893,43 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
   .v3-watch { grid-template-columns: 1fr; }
   .v3-tattle dl div { grid-template-columns: 92px minmax(0, 1fr); }
 }
+
+/* ---------- Contact ---------- */
+.v3-contact { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; align-items: start; margin-top: 30px; }
+/* the form as a letter on lined paper with a stamp */
+.v3-letter { position: relative; padding: 20px 22px 18px; border: 3px solid var(--ink); border-radius: 12px; box-shadow: 0 6px 0 color-mix(in srgb, var(--ink) 33%, transparent); background: repeating-linear-gradient(#fffdf6 0 31px, #b1dff766 31px 32px); }
+.v3-letter-stamp { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 58px; height: 68px; border: 3px dashed var(--color-pink); border-radius: 4px; background: #fff; rotate: 6deg; }
+.v3-letter-stamp svg { width: 36px; }
+.v3-letter-title { margin: 0 0 10px; font-size: 1.6rem; color: var(--color-mango-yellow); }
+.v3-letter label { display: block; margin-top: 12px; }
+.v3-letter label > span { display: flex; justify-content: space-between; font-size: 0.7rem; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-chestnut-brown); }
+.v3-letter label em { font-style: normal; letter-spacing: 0; }
+.v3-letter label em.is-over { color: #d0505e; }
+.v3-letter-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-right: 70px; }
+.v3-in { display: block; width: 100%; margin-top: 6px; padding: 10px 12px; border: 3px solid var(--ink); border-radius: 10px; background: #fff; color: var(--ink); font: 700 0.9rem "Nunito", sans-serif; }
+.v3-in::placeholder { color: color-mix(in srgb, var(--ink) 55%, transparent); }
+.v3-in:focus { outline: 3px solid var(--color-pink); outline-offset: 2px; }
+textarea.v3-in { resize: vertical; min-height: 120px; }
+.v3-field-error { display: block; margin-top: 4px; font-weight: 800; font-size: 0.78rem; color: #d0505e; }
+.v3-letter-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+.v3-letter-foot small { font-weight: 700; color: color-mix(in srgb, var(--ink) 63%, transparent); }
+.v3-btn:disabled { opacity: 0.45; cursor: not-allowed; translate: none; }
+
+/* sent: a sealed envelope */
+.v3-sent { padding: 26px 10px; text-align: center; }
+.v3-envelope { position: relative; width: 180px; height: 120px; margin: 0 auto; overflow: hidden; border: 3px solid var(--ink); border-radius: 8px; background: #fffdf6; box-shadow: 0 6px 0 color-mix(in srgb, var(--ink) 33%, transparent); }
+.v3-envelope-flap { position: absolute; left: 0; right: 0; top: 0; height: 64px; background: var(--ink); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.v3-envelope-flap::after { content: ""; position: absolute; inset: 0 4px 5px; background: var(--color-blush); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.v3-envelope-seal { position: absolute; left: 50%; top: 46px; width: 36px; translate: -50% 0; }
+.v3-sent .v3-h { margin-top: 18px; }
+.v3-sent-box { max-width: 420px; margin: 16px auto 0; text-align: left; }
+
+.v3-contact-side { display: grid; gap: 16px; }
+.v3-direct { margin: 0; }
+.v3-direct div { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 10px; padding: 7px 0; border-top: 2px dashed color-mix(in srgb, var(--ink) 13%, transparent); font-size: 0.86rem; }
+.v3-direct dt { padding-top: 2px; font-size: 0.68rem; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-chestnut-brown); }
+.v3-direct dd { margin: 0; font-weight: 800; }
+.v3-watch.is-stacked { grid-template-columns: 1fr; margin-top: 0; gap: 16px; }
+
+@media (max-width: 839px) { .v3-contact { grid-template-columns: 1fr; } }
+@media (max-width: 559px) { .v3-letter-row { grid-template-columns: 1fr; margin-right: 0; } .v3-letter-title { margin-right: 70px; } }
