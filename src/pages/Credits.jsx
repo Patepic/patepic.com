@@ -2,8 +2,8 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { useReviews } from "../hooks/useReviews";
-import { Skeleton } from "../components/ui/skeleton";
-import { Wordmark } from "../components/ui/decor";
+import { SectionHeading, TextBox } from "../components/v3/paper";
+import { creator } from "../data/creator";
 import { PlatformIcon } from "../components/PlatformIcon";
 import { PrideFlags } from "../components/PrideFlags";
 import { usePageTitle } from "../hooks/usePageTitle";
@@ -16,7 +16,7 @@ const CreditName = ({ name, url }) => {
   const href = safeUrl(url);
   if (!href) return <span>{name}</span>;
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="underline decoration-pink decoration-2 underline-offset-4">
+    <a href={href} target="_blank" rel="noopener noreferrer" className="v3-link">
       {name} <ArrowUpRight className="inline w-4 h-4 align-[-0.15em]" aria-hidden="true" />
     </a>
   );
@@ -64,114 +64,81 @@ export default function Credits() {
   const pageArtists = artists.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   return (
-    <div className="relative">
-      <section className="relative pt-12 lg:pt-16">
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <Wordmark text="Credits" tag="the people behind the art" className="wordmark text-6xl sm:text-7xl lg:text-8xl text-charcoal-brown" tagClassName="text-charcoal-brown/70" />
-          <p className="mt-5 max-w-xl mx-auto text-sm sm:text-base leading-relaxed text-charcoal-brown">
-            I didn't make the art on this site. Most of it is official game art or other people's work, and
-            the only images that are mine are screenshots from my own gameplay. These are the artists whose
-            work I'm using, with links to where you can find more of it.
-          </p>
+    <div className="v3-pageroot">
+      <SectionHeading as="h1" className="v3-page-title flipin d2">Credits</SectionHeading>
+      <TextBox name={creator.name} className="v3-intro v3-intro-wide flipin d3">
+        I didn't make the art on this site. Most of it is official game art or other people's work, and the only images
+        that are mine are screenshots from my own gameplay. These are the artists whose work I'm using, with links to where
+        you can find more of it.
+      </TextBox>
+
+      <div className="v3-bill flipin d4">
+        <h2 className="v3-act">Site art</h2>
+        <div className="v3-credit">
+          <span className="v3-credit-who"><CreditName name="Caz Wolf" url="https://cazwolf.itch.io/" /></span>
+          <span className="v3-credit-dots" aria-hidden="true" />
+          <div className="v3-credit-what">
+            Pixel art for the console icons and the pride flags
+            <div className="v3-credit-icons">
+              {["GameCube", "Game Boy", "Switch", "SNES"].map((platform) => <PlatformIcon key={platform} platform={platform} />)}
+              <PrideFlags />
+            </div>
+          </div>
         </div>
-      </section>
 
-      <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 pb-16 md:pb-24 space-y-8">
-        <section className="dex-panel">
-          <h2 className="dex-title">Site art</h2>
-          <dl>
-            <div className="dex-row dex-row-stack">
-              <dt className="min-w-0 break-words font-bold text-charcoal-brown"><CreditName name="Caz Wolf" url="https://cazwolf.itch.io/" /></dt>
-              <dd className="min-w-0 text-sm leading-relaxed text-charcoal-brown">
-                <span className="text-charcoal-brown/70">Pixel art used for</span> the console icons and the pride flags
-                <div className="mt-2 flex flex-wrap items-center gap-2">
-                  {["GameCube", "Game Boy", "Switch", "SNES"].map((platform) => (
-                    <PlatformIcon key={platform} platform={platform} />
-                  ))}
-                  <PrideFlags />
-                </div>
-              </dd>
-            </div>
-          </dl>
-        </section>
-
-        <section className="dex-panel">
-          <h2 className="dex-title">Review images</h2>
-          {loading ? (
-            <div className="space-y-3" aria-label="Loading credits">
-              <Skeleton className="h-[1.42rem] w-full" />
-              <Skeleton className="h-[1.42rem] w-4/5" />
-              <Skeleton className="h-[1.42rem] w-3/5" />
-            </div>
-          ) : artists.length === 0 ? (
-            <p className="text-sm text-charcoal-brown/90">
-              I'm still adding these. Each review will credit the artist of its image as I go.
-            </p>
-          ) : (
-            <>
-              <dl>
-                {pageArtists.map(({ name, url, perImageLinks, games }) => {
-                  const isOpen = expandedArtists.has(name.toLowerCase());
-                  return (
-                    <div key={name} className="dex-row dex-row-stack">
-                      <dt className="min-w-0 break-words font-bold text-charcoal-brown"><CreditName name={name} url={url} /></dt>
-                      <dd className="min-w-0 text-sm leading-relaxed text-charcoal-brown">
-                        {games.length === 1 ? (
-                          <span>
-                            <span className="text-charcoal-brown/70">Artwork used on</span>{" "}
-                            <Link to={`/reviews/${games[0].slug}`} className="hover:text-pink transition-colors">{games[0].title}</Link>
-                          </span>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => toggleArtist(name.toLowerCase())}
-                            aria-expanded={isOpen}
-                            className="inline-flex items-center gap-1 text-charcoal-brown/70 hover:text-pink transition-colors"
-                          >
-                            Artwork used on {games.length} reviews
-                            <ChevronDown className={`w-4 h-4 transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`} aria-hidden="true" />
-                          </button>
-                        )}
-                        {games.length > 1 && (
-                          <div
-                            inert={!isOpen}
-                            className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
-                          >
-                          <ul className="min-h-0 overflow-hidden pt-2 space-y-1.5">
+        <h2 className="v3-act">Review images</h2>
+        {loading ? (
+          <div className="v3-skel h-32" aria-label="Loading credits" />
+        ) : artists.length === 0 ? (
+          <p className="text-center font-bold">I'm still adding these. Each review will credit the artist of its image as I go.</p>
+        ) : (
+          <>
+            {pageArtists.map(({ name, url, perImageLinks, games }) => {
+              const isOpen = expandedArtists.has(name.toLowerCase());
+              return (
+                <div key={name} className="v3-credit">
+                  <span className="v3-credit-who"><CreditName name={name} url={url} /></span>
+                  <span className="v3-credit-dots" aria-hidden="true" />
+                  <div className="v3-credit-what">
+                    {games.length === 1 ? (
+                      <>Artwork used on <Link to={`/reviews/${games[0].slug}`} className="v3-game">{games[0].title}</Link></>
+                    ) : (
+                      <>
+                        <button type="button" onClick={() => toggleArtist(name.toLowerCase())} aria-expanded={isOpen} className="v3-credit-toggle">
+                          Artwork used on {games.length} reviews
+                          <ChevronDown className={`w-4 h-4 transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`} aria-hidden="true" />
+                        </button>
+                        <div className={`v3-credit-drawer${isOpen ? " is-open" : ""}`} inert={!isOpen}>
+                          <ul className="v3-credit-list">
                             {games.map((game) => (
-                              <li key={game.slug} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-                                <Link to={`/reviews/${game.slug}`} className="hover:text-pink transition-colors">{game.title}</Link>
+                              <li key={game.slug}>
+                                <Link to={`/reviews/${game.slug}`} className="v3-game">{game.title}</Link>
                                 {perImageLinks && safeUrl(game.imageCreditUrl) && (
-                                  <a
-                                    href={safeUrl(game.imageCreditUrl)}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    aria-label={`Image source for ${game.title}`}
-                                    className="inline-flex items-center gap-0.5 text-xs text-charcoal-brown/70 hover:text-pink transition-colors"
-                                  >
+                                  <a href={safeUrl(game.imageCreditUrl)} target="_blank" rel="noopener noreferrer" aria-label={`Image source for ${game.title}`} className="v3-credit-source">
                                     Image source <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                                   </a>
                                 )}
                               </li>
                             ))}
                           </ul>
-                          </div>
-                        )}
-                      </dd>
-                    </div>
-                  );
-                })}
-              </dl>
-              {totalPages > 1 && (
-                <div className="mt-6 flex items-center justify-center gap-3">
-                  <button onClick={() => setPage(page - 1)} disabled={page === 1} className="pill pill-outline h-9 px-4 text-sm disabled:opacity-30">← Prev</button>
-                  <span className="text-sm font-bold text-charcoal-brown">{page} / {totalPages}</span>
-                  <button onClick={() => setPage(page + 1)} disabled={page === totalPages} className="pill pill-outline h-9 px-4 text-sm disabled:opacity-30">Next →</button>
+                        </div>
+                      </>
+                    )}
+                  </div>
                 </div>
-              )}
-            </>
-          )}
-        </section>
+              );
+            })}
+            {totalPages > 1 && (
+              <nav className="v3-pager" aria-label="Pages">
+                <button type="button" onClick={() => setPage(page - 1)} disabled={page === 1} className="v3-pg is-arrow" aria-label="Previous page">◀</button>
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                  <button key={p} type="button" onClick={() => setPage(p)} aria-current={page === p ? "page" : undefined} className={`v3-pg${page === p ? " is-on" : ""}`}>{p}</button>
+                ))}
+                <button type="button" onClick={() => setPage(page + 1)} disabled={page === totalPages} className="v3-pg is-arrow" aria-label="Next page">▶</button>
+              </nav>
+            )}
+          </>
+        )}
       </div>
     </div>
   );
