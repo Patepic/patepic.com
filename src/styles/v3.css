@@ -716,3 +716,41 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
   .v3-tier-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
   .v3-mini-name { height: calc(4 * 1.2em); font-size: 0.78rem; }
 }
+
+/* ---------- ◀ year ▶ picker (Awards, Year in Gaming) ---------- */
+.v3-ypick { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 28px; perspective: 600px; }
+.v3-yarrow { display: grid; place-items: center; width: 44px; height: 44px; border: 3px solid var(--ink); border-radius: 50%; background: var(--color-mango-yellow); color: var(--ink); box-shadow: 0 3px 0 var(--ink); transition: translate 0.2s; }
+.v3-yarrow:hover:not(:disabled) { translate: 0 -2px; }
+.v3-yarrow:disabled { opacity: 0.35; cursor: default; }
+.v3-year { min-width: 120px; padding: 6px 16px 8px; text-align: center; font-size: 1.8rem; color: #fff; background: var(--color-pink); border: 3px solid var(--ink); border-radius: 14px; -webkit-text-stroke: 4px var(--ink); text-shadow: none; box-shadow: 0 4px 0 var(--ink); }
+.v3-ysub { margin-top: 8px; text-align: center; font-weight: 800; font-size: 0.85rem; color: color-mix(in srgb, var(--ink) 69%, transparent); }
+
+/* ---------- Awards: a paper panel per game, its badges pinned on ---------- */
+.v3-award-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 26px; align-items: start; }
+.v3-award { position: relative; padding: 14px; border: 3px solid var(--ink); border-radius: 14px; background: var(--paper); box-shadow: var(--paper-shadow); }
+.v3-award-head { display: flex; gap: 14px; align-items: center; padding-bottom: 12px; border-bottom: 3px dashed color-mix(in srgb, var(--ink) 20%, transparent); }
+.v3-award-cover { flex: none; width: 64px; height: 64px; overflow: hidden; border: 3px solid var(--ink); border-radius: 10px; background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--tier) 55%, #fff) 0 10px, #fff 10px 20px); box-shadow: 0 3px 0 var(--tier); }
+.v3-award-cover img { width: 100%; height: 100%; object-fit: cover; }
+.v3-award-date { display: block; font: 500 0.75rem var(--font-mono); color: color-mix(in srgb, var(--ink) 69%, transparent); }
+.v3-award-title { display: block; margin-top: 2px; font-size: 1.25rem; font-weight: 900; line-height: 1.2; }
+.v3-award-head:hover .v3-award-title { color: var(--color-pink); }
+.v3-badges { display: grid; gap: 12px; margin: 12px 0 0; padding: 0; list-style: none; }
+.v3-badge-row { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; }
+.v3-badge-row h3 { margin: 0; font-size: 1rem; font-weight: 900; }
+.v3-badge-row p { margin: 2px 0 0; font-size: 0.86rem; font-weight: 600; line-height: 1.5; color: color-mix(in srgb, var(--ink) 85%, transparent); }
+/* round, shiny TTYD badge */
+.v3-badge {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #ffffffb0 0 14%, #fff0 36%), var(--b);
+  color: var(--ink);
+  box-shadow: 0 3px 0 var(--ink), inset 0 -4px 0 #00000022;
+  transition: translate 0.2s;
+}
+.v3-badge svg { width: 22px; height: 22px; stroke-width: 2.4; }
+.v3-badge:hover { translate: 0 -3px; }
+@media (max-width: 767px) { .v3-award-grid { grid-template-columns: 1fr; } }
