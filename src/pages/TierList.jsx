@@ -1,12 +1,24 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { Gamepad2 } from "lucide-react";
 import { useReviews } from "../hooks/useReviews";
-import { SkeletonTierCards, SkeletonReviewCard } from "../components/ui/skeleton";
-import { ReviewCard } from "../components/ReviewCard";
-import { Wordmark, BlossomCorner, CapsuleButton } from "../components/ui/decor";
+import { coverUrl } from "../components/ReviewCard";
+import { Blossom } from "../components/ui/decor";
+import { SectionHeading, TextBox, PaperButton } from "../components/v3/paper";
+import { creator } from "../data/creator";
 import { TIERS, getTier, getTierColor, getTierLabel, compareReviewsByStanding } from "../lib/tier";
 import { usePageTitle } from "../hooks/usePageTitle";
+
+/** A small trading card for a tier row: art and name, with the score showing on hover. */
+function TierCard({ review }) {
+  const cover = coverUrl(review);
+  return (
+    <Link to={`/reviews/${review.slug}`} className="v3-mini-card" title={`${review.title} · ${review.rating}/10`}>
+      <span className="v3-mini-score" aria-hidden="true">{review.rating}</span>
+      <span className="v3-mini-art">{cover && <img src={cover} alt="" loading="lazy" />}</span>
+      <span className="v3-mini-name">{review.title}</span>
+    </Link>
+  );
+}
 
 export default function TierList() {
   usePageTitle("Tier List");
@@ -20,70 +32,41 @@ export default function TierList() {
   }, {}), [reviews]);
 
   return (
-    <div className="relative">
-      <section className="relative pt-12 lg:pt-16">
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <Wordmark text="Tier List" tag="ranked, not scored" className="wordmark text-6xl sm:text-7xl lg:text-8xl text-charcoal-brown" tagClassName="text-charcoal-brown/70" />
-          <p className="mt-5 max-w-xl mx-auto text-sm sm:text-base leading-relaxed text-charcoal-brown">
-            I sort by tier, not by score. A 5 can still land in F.
-            {" "}<Link to="/guidelines" className="underline decoration-pink decoration-2 underline-offset-4 font-bold text-charcoal-brown">Read the guidelines</Link>{" "}
-            if that surprises you.
-          </p>
-        </div>
-      </section>
+    <div className="v3-pageroot">
+      <SectionHeading as="h1" className="v3-page-title flipin d2">Tier List</SectionHeading>
+      <TextBox name={creator.name} className="v3-intro flipin d3">
+        I sort by tier, not by score. A 5 can still land in F. <Link to="/guidelines" className="v3-link">Read the guidelines</Link> if that surprises you.
+      </TextBox>
 
-      <div className="relative max-w-[60rem] mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-16 md:pb-24">
-        <div className="relative space-y-3">
-          {TIERS.map((tier) => {
-            const tierColor = getTierColor(tier);
-            const entries = grouped[tier] || [];
-            return (
-              <div key={tier} className="relative">
-              <BlossomCorner small />
-              <div className="border-2 border-charcoal-brown rounded-xl overflow-hidden">
-                <div
-                  className="flex items-center gap-4 px-5 py-4"
-                  style={{ background: tierColor }}
-                >
-                  <span className="display-hero text-4xl text-tier-ink leading-none">{tier}</span>
-                  <span className="font-sans text-base font-bold text-tier-ink">{getTierLabel(tier)}</span>
-                  <span className="flex-1" />
-                  <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-tier-ink/70">
-                    {loading ? "…" : `${entries.length} ${entries.length === 1 ? "title" : "titles"}`}
-                  </span>
-                </div>
-
-                <div
-                  className="p-3 sm:p-5"
-                  style={{ background: `color-mix(in srgb, ${tierColor} 20%, var(--color-cream-yellow))` }}
-                >
-                  {loading ? (
-                    tier === "★" ? (
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 max-w-xs sm:max-w-none mx-auto">
-                        <SkeletonReviewCard />
-                      </div>
-                    ) : (
-                      <SkeletonTierCards label="Loading tier entries" />
-                    )
-                  ) : entries.length === 0 ? (
-                    <div className="py-4 font-sans text-base text-charcoal-brown/70">Nothing here yet.</div>
-                  ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 max-w-xs sm:max-w-none mx-auto">
-                      {entries.map((review) => (
-                        <ReviewCard key={review.slug} review={review} />
-                      ))}
-                    </div>
-                  )}
+      <div className="v3-tiers">
+        {TIERS.map((tier, i) => {
+          const entries = grouped[tier] || [];
+          return (
+            <section key={tier} className={`v3-tier-row flipin d${(i % 6) + 1}`} style={{ "--tier": getTierColor(tier) }} aria-label={`${tier} tier, ${getTierLabel(tier)}`}>
+              {tier === "★" && <Blossom detailed className="phc-blossom v3-panel-blossom text-mango-yellow" />}
+              <div className="v3-tier-label">
+                <div className="v3-tier-sticker">
+                  <span className="v3-tier-letter logo-type">{tier}</span>
+                  <small>{getTierLabel(tier)}</small>
+                  <span className="v3-tier-count">{loading ? "…" : `${entries.length} ${entries.length === 1 ? "title" : "titles"}`}</span>
                 </div>
               </div>
+              <div className="v3-tier-cards">
+                {loading ? (
+                  Array.from({ length: 3 }, (_, j) => <span key={j} className="v3-skel v3-mini-card is-skel" />)
+                ) : entries.length === 0 ? (
+                  <span className="v3-tier-empty">Nothing here yet.</span>
+                ) : (
+                  entries.map((review) => <TierCard key={review.slug} review={review} />)
+                )}
               </div>
-            );
-          })}
-        </div>
+            </section>
+          );
+        })}
+      </div>
 
-        <div className="relative mt-14 flex justify-center">
-          <CapsuleButton as={Link} to="/reviews" icon={Gamepad2}>Browse reviews</CapsuleButton>
-        </div>
+      <div className="v3-btnrow mt-7">
+        <PaperButton to="/reviews" alt>Browse reviews</PaperButton>
       </div>
     </div>
   );

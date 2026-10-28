@@ -679,3 +679,40 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
   .v3-review-hero .v3-pchip span { width: 40px; height: 40px; }
   .v3-notes { grid-template-columns: 1fr; }
 }
+
+/* ---------- Tier List: one row per tier, a sticker on the left and that tier's small cards on the right ---------- */
+.v3-tiers { display: grid; gap: 14px; margin-top: 30px; }
+.v3-tier-row { position: relative; display: grid; grid-template-columns: 110px minmax(0, 1fr); border: 3px solid var(--ink); border-radius: 14px; background: color-mix(in srgb, var(--tier) 18%, var(--paper)); box-shadow: 0 5px 0 color-mix(in srgb, var(--ink) 33%, transparent); }
+.v3-tier-label { padding: 10px 6px; text-align: center; border-right: 3px solid var(--ink); border-radius: 11px 0 0 11px; background: var(--tier); }
+/* the sticker sits still at the top of its row */
+.v3-tier-sticker { display: grid; justify-items: center; gap: 2px; padding-top: 22px; }
+.v3-tier-letter { font-size: 2.4rem; line-height: 1; color: #fff; }
+.v3-tier-label small { font-size: 0.68rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: #2b2422; }
+.v3-tier-count { font-size: 0.66rem; font-weight: 800; color: color-mix(in srgb, #2b2422 69%, transparent); }
+/* every card is the same size: fixed width, 16:9 art like the covers, and room for the longest title */
+.v3-tier-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 20px 18px; padding: 18px 16px 16px; }
+.v3-tier-empty { grid-column: 1 / -1; align-self: center; font-weight: 800; color: color-mix(in srgb, var(--ink) 65%, transparent); }
+
+/* small trading card: art and name, score badge pops up on hover */
+/* no card frame: the outlined cover art with its full title underneath, sitting straight on the tier row */
+.v3-mini-card { position: relative; display: flex; flex-direction: column; min-width: 0; transition: translate 0.25s ease; }
+.v3-mini-card:hover, .v3-mini-card:focus-visible { translate: 0 -6px; }
+.v3-mini-art { display: block; aspect-ratio: 16 / 9; overflow: hidden; border: 3px solid var(--ink); border-radius: 8px; background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--tier) 55%, #fff) 0 10px, #fff 10px 20px); box-shadow: 0 5px 0 color-mix(in srgb, var(--ink) 33%, transparent); }
+.v3-mini-art img { width: 100%; height: 100%; object-fit: cover; }
+.v3-mini-name { display: block; height: calc(2 * 1.2em); margin: 10px 2px 0; font-weight: 900; font-size: 0.88rem; line-height: 1.2; overflow-wrap: break-word; }
+.v3-mini-card:hover .v3-mini-name { color: var(--color-pink); }
+.v3-mini-score { position: absolute; z-index: 2; top: -8px; left: -8px; display: grid; place-items: center; width: 36px; height: 36px; border: 3px solid var(--ink); border-radius: 50%; background: var(--tier); color: #fff; font: 900 0.85rem "Nunito", sans-serif; text-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 45%, transparent); opacity: 0; scale: 0.6; transition: opacity 0.2s, scale 0.2s; }
+.v3-mini-card:hover .v3-mini-score, .v3-mini-card:focus-visible .v3-mini-score { opacity: 1; scale: 1; }
+.v3-mini-card.is-skel { height: 150px; border-radius: 8px; }
+
+@media (max-width: 899px) {
+  .v3-tier-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 559px) {
+  .v3-tier-row { grid-template-columns: 1fr; }
+  .v3-tier-label { padding: 8px 14px; border-right: 0; border-bottom: 3px solid var(--ink); border-radius: 11px 11px 0 0; }
+  .v3-tier-sticker { grid-auto-flow: column; justify-content: start; align-items: baseline; gap: 10px; padding-top: 0; }
+  .v3-tier-letter { font-size: 1.8rem; }
+  .v3-tier-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+  .v3-mini-name { height: calc(4 * 1.2em); font-size: 0.78rem; }
+}
