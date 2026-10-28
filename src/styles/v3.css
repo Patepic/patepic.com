@@ -830,3 +830,66 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
   .v3-path { padding-left: 38px; }
   .v3-month::before { left: -36px; }
 }
+
+/* ---------- About ---------- */
+.v3-about-intro { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 34px; align-items: center; margin-top: 26px; }
+/* the model on a small paper stage */
+.v3-stage { position: relative; height: 380px; border: 3px solid var(--ink); border-radius: 16px 16px 12px 12px; box-shadow: var(--paper-shadow); background: radial-gradient(ellipse at 50% 30%, #fff8 0 25%, #0000 60%), linear-gradient(#bfe6fb, #e5f7ff); }
+.v3-curtain { position: absolute; z-index: 2; top: 0; bottom: 36px; width: 40px; border-bottom: 3px solid var(--ink); background: repeating-linear-gradient(90deg, #de5a94 0 10px, #c94a82 10px 20px); }
+.v3-curtain.is-left { left: 0; border-right: 3px solid var(--ink); border-radius: 13px 0 30px 0; }
+.v3-curtain.is-right { right: 0; border-left: 3px solid var(--ink); border-radius: 0 13px 0 30px; }
+.v3-stage-model { position: absolute; z-index: 1; left: 50%; bottom: 30px; height: 112%; width: auto; max-width: none; translate: -50% 0; filter: drop-shadow(5px 4px 0 color-mix(in srgb, var(--color-pink) 45%, transparent)); }
+.v3-stage-floor { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 36px; border-top: 3px solid var(--ink); border-radius: 0 0 10px 10px; background: repeating-linear-gradient(90deg, #c9925f 0 26px, #b98250 26px 52px); }
+.v3-stage .v3-stage-plate { z-index: 3; top: auto; bottom: -17px; left: 50%; translate: -50% 0; white-space: nowrap; }
+.v3-stage .phc-blossom { position: absolute; z-index: 3; }
+.v3-stage-b1 { top: -14px; right: -12px; width: 38px; rotate: 14deg; }
+.v3-stage-b2 { bottom: 48px; left: -12px; width: 28px; rotate: -12deg; }
+.v3-about-text { font-weight: 700; font-size: 0.97rem; padding-bottom: 26px; }
+.v3-about-text p { margin: 0; line-height: 1.7; }
+.v3-about-text p + p { margin-top: 12px; }
+
+/* the profile as a TTYD Tattle page, the same height as the right column */
+.v3-about-two { display: grid; grid-template-columns: 1fr 1.2fr; gap: 22px; align-items: stretch; margin-top: 46px; }
+.v3-tattle { display: flex; flex-direction: column; padding: 14px 16px; border: 3px solid var(--ink); border-radius: 14px; background: var(--paper); box-shadow: var(--paper-shadow); }
+.v3-tattle-head { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; border-bottom: 3px dashed color-mix(in srgb, var(--ink) 20%, transparent); font-size: 1.2rem; font-weight: 900; }
+.v3-tt-tag { padding: 3px 10px; border: 3px solid var(--ink); border-radius: 4px; background: var(--color-sky); box-shadow: 0 2px 0 var(--ink); font-weight: 900; font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.v3-tattle dl { margin: 6px 0 14px; }
+.v3-tattle dl div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 10px; align-items: center; padding: 7px 0; border-bottom: 2px dashed color-mix(in srgb, var(--ink) 13%, transparent); font-size: 0.88rem; }
+.v3-tattle dt { font-size: 0.68rem; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-chestnut-brown); }
+.v3-tattle dd { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0; font-weight: 800; }
+.v3-tattle dd .pride-flags img { width: 24px; height: 24px; }
+.v3-tattle-quote { margin: auto 0 0; padding: 10px 12px; border: 3px solid var(--ink); border-radius: 16px; background: #fff; font-weight: 800; font-size: 0.86rem; }
+.v3-about-stack { display: grid; gap: 22px; align-content: stretch; }
+.v3-about-panel { padding: 14px 16px; border: 3px solid var(--ink); border-radius: 14px; background: var(--paper); box-shadow: var(--paper-shadow); }
+.v3-ph { margin: 0 0 8px; font-size: 1.4rem; color: var(--color-mango-yellow); }
+.v3-hobby { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-top: 2px dashed color-mix(in srgb, var(--ink) 13%, transparent); }
+.v3-hobby i { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border: 3px solid var(--ink); border-radius: 50%; background: var(--c); color: #fff; }
+.v3-hobby i svg { width: 18px; height: 18px; stroke-width: 2.6; }
+.v3-hobby b { display: block; font-weight: 900; }
+.v3-hobby span { font-size: 0.85rem; font-weight: 600; color: color-mix(in srgb, var(--ink) 75%, transparent); }
+.v3-like, .v3-dislike { padding: 3px 10px; border: 2px solid var(--ink); border-radius: 5px; box-shadow: 0 2px 0 var(--ink); font-weight: 800; font-size: 0.82rem; }
+.v3-like { background: var(--color-blush); }
+.v3-dislike { background: var(--color-ice); }
+.v3-likes { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px 8px; align-items: start; margin-top: 10px; }
+.v3-likes .v3-lbl { width: auto; padding-top: 6px; }
+.v3-likes > div { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Twitch and YouTube tiles */
+.v3-watch { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 16px; }
+.v3-wt { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 3px solid var(--ink); border-radius: 14px; background: var(--paper); box-shadow: var(--paper-shadow); transition: translate 0.2s; }
+.v3-wt:hover, .v3-wt:focus-visible { translate: 0 -3px; }
+.v3-wt i { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border: 3px solid var(--ink); border-radius: 12px; background: var(--c); color: #fff; }
+.v3-wt i svg { width: 22px; height: 22px; }
+.v3-wt b { display: block; font-weight: 900; }
+.v3-wt span { font-size: 0.85rem; font-weight: 600; color: color-mix(in srgb, var(--ink) 75%, transparent); }
+.v3-wt-go { flex: none; width: 22px; height: 22px; margin-left: auto; }
+
+@media (max-width: 839px) {
+  .v3-about-intro { grid-template-columns: 1fr; justify-items: center; margin-top: 84px; }
+  .v3-stage { width: min(300px, 100%); }
+  .v3-about-two { grid-template-columns: 1fr; }
+}
+@media (max-width: 599px) {
+  .v3-watch { grid-template-columns: 1fr; }
+  .v3-tattle dl div { grid-template-columns: 92px minmax(0, 1fr); }
+}
