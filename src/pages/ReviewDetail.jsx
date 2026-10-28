@@ -113,7 +113,7 @@ export default function ReviewDetail() {
             {review.rating && <span className="v3-pchip" title={`${review.rating} out of 10`}><span>{review.rating}</span></span>}
           </div>
           {review.imageCredit && (
-            <figcaption className="v3-credit">
+            <figcaption className="v3-img-credit">
               Image by {creditUrl ? <a href={creditUrl} target="_blank" rel="noopener noreferrer" className="v3-link">{review.imageCredit}</a> : review.imageCredit}
             </figcaption>
           )}
