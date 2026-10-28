@@ -47,10 +47,12 @@ export function ReviewCard({ review, size = "sm" }) {
             </span>
           )}
           <span className="v3-wcard-stats">
-            <span title="Strengths"><b>{strengths}</b> Strengths</span>
-            <RarityMark symbol={rarity.symbol} count={rarity.stars} title="Rarity" />
-            <span title="Weaknesses"><b>{weaknesses}</b> Weaknesses</span>
-            {year && <span className="v3-wcard-year">©{year}</span>}
+            <span className="v3-count is-pro" title={`${strengths} ${strengths === 1 ? "pro" : "pros"}`}>{strengths > 0 ? "+" : ""}{strengths} {strengths === 1 ? "Pro" : "Pros"}</span>
+            <span className="v3-count is-con" title={`${weaknesses} ${weaknesses === 1 ? "con" : "cons"}`}>{weaknesses > 0 ? "−" : ""}{weaknesses} {weaknesses === 1 ? "Con" : "Cons"}</span>
+            <span className="v3-wcard-print">
+              <RarityMark symbol={rarity.symbol} count={rarity.stars} title="Rarity" />
+              {year && <span>©{year}</span>}
+            </span>
           </span>
         </span>
       </Link>

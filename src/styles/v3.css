@@ -1130,3 +1130,16 @@ textarea.v3-in { resize: vertical; min-height: 120px; }
 @media (max-width: 699px) { .v3-card-grid { grid-template-columns: 1fr; } }
 /* centre with auto margins so the plate can use the card's full width before wrapping */
 .v3-wcard-title { left: 38px; right: 38px; translate: none; margin-inline: auto; max-width: none; width: fit-content; }
+/* related reviews use the same 3-per-row grid as the Reviews page */
+.v3-related .v3-card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1099px) and (min-width: 700px) { .v3-related .v3-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 699px) { .v3-related .v3-card-grid { grid-template-columns: 1fr; } }
+/* pros and cons as coloured counters, matching the pink Pros and blue Cons notes */
+.v3-count { display: inline-grid; place-items: center; min-width: 2.1em; height: 2.1em; padding: 0 0.45em; border: 2px solid var(--ink); border-radius: 999px; color: var(--ink); font-weight: 900; font-size: 1.05em; letter-spacing: 0; line-height: 1; box-shadow: 0 2px 0 color-mix(in srgb, var(--ink) 40%, transparent); }
+.v3-count.is-pro { background: var(--color-blush); }
+.v3-count.is-con { background: var(--color-ice); }
+.v3-wcard-stats { gap: 6px; }
+.v3-wcard-stats .pc-rarity { margin-left: 4px; }
+.v3-count { border-radius: 6px; rotate: -3deg; } .v3-count.is-con { rotate: 3deg; }
+.v3-count { font-size: 1em; font-weight: 800; padding: 0 0.5em; letter-spacing: 0.02em; white-space: nowrap; }
+.v3-wcard-print { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; opacity: 0.85; } .v3-wcard-stats .v3-wcard-print .pc-rarity { margin-left: 0; }
