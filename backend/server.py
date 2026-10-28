@@ -345,6 +345,33 @@ async def get_review(slug: str, response: Response):
     return doc
 
 
+HIGHLIGHT_KEYS = ("moments", "changed", "surprises", "disappointments", "nextYear")
+
+
+def check_year_in_gaming_year(year: int) -> None:
+    current = datetime.now(timezone.utc).year
+    if year < FIRST_AWARD_YEAR or year > current:
+        raise HTTPException(status_code=404, detail=f"Year in Gaming covers {FIRST_AWARD_YEAR} to {current}.")
+
+
+def year_in_gaming_view(doc: Optional[dict]) -> dict:
+    doc = doc or {}
+    highlights = doc.get("highlights") or {}
+    return {
+        "highlights": {key: highlights.get(key, "") for key in HIGHLIGHT_KEYS},
+        "goals": doc.get("goals") or [],
+    }
+
+
+@api_router.get("/year-in-gaming/{year}")
+async def get_year_in_gaming(year: int, response: Response):
+    check_year_in_gaming_year(year)
+    this_year = await db.year_in_gaming.find_one({"_id": year})
+    last_year = await db.year_in_gaming.find_one({"_id": year - 1}) if year > FIRST_AWARD_YEAR else None
+    response.headers["Cache-Control"] = "public, max-age=60"
+    return {"year": year, **year_in_gaming_view(this_year), "previousGoals": year_in_gaming_view(last_year)["goals"]}
+
+
 @api_router.get("/og/{slug}.png")
 async def share_image(slug: str):
     doc = await db.reviews.find_one({"slug": slug}, {"_id": 0})

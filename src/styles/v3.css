@@ -754,3 +754,79 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
 .v3-badge svg { width: 22px; height: 22px; stroke-width: 2.4; }
 .v3-badge:hover { translate: 0 -3px; }
 @media (max-width: 767px) { .v3-award-grid { grid-template-columns: 1fr; } }
+
+/* ---------- Year in Gaming ---------- */
+.v3-yig-block { margin-top: 44px; }
+
+/* Game of the Year: a pink spotlight panel */
+.v3-goty { position: relative; display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 30px; align-items: center; margin-top: 14px; padding: 24px; border: 3px solid var(--ink); border-radius: 16px; background: radial-gradient(ellipse at 22% 40%, #fff6 0 30%, #0000 60%), linear-gradient(#ffe1ec, var(--color-blush)); box-shadow: 0 6px 0 color-mix(in srgb, var(--ink) 33%, transparent); }
+.v3-crown { display: inline-block; padding: 4px 12px; border: 3px solid var(--ink); border-radius: 6px; background: var(--color-mango-yellow); rotate: -3deg; box-shadow: 3px 4px 0 var(--ink); font-family: var(--font-display); font-size: 0.95rem; letter-spacing: 0.06em; }
+.v3-goty h3 { margin: 14px 0 12px; font-size: 1.9rem; font-weight: 900; line-height: 1.1; }
+.v3-goty-facts { display: grid; grid-template-columns: repeat(3, auto); gap: 8px 22px; justify-content: start; margin: 0; font-size: 0.88rem; }
+.v3-goty-facts dt { font-size: 0.68rem; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-chestnut-brown); }
+.v3-goty-facts dd { margin: 0; font-weight: 900; }
+.v3-runners { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; font-weight: 800; font-size: 0.85rem; }
+.v3-runner { padding: 4px 10px; border-width: 2px; border-radius: 6px; box-shadow: 0 3px 0 var(--ink); rotate: 0deg; font: 800 0.85rem "Nunito", sans-serif; letter-spacing: 0; }
+
+/* By the Numbers: nine icon stickers, no hover */
+.v3-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.v3-stat { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border: 3px solid var(--ink); border-radius: 14px; background: var(--paper); box-shadow: 0 4px 0 color-mix(in srgb, var(--ink) 33%, transparent); }
+.v3-stat i { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border: 3px solid var(--ink); border-radius: 50%; background: var(--c); color: #fff; }
+.v3-stat i svg { width: 18px; height: 18px; stroke-width: 2.6; }
+.v3-stat small { display: block; font-size: 0.66rem; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-chestnut-brown); }
+.v3-stat b { display: block; font-size: 1.1rem; font-weight: 900; line-height: 1.2; overflow-wrap: anywhere; }
+
+/* The Journey: months as stops on a dashed path */
+.v3-marathon { margin: 14px 0 18px; padding: 12px 16px 16px; border: 3px solid var(--ink); border-radius: 12px; background: #e7dcfb; box-shadow: 0 4px 0 color-mix(in srgb, var(--ink) 33%, transparent); }
+.v3-marathon h3 { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; font-size: 1rem; font-weight: 900; }
+.v3-marathon-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 16px; }
+.v3-marathon-cards .v3-mini-name { height: calc(2 * 1.2em); font-size: 0.8rem; }
+.v3-path { position: relative; display: grid; gap: 26px; margin: 18px 0 0; padding: 0 0 0 46px; list-style: none; }
+.v3-path::before { content: ""; position: absolute; left: 12px; top: 8px; bottom: 8px; border-left: 4px dashed color-mix(in srgb, var(--ink) 40%, transparent); }
+/* the dot's centre sits on the dashed line: line centre 14px, dot 24px wide */
+.v3-month { position: relative; }
+.v3-month::before { content: ""; position: absolute; left: -44px; top: 0; box-sizing: border-box; width: 24px; height: 24px; border: 3px solid var(--ink); border-radius: 50%; background: var(--color-pink); }
+.v3-month h3 { margin: 0 0 16px; font-weight: 900; font-size: 1.05rem; }
+.v3-month h3 span { font-weight: 700; font-size: 0.85rem; color: color-mix(in srgb, var(--ink) 63%, transparent); }
+.v3-month-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 18px; }
+
+/* My year in gaming: alternating TTYD text boxes, each its own pastel */
+.v3-md > :first-child { margin-top: 0; } .v3-md > :last-child { margin-bottom: 0; }
+.v3-md p { margin: 0.5em 0; }
+.v3-md ul, .v3-md ol { margin: 0.5em 0; padding-left: 1.3em; list-style: revert; }
+.v3-md a { color: var(--color-pink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.v3-md em { font-style: normal; color: var(--color-pink); }
+.v3-talk { display: grid; gap: 18px; margin-top: 8px; }
+.v3-say { max-width: 78%; font-size: 0.95rem; font-weight: 700; }
+.v3-say:nth-child(2n) { justify-self: end; }
+.v3-say:nth-child(2n) .v3-flag { left: auto; right: 18px; }
+
+/* last year's goals, each with a rubber stamp */
+.v3-goal { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: start; margin-top: 14px; padding: 14px 16px; border: 3px solid var(--ink); border-radius: 12px; background: var(--paper); box-shadow: var(--paper-shadow); }
+.v3-goal h3 { margin: 0 0 4px; font-weight: 900; font-size: 1.05rem; }
+.v3-goal > div > .v3-md:last-child { font-weight: 600; font-size: 0.9rem; line-height: 1.55; }
+.v3-stamp { --tilt: -8deg; padding: 6px 12px; border: 3px solid currentColor; border-radius: 8px; font-family: var(--font-display); font-size: 1.05rem; letter-spacing: 0.06em; text-transform: uppercase; rotate: var(--tilt); background: #fff8; }
+.v3-stamp.is-met { color: #3f9b6c; }
+.v3-stamp.is-partly { color: var(--color-honey); --tilt: 6deg; }
+.v3-stamp.is-missed { color: #d0505e; --tilt: -4deg; }
+
+/* this year's goals on lined paper */
+.v3-goal-list { position: relative; padding: 16px 18px 18px 20px; border: 3px solid var(--ink); border-radius: 12px; background: repeating-linear-gradient(var(--paper) 0 27px, color-mix(in srgb, var(--ink) 13%, transparent) 27px 28px) 0 16px; box-shadow: var(--paper-shadow); }
+.v3-goal-list ol { margin: 0; padding-left: 20px; list-style: decimal; font-weight: 800; line-height: 28px; }
+.v3-goal-list .v3-md p { margin: 0; }
+.v3-closing { margin-top: 48px; text-align: center; }
+
+@media (max-width: 767px) {
+  .v3-goty { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  .v3-goty-card { width: min(260px, 100%); }
+  .v3-goty-facts { grid-template-columns: repeat(2, auto); justify-content: center; }
+  .v3-runners { justify-content: center; }
+  .v3-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .v3-month-cards, .v3-marathon-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .v3-say { max-width: 100%; }
+}
+@media (max-width: 459px) {
+  .v3-stats { grid-template-columns: 1fr; }
+  .v3-path { padding-left: 38px; }
+  .v3-month::before { left: -36px; }
+}

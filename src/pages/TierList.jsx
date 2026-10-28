@@ -1,24 +1,12 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useReviews } from "../hooks/useReviews";
-import { coverUrl } from "../components/ReviewCard";
+import { MiniCover } from "../components/v3/MiniCover";
 import { Blossom } from "../components/ui/decor";
 import { SectionHeading, TextBox, PaperButton } from "../components/v3/paper";
 import { creator } from "../data/creator";
 import { TIERS, getTier, getTierColor, getTierLabel, compareReviewsByStanding } from "../lib/tier";
 import { usePageTitle } from "../hooks/usePageTitle";
-
-/** A small trading card for a tier row: art and name, with the score showing on hover. */
-function TierCard({ review }) {
-  const cover = coverUrl(review);
-  return (
-    <Link to={`/reviews/${review.slug}`} className="v3-mini-card" title={`${review.title} · ${review.rating}/10`}>
-      <span className="v3-mini-score" aria-hidden="true">{review.rating}</span>
-      <span className="v3-mini-art">{cover && <img src={cover} alt="" loading="lazy" />}</span>
-      <span className="v3-mini-name">{review.title}</span>
-    </Link>
-  );
-}
 
 export default function TierList() {
   usePageTitle("Tier List");
@@ -57,7 +45,7 @@ export default function TierList() {
                 ) : entries.length === 0 ? (
                   <span className="v3-tier-empty">Nothing here yet.</span>
                 ) : (
-                  entries.map((review) => <TierCard key={review.slug} review={review} />)
+                  entries.map((review) => <MiniCover key={review.slug} review={review} />)
                 )}
               </div>
             </section>

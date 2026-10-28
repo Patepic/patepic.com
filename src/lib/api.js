@@ -50,6 +50,11 @@ export const fetchNowPlaying = async () => {
   return data || null;
 };
 
+export const fetchYearInGaming = async (year) => {
+  const { data } = await api.get(`/year-in-gaming/${year}`);
+  return data;
+};
+
 export const sendContact = async (payload) => {
   const { data } = await api.post("/contact", payload);
   return data;

@@ -21,7 +21,15 @@ export function defaultAwardsYear() {
   return years.includes(preferred) ? preferred : years[0];
 }
 
-export function defaultYearInGamingYear() {
-  const years = buildYearRange();
-  return years.includes(CURRENT_YEAR) ? CURRENT_YEAR : years[0];
+/** The second Saturday of December in a given year. */
+const secondSaturdayOfDecember = (year) => {
+  const firstDay = new Date(year, 11, 1).getDay();
+  return new Date(year, 11, 1 + ((6 - firstDay + 7) % 7) + 7);
+};
+
+/** Last year's page, until the second Saturday of December, when this year's opens. Never before the first year. */
+export function defaultYearInGamingYear(today = new Date()) {
+  const year = today.getFullYear();
+  const showThisYear = today >= secondSaturdayOfDecember(year);
+  return Math.max(AWARDS_START_YEAR, showThisYear ? year : year - 1);
 }

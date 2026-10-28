@@ -1,5 +1,7 @@
 import { useMemo } from "react";
 import { getYearFromDate, defaultYearInGamingYear } from "../../lib/year";
+import { compareReviewsByRank } from "../../lib/tier";
+import { normalizeAwards } from "../../lib/awards";
 
 function seriesOf(review) {
   const listed = Array.isArray(review?.series) ? review.series : [];
@@ -14,6 +16,11 @@ function parseReviewDate(review) {
   if (!review?.date) return new Date(0);
   const d = new Date(review.date);
   return isNaN(d.getTime()) ? new Date(0) : d;
+}
+
+/** Oldest first by review date; reviews from the same day keep the order they were created in. */
+function byDateThenCreated(a, b) {
+  return parseReviewDate(a) - parseReviewDate(b) || new Date(a.created_at || 0) - new Date(b.created_at || 0);
 }
 
 function getReviewMonth(review) {
@@ -38,6 +45,7 @@ export function useYearInGamingData(reviews, year = defaultYearInGamingYear()) {
         favoritePlatform: null,
         mostPlayedGenre: null,
         gameOfTheYear: null,
+        runnersUp: [],
         mostReviewedFranchise: null,
         totalGenresPlayed: 0,
         totalPlatformsPlayed: 0,
@@ -74,7 +82,17 @@ export function useYearInGamingData(reviews, year = defaultYearInGamingYear()) {
       (r) => parseFloat(r.rating) === lowestScore
     ) || null;
 
-    const goty = yearReviews.find((r) => r.isFeatured) || highestRated;
+    // Game of the Year: the review given that award, then the Featured review, then the tier list's #1.
+    const ranked = [...yearReviews].sort(compareReviewsByRank);
+    const goty =
+      yearReviews.find((r) => normalizeAwards(r.awards).some((a) => a.name.toLowerCase() === "game of the year")) ||
+      yearReviews.find((r) => r.isFeatured) ||
+      ranked[0];
+
+    // Runners-up: every other 10/10 when Game of the Year is a 10 and there are others; otherwise the next three by rank.
+    const others = ranked.filter((r) => r !== goty);
+    const otherTens = others.filter((r) => parseFloat(r.rating) === 10);
+    const runnersUp = parseFloat(goty.rating) === 10 && otherTens.length ? otherTens : others.slice(0, 3);
 
     const platformCounts = {};
     yearReviews.forEach((r) => {
@@ -116,7 +134,7 @@ export function useYearInGamingData(reviews, year = defaultYearInGamingYear()) {
       .filter(([, games]) => games.length >= 5)
       .map(([series, games]) => ({
         series,
-        games: games.sort((a, b) => parseReviewDate(a) - parseReviewDate(b)),
+        games: games.sort(byDateThenCreated),
         count: games.length,
       }))
       .sort((a, b) => b.count - a.count);
@@ -141,9 +159,7 @@ export function useYearInGamingData(reviews, year = defaultYearInGamingYear()) {
         monthName,
         year: parseInt(year),
         monthNum: parseInt(monthNum),
-        games: monthlyGroups[month].sort(
-          (a, b) => parseReviewDate(a) - parseReviewDate(b)
-        ),
+        games: monthlyGroups[month].sort(byDateThenCreated),
       };
     });
 
@@ -151,9 +167,7 @@ export function useYearInGamingData(reviews, year = defaultYearInGamingYear()) {
       ? Math.round((gamesFinished / totalReviews) * 100)
       : 0;
 
-    const sortedByDate = [...yearReviews].sort(
-      (a, b) => parseReviewDate(a) - parseReviewDate(b)
-    );
+    const sortedByDate = [...yearReviews].sort(byDateThenCreated);
     const oldestGame = sortedByDate[0] || null;
     const newestGame = sortedByDate[sortedByDate.length - 1] || null;
 
@@ -177,6 +191,7 @@ export function useYearInGamingData(reviews, year = defaultYearInGamingYear()) {
       favoritePlatform,
       mostPlayedGenre,
       gameOfTheYear: goty,
+      runnersUp,
       mostReviewedFranchise,
       totalGenresPlayed,
       totalPlatformsPlayed,
