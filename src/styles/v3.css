@@ -1143,3 +1143,41 @@ textarea.v3-in { resize: vertical; min-height: 120px; }
 .v3-count { border-radius: 6px; rotate: -3deg; } .v3-count.is-con { rotate: 3deg; }
 .v3-count { font-size: 1em; font-weight: 800; padding: 0 0.5em; letter-spacing: 0.02em; white-space: nowrap; }
 .v3-wcard-print { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; opacity: 0.85; } .v3-wcard-stats .v3-wcard-print .pc-rarity { margin-left: 0; }
+/* Nunito figures sit high in their line box; drop the year to line up with the rarity blossom */ .v3-wcard-print > span:last-child { translate: 0 1px; }
+
+/* ---- card layout A: the 16:9 art sits uncovered on top, the info is a paper panel below it ---- */
+.v3-wcard-face { display: flex; flex-direction: column; aspect-ratio: auto; padding: 5px; }
+.v3-wcard-art { position: relative; inset: auto; flex: none; aspect-ratio: 16 / 9; }
+.v3-wcard-strip { position: static; display: grid; gap: 5px; margin: 6px 0 0; padding: 8px 10px 9px; border: 2px solid var(--ink); border-radius: 8px; background: var(--paper); box-shadow: none; flex: 1; align-content: start; }
+.v3-wcard-title { position: static; inset: auto; translate: none; width: auto; max-width: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; text-align: center; font-size: clamp(0.78rem, 4.4cqi, 1.05rem); line-height: 1.15; }
+.v3-wcard-meta { justify-content: center; }
+.v3-wcard-meta > span:last-child { white-space: normal; text-align: center; }
+@container (max-width: 240px) { .v3-wcard-meta { display: flex; } }
+/* every card in a row lines its panel up to the same height */
+.v3-card-grid > *, .v3-card-grid > * > .v3-wcard { height: 100%; }
+.v3-wcard-face { height: 100%; }
+/* panels in a row stretch to the same height: the stats row sits at the bottom so they line up, and the genre line stays one line */
+.v3-wcard-strip { display: flex; flex-direction: column; }
+.v3-wcard-stats { margin-top: auto; }
+.v3-wcard-meta { justify-content: center; }
+.v3-wcard-meta > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* tighter panel: title and genre line sit together, the stats row follows closely */
+.v3-wcard-strip { gap: 2px; padding: 7px 10px 8px; }
+.v3-wcard-title { line-height: 1.1; }
+.v3-wcard-stats { padding-top: 5px; border-top-width: 2px; }
+.v3-wcard-meta { margin-bottom: 4px; }
+/* same fixed space above and below the dotted line on every card; any extra row height goes under the stickers instead */
+.v3-wcard-meta { margin-bottom: 4px; }
+.v3-wcard-stats { margin-top: 0; padding-top: 6px; }
+/* when a row makes a panel taller than its content, centre the content so the spare space splits evenly top and bottom; never squash the lines */
+.v3-wcard-strip { justify-content: center; }
+.v3-wcard-strip > * { flex-shrink: 0; }
+/* every card is the same: the title always gets two lines of room (centred), the genre line one, so the dotted line and stickers sit at the same spot on every card */
+.v3-wcard-strip { justify-content: flex-start; flex: none; }
+.v3-wcard-title { display: flex; align-items: center; justify-content: center; height: calc(2 * 1.1em); line-height: 1.1; overflow: hidden; }
+.v3-wcard-meta { height: 1.6em; }
+.v3-card-grid { align-items: start; }
+.v3-card-grid > *, .v3-card-grid > * > .v3-wcard, .v3-wcard-face { height: auto; }
+.v3-wcard-title { height: calc(2 * 1.1em + 6px); }
+/* the art's border matches the info panel's ink border */
+.v3-wcard-art { border: 2px solid var(--ink); }

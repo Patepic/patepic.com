@@ -38,8 +38,8 @@ export function ReviewCard({ review, size = "sm" }) {
         <span className="v3-wcard-score" aria-hidden="true">{review.rating}</span>
         <Blossom detailed className="phc-blossom v3-wcard-b1 text-mango-yellow" />
         <Blossom detailed className="phc-blossom v3-wcard-b2 text-pink-dusty" />
-        <span className="v3-wcard-title">{review.title}</span>
         <span className="v3-wcard-strip">
+          <span className="v3-wcard-title">{review.title}</span>
           {meta && (
             <span className="v3-wcard-meta">
               {review.platform && <PlatformIcon platform={review.platform} />}
