@@ -1,16 +1,56 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useParams, Link, Navigate } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { ArrowLeft, ArrowUpRight, Check, Trophy, X as XIcon } from "lucide-react";
 import { fetchReview, fetchReviews } from "../lib/api";
-import { getTier, getTierColor, getTierLabel, getRarity } from "../lib/tier";
-import { ReviewDetailDataSkeleton } from "../components/ui/skeleton";
-import { BlossomCorner, Wordmark } from "../components/ui/decor";
+import { getTier, getTierColor, getTierLabel } from "../lib/tier";
 import { ReviewCard, coverUrl } from "../components/ReviewCard";
-import { usePageTitle } from "../hooks/usePageTitle";
-import { RarityMark } from "../components/RarityMark";
 import { PlatformIcon } from "../components/PlatformIcon";
+import { SectionHeading, TextBox, Tag } from "../components/v3/paper";
+import { usePageTitle } from "../hooks/usePageTitle";
+
+const toList = (v) => (Array.isArray(v) ? v : v ? [v] : []).filter(Boolean);
+
+const slugify = (text) => String(text).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "section";
+
+/** The body's #, ## and ### headings with unique ids, keyed by their line so the rendered headings get the same ids. */
+const tableOfContents = (markdown = "") => {
+  const seen = new Map();
+  const headings = [];
+  let inFence = false;
+  markdown.split("\n").forEach((line, i) => {
+    if (/^\s*```/.test(line)) inFence = !inFence;
+    const match = !inFence && line.match(/^(#{1,3})\s+(.+?)\s*#*\s*$/);
+    if (!match) return;
+    const text = match[2].replace(/[*_`]/g, "").replace(/\[([^\]]*)]\([^)]*\)/g, "$1");
+    const base = slugify(text);
+    const n = seen.get(base) ?? 0;
+    seen.set(base, n + 1);
+    headings.push({ id: n ? `${base}-${n}` : base, text, level: Math.max(2, match[1].length), line: i + 1 });
+  });
+  return headings;
+};
+
+const readMinutes = (markdown = "") => Math.max(1, Math.ceil(markdown.split(/\s+/).filter(Boolean).length / 200));
+
+/** Highlights the section being read: the last heading scrolled past, or the final one at the bottom of the page. */
+function useActiveHeading(ids) {
+  const [active, setActive] = useState(null);
+  useEffect(() => {
+    if (!ids.length) return undefined;
+    const update = () => {
+      const headings = ids.map((id) => document.getElementById(id)).filter(Boolean);
+      if (!headings.length) return;
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      const passed = headings.filter((h) => h.getBoundingClientRect().top <= 160);
+      setActive((atBottom ? headings.at(-1) : passed.at(-1) ?? headings[0]).id);
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, [ids]);
+  return active;
+}
 
 export default function ReviewDetail() {
   const { slug } = useParams();
@@ -24,8 +64,8 @@ export default function ReviewDetail() {
     fetchReview(slug).then(async (fetched) => {
       setReview(fetched);
       const all = await fetchReviews();
-      const genreList = Array.isArray(fetched.genre) ? fetched.genre : fetched.genre ? [fetched.genre] : [];
-      const shared = (other) => (Array.isArray(other.genre) ? other.genre : other.genre ? [other.genre] : []).filter((g) => genreList.includes(g)).length;
+      const genreList = toList(fetched.genre);
+      const shared = (other) => toList(other.genre).filter((g) => genreList.includes(g)).length;
       setRelated(all
         .filter((other) => other.slug !== fetched.slug && shared(other) > 0)
         .map((other) => ({ other, score: shared(other) + Math.random() }))
@@ -37,177 +77,120 @@ export default function ReviewDetail() {
 
   usePageTitle(review ? `${review.title} review${review.rating ? ` · ${review.rating}/10` : ""}` : "Review");
 
+  const toc = useMemo(() => tableOfContents(review?.body), [review?.body]);
+  const tocIds = useMemo(() => (loading ? [] : toc.map((h) => h.id)), [toc, loading]);
+  const activeId = useActiveHeading(tocIds);
+
   if (notFound) return <Navigate to="/reviews" replace />;
 
   if (loading || !review) {
     return (
-      <article className="relative">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
-          <Link to="/reviews" className="pill pill-outline h-9 px-4 text-sm mb-8"><ArrowLeft className="w-3.5 h-3.5" /> Back to reviews</Link>
-        </div>
-        <ReviewDetailDataSkeleton />
-      </article>
+      <div className="v3-pageroot" aria-label="Loading the review">
+        <div className="v3-skel aspect-[16/7]" />
+        <div className="v3-review-column"><div className="v3-skel h-12 w-3/4 mt-8" /><div className="v3-skel h-32 mt-6" /><div className="v3-skel h-96 mt-6" /></div>
+      </div>
     );
   }
 
   const tier = getTier(review.rating, review);
   const tierColor = getTierColor(tier);
-  const rarity = getRarity(tier);
-  const genres = Array.isArray(review.genre) ? review.genre : review.genre ? [review.genre] : [];
+  const tags = [...toList(review.genre), ...toList(review.series), review.platform].filter(Boolean).map((t) => t.toLowerCase());
+  const awards = toList(review.awards).map((a) => (typeof a === "string" ? { name: a } : a)).filter((a) => a?.name);
   const cover = coverUrl(review);
-  const awards = (Array.isArray(review.awards) ? review.awards : [])
-    .map((a) => (typeof a === "string" ? { name: a, explanation: "" } : a))
-    .filter((a) => a?.name);
-  const facts = [
-    { label: "Score", value: `${review.rating} / 10` },
-    { label: "Tier", value: `${tier} · ${getTierLabel(tier)}` },
-    review.platform && { label: "Platform", value: <span className="inline-flex items-center gap-2 align-middle"><PlatformIcon platform={review.platform} />{review.platform}</span>, center: true },
-    genres.length > 0 && { label: genres.length > 1 ? "Genres" : "Genre", value: genres.join(", ") },
-    review.playTime && { label: "Play time", value: review.playTime },
-    review.date && { label: "Reviewed", value: review.date },
-    review.recommended && { label: "Recommend Playing", value: review.recommended === "no" ? "No" : "Yes" },
-  ].filter(Boolean);
+  const creditUrl = /^https?:\/\//i.test(review.imageCreditUrl || "") ? review.imageCreditUrl : null;
+
+  const idByLine = new Map(toc.map((h) => [h.line, h.id]));
+  const heading = (Tag) => function Heading({ node, children }) {
+    return <Tag id={idByLine.get(node?.position?.start.line)}>{children}</Tag>;
+  };
 
   return (
-    <article className="relative" style={{ "--tier-color": tierColor }}>
-      <header className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
-        <Link to="/reviews" className="pill pill-outline h-9 px-4 text-sm mb-8"><ArrowLeft className="w-3.5 h-3.5" /> Back to reviews</Link>
-        <h1 className="wordmark text-[1.625rem] sm:text-[2rem] lg:text-[2.625rem] text-charcoal-brown !leading-[1.05] max-w-4xl text-balance">{review.title}</h1>
-        {review.summary && (
-          <p className="mt-6 max-w-3xl pl-4 border-l-4 border-[var(--tier-color)] text-xl lg:text-2xl leading-snug font-bold text-charcoal-brown">
-            {review.summary}
+    <div className="v3-pageroot" style={{ "--tier": tierColor }}>
+      <header className="v3-review-head">
+        <figure className="v3-review-hero flipin d2">
+          <div className="v3-photo">
+            <span className="v3-photo-img">{cover && <img src={cover} alt={review.title} />}</span>
+            {review.rating && <span className="v3-pchip" title={`${review.rating} out of 10`}><span>{review.rating}</span></span>}
+          </div>
+          {review.imageCredit && (
+            <figcaption className="v3-credit">
+              Image by {creditUrl ? <a href={creditUrl} target="_blank" rel="noopener noreferrer" className="v3-link">{review.imageCredit}</a> : review.imageCredit}
+            </figcaption>
+          )}
+        </figure>
+        <div className="v3-review-intro">
+          <p className="v3-date flipin d2">
+            {review.date && <>{review.date} <span aria-hidden="true">|</span> </>}{readMinutes(review.body)} min read
           </p>
-        )}
-      </header>
-
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-        {cover && (
-          <figure className="lg:col-span-8 dex-panel dex-tier !p-2 flex flex-col justify-center" style={{ "--tier-color": tierColor }}>
-            <BlossomCorner />
-            <img src={cover} alt={review.title} className="block w-full h-auto rounded-md" />
-            {review.imageCredit && (
-              <figcaption className="px-1 pt-1.5 text-right text-xs font-semibold text-charcoal-brown/85">
-                Image by{" "}
-                {/^https?:\/\//i.test(review.imageCreditUrl || "") ? (
-                  <a href={review.imageCreditUrl} target="_blank" rel="noopener noreferrer" className="font-extrabold text-charcoal-brown underline decoration-pink decoration-2 underline-offset-2">{review.imageCredit}</a>
-                ) : review.imageCredit}
-              </figcaption>
-            )}
-          </figure>
-        )}
-
-        <aside className={`dex-panel dex-tier flex flex-col ${cover ? "lg:col-span-4" : "lg:col-span-12"}`} style={{ "--tier-color": tierColor }}>
-          <dl>
-            {facts.map(({ label, value, center }) => (
-              <div key={label} className={`dex-row !grid-cols-[6.5rem_1fr]${center ? " items-center" : ""}`}>
-                <dt className={`dex-label${center ? " !pt-0" : ""}`}>{label}</dt>
-                <dd className="text-charcoal-brown">{value}</dd>
-              </div>
-            ))}
-          </dl>
-          <div className={`rarity-${rarity.tone} mt-auto pt-3 border-t border-charcoal-brown/15 flex items-center justify-between text-xs font-semibold text-charcoal-brown/80`}>
-            <span>Rarity</span>
-            <RarityMark symbol={rarity.symbol} count={rarity.stars} className="!text-base" />
-          </div>
-        </aside>
-      </section>
-
-      {awards.length > 0 && (
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-8" data-testid="review-awards">
-          <div className="dex-panel dex-tier" style={{ "--tier-color": getTierColor("★") }}>
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
-              <h2 className="dex-title !mb-0">{awards.length === 1 ? "Award" : "Awards"}</h2>
-              <Link to="/awards" className="pill pill-outline h-8 px-3.5 text-xs">All awards <ArrowUpRight className="w-3.5 h-3.5" /></Link>
-            </div>
-            <ul className={`grid gap-x-8 ${awards.length > 1 ? "md:grid-cols-2" : ""}`}>
-              {awards.map((award, index) => (
-                <li key={`${award.name}-${index}`} className="flex gap-3 py-3">
-                  <span className="watch-tile-icon !w-10 !h-10 mt-0.5" aria-hidden="true"><Trophy className="w-4 h-4" /></span>
-                  <div className="min-w-0">
-                    <h3 className="text-lg leading-tight text-charcoal-brown">{award.name}</h3>
-                    {award.explanation && <p className="mt-1 text-sm leading-relaxed text-charcoal-brown/90">{award.explanation}</p>}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      )}
-
-      {review.body && (
-        <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mt-14">
-          <div className="review-sheet relative prose prose-lg max-w-none
-            prose-headings:text-charcoal-brown prose-h1:mb-0
-            prose-p:text-charcoal-brown/90 prose-p:leading-relaxed
-            prose-a:text-charcoal-brown prose-a:no-underline
-            prose-strong:text-charcoal-brown prose-strong:font-extrabold
-            prose-blockquote:border-l-charcoal-brown/30 prose-blockquote:text-charcoal-brown/90 prose-blockquote:not-italic
-            prose-li:text-charcoal-brown/90 prose-hr:border-honey
-            prose-pre:bg-white prose-pre:border prose-pre:border-honey prose-pre:rounded-md prose-kbd:rounded-md">
-            <BlossomCorner />
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>{review.body}</ReactMarkdown>
-          </div>
-        </section>
-      )}
-
-      {(review.pros?.length > 0 || review.cons?.length > 0) && (
-        <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mt-14 grid md:grid-cols-2 gap-6 items-stretch">
-          {review.pros?.length > 0 && (
-            <div className="dex-panel">
-              <BlossomCorner small />
-              <h2 className="dex-title">Pros</h2>
-              <ul className="space-y-3">
-                {review.pros.map((pro, index) => (
-                  <li key={index} className="flex gap-3 text-sm leading-relaxed text-charcoal-brown/95">
-                    <span className="w-5 h-5 shrink-0 grid place-items-center rounded-full bg-pink-soft text-charcoal-brown"><Check className="w-3 h-3" strokeWidth={3} /></span>{pro}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {review.cons?.length > 0 && (
-            <div className="dex-panel !bg-[color-mix(in_srgb,var(--color-ice)_35%,var(--color-soft-white))]">
-              <BlossomCorner small />
-              <h2 className="dex-title">Cons</h2>
-              <ul className="space-y-3">
-                {review.cons.map((con, index) => (
-                  <li key={index} className="flex gap-3 text-sm leading-relaxed text-charcoal-brown/95">
-                    <span className="w-5 h-5 shrink-0 grid place-items-center rounded-full bg-sky text-charcoal-brown"><XIcon className="w-3 h-3" strokeWidth={3} /></span>{con}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </section>
-      )}
-
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mt-14 mb-8 flex justify-center">
-        <div className="dex-panel dex-tier flex items-center gap-4 !py-4" style={{ "--tier-color": tierColor }}>
-          <BlossomCorner small />
-          <div className="score-badge">
-            <span className="score-badge-fill">{review.rating}</span>
-          </div>
-          <div>
-            <div className="dex-label">Final verdict</div>
-            <div className="font-sans font-bold text-lg text-charcoal-brown leading-tight">{tier} · {getTierLabel(tier)}</div>
+          <h1 className="v3-review-title flipin d2">{review.title} Review</h1>
+          {tags.length > 0 && <div className="v3-review-tags flipin d3">{tags.map((t) => <Tag key={t}>{t}</Tag>)}</div>}
+          <div className="v3-facts flipin d3">
+            {review.platform && <span className="v3-fact"><b>Platform</b><PlatformIcon platform={review.platform} />{review.platform}</span>}
+            {review.playTime && <span className="v3-fact"><b>Play time</b>{review.playTime}</span>}
+            {review.recommended && <span className="v3-fact"><b>Recommend</b>{review.recommended === "no" ? "No" : "Yes"}</span>}
+            {awards.map((a) => <Link key={a.name} to="/awards" className="v3-fact is-award"><b>Award</b>{a.name}</Link>)}
           </div>
         </div>
+      </header>
+
+      <div className="v3-review">
+        <article className="v3-review-column">
+          {review.summary && <TextBox name="My verdict" className="flipin d4 v3-review-summary">{review.summary}</TextBox>}
+
+          {review.body && (
+            <div className="v3-prose">
+              <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ h1: heading("h2"), h2: heading("h2"), h3: heading("h3") }}>{review.body}</ReactMarkdown>
+            </div>
+          )}
+
+          {(review.pros?.length > 0 || review.cons?.length > 0) && (
+            <div className="v3-notes">
+              {review.pros?.length > 0 && (
+                <div className="v3-note is-pro">
+                  <h2 className="logo-type">Pros</h2>
+                  <ul>{review.pros.map((pro, i) => <li key={i}>{pro}</li>)}</ul>
+                </div>
+              )}
+              {review.cons?.length > 0 && (
+                <div className="v3-note is-con">
+                  <h2 className="logo-type">Cons</h2>
+                  <ul>{review.cons.map((con, i) => <li key={i}>{con}</li>)}</ul>
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="v3-verdict">
+            <span className="v3-verdict-score logo-type">{review.rating}</span>
+            <div>
+              <small>Final verdict</small>
+              <b>{tier} tier · {getTierLabel(tier)}</b>
+            </div>
+          </div>
+        </article>
+
+        {toc.length > 1 && (
+          <aside className="v3-review-margin">
+            <nav className="v3-toc" aria-label="On this page">
+              <b>On this page</b>
+              {toc.map((h) => (
+                <a key={h.id} href={`#${h.id}`} className={`${h.level === 3 ? "is-sub " : ""}${activeId === h.id ? "is-on" : ""}`} aria-current={activeId === h.id ? "location" : undefined}>
+                  {h.text}
+                </a>
+              ))}
+            </nav>
+          </aside>
+        )}
       </div>
 
       {related.length > 0 && (
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 pb-8">
-          <div className="pt-12">
-            <h2 className="mb-10">
-              <Wordmark text="You might also like" className="wordmark text-3xl sm:text-4xl text-charcoal-brown" />
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 max-w-xs sm:max-w-[52rem] mx-auto sm:mx-0">
-              {related.map((relatedReview) => (
-                <ReviewCard key={relatedReview.slug} review={relatedReview} />
-              ))}
-            </div>
+        <section className="v3-section v3-related">
+          <SectionHeading>You might also like</SectionHeading>
+          <div className="v3-card-grid">
+            {related.map((r) => <ReviewCard key={r.slug} review={r} />)}
           </div>
         </section>
       )}
-    </article>
+    </div>
   );
 }
