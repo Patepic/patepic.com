@@ -172,6 +172,9 @@ def normalize_awards(awards: Optional[list]) -> list:
         if isinstance(award, str):
             name = award.strip()
             explanation = ""
+        elif isinstance(award, dict):
+            name = (award.get("name") or "").strip()
+            explanation = (award.get("explanation") or "").strip()
         else:
             name = (getattr(award, "name", None) or "").strip()
             explanation = (getattr(award, "explanation", None) or "").strip()
@@ -189,6 +192,36 @@ def validate_awards(date_str: Optional[str], awards: Optional[list]) -> None:
             status_code=400,
             detail=f"Game Awards are only available for reviews dated {FIRST_AWARD_YEAR} or later.",
         )
+
+
+# Same list and order as src/lib/awards.js, so award names can't drift between the site and the API.
+AWARD_NAMES = [
+    "Game of the Year", "Best Game Direction", "Best Narrative", "Best Art Direction", "Best Soundtrack",
+    "Hidden Gem", "Biggest Surprise", "Biggest Disappointment", "Most Innovative", "Best Replayability",
+    "Best Boss Fights", "Series Standout", "Best Gameplay", "Most Fun", "Best Ending",
+]
+
+
+async def check_award_clashes(date_str: Optional[str], awards: list, exclude_slug: Optional[str] = None) -> None:
+    """Each award goes to one game per year, and only names from AWARD_NAMES are allowed."""
+    names = [a["name"] for a in awards]
+    unknown = [n for n in names if n not in AWARD_NAMES]
+    if unknown:
+        raise HTTPException(status_code=400, detail=f"Unknown award: {unknown[0]}.")
+    if len(set(names)) != len(names):
+        raise HTTPException(status_code=400, detail="The same award can't be given twice to one review.")
+    year = extract_review_year(date_str)
+    if not names or year is None:
+        return
+    query = {"awards.name": {"$in": names}}
+    if exclude_slug:
+        query["slug"] = {"$ne": exclude_slug}
+    async for other in db.reviews.find(query, {"_id": 0, "title": 1, "date": 1, "awards": 1}):
+        if extract_review_year(other.get("date")) != year:
+            continue
+        for award in other.get("awards") or []:
+            if award.get("name") in names:
+                raise HTTPException(status_code=400, detail=f"“{award['name']}” already went to {other.get('title')} in {year}.")
 
 
 def slugify(value: str) -> str:
@@ -372,6 +405,69 @@ async def get_year_in_gaming(year: int, response: Response):
     return {"year": year, **year_in_gaming_view(this_year), "previousGoals": year_in_gaming_view(last_year)["goals"]}
 
 
+class GoalIn(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    id: str = Field(..., min_length=1, max_length=64)
+    text: str = Field("", max_length=500)
+
+
+class GoalCheckIn(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    id: str = Field(..., min_length=1, max_length=64)
+    status: Optional[str] = None
+    note: str = Field("", max_length=4000)
+
+
+class YearInGamingIn(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    highlights: dict = Field(default_factory=dict)
+    goals: List[GoalIn] = Field(default_factory=list)
+    previousGoals: List[GoalCheckIn] = Field(default_factory=list)
+
+
+@api_router.get("/admin/year-in-gaming/{year}")
+async def admin_get_year_in_gaming(year: int, admin=Depends(require_admin)):
+    check_year_in_gaming_year(year)
+    this_year = await db.year_in_gaming.find_one({"_id": year})
+    last_year = await db.year_in_gaming.find_one({"_id": year - 1}) if year > FIRST_AWARD_YEAR else None
+    return {"year": year, **year_in_gaming_view(this_year), "previousGoals": year_in_gaming_view(last_year)["goals"]}
+
+
+@api_router.put("/admin/year-in-gaming/{year}")
+async def admin_save_year_in_gaming(year: int, payload: YearInGamingIn, admin=Depends(require_admin)):
+    check_year_in_gaming_year(year)
+    highlights = {key: str(payload.highlights.get(key) or "")[:8000] for key in HIGHLIGHT_KEYS}
+
+    # this year's goals keep the status and note that next year's page gives them
+    existing = year_in_gaming_view(await db.year_in_gaming.find_one({"_id": year}))["goals"]
+    kept = {g.get("id"): g for g in existing}
+    goals = [
+        {"id": g.id, "text": g.text.strip(), "status": kept.get(g.id, {}).get("status"), "note": kept.get(g.id, {}).get("note", "")}
+        for g in payload.goals if g.text.strip()
+    ]
+    await db.year_in_gaming.update_one(
+        {"_id": year},
+        {"$set": {"highlights": highlights, "goals": goals, "updated_at": now_iso()}},
+        upsert=True,
+    )
+
+    # how last year's goals went is written here but saved on last year's document
+    if year > FIRST_AWARD_YEAR and payload.previousGoals:
+        last = year_in_gaming_view(await db.year_in_gaming.find_one({"_id": year - 1}))["goals"]
+        checks = {c.id: c for c in payload.previousGoals}
+        for goal in last:
+            check = checks.get(goal.get("id"))
+            if check:
+                goal["status"] = check.status if check.status in ("met", "partly", "missed") else None
+                goal["note"] = check.note.strip()
+        await db.year_in_gaming.update_one({"_id": year - 1}, {"$set": {"goals": last, "updated_at": now_iso()}})
+
+    return await admin_get_year_in_gaming(year, admin)
+
+
 @api_router.get("/og/{slug}.png")
 async def share_image(slug: str):
     doc = await db.reviews.find_one({"slug": slug}, {"_id": 0})
@@ -467,9 +563,11 @@ async def admin_upload(
 @api_router.post("/admin/reviews")
 async def create_review(payload: ReviewIn, admin=Depends(require_admin)):
     validate_awards(payload.date, payload.awards)
+    awards = normalize_awards(payload.awards)
+    await check_award_clashes(payload.date, awards)
     slug = await unique_slug(slugify(payload.title))
     doc = payload.model_dump()
-    doc["awards"] = normalize_awards(payload.awards)
+    doc["awards"] = awards
     doc.update(
         {
             "id": str(uuid.uuid4()),
@@ -496,8 +594,10 @@ async def update_review(slug: str, payload: ReviewUpdate, admin=Depends(require_
     date = updates.get("date", existing.get("date"))
     awards = updates.get("awards", existing.get("awards") or [])
     validate_awards(date, awards)
+    awards = normalize_awards(awards)
+    await check_award_clashes(date, awards, exclude_slug=slug)
     if "awards" in updates:
-        updates["awards"] = normalize_awards(updates["awards"])
+        updates["awards"] = awards
 
     new_slug = slug
 

@@ -1,13 +1,10 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { LogIn } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { toast } from "sonner";
+import { Blossom } from "@/components/ui/decor";
 import { useAuth } from "./AuthContext";
 import { errorMessage } from "./api";
-import { toast } from "sonner";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import { DesktopOnly } from "./DesktopOnly";
 
 export default function AdminLogin() {
   usePageTitle("Admin sign in");
@@ -26,7 +23,6 @@ export default function AdminLogin() {
     setSubmitting(true);
     try {
       await login(email.trim().toLowerCase(), password);
-      toast.success("Welcome back.");
       navigate("/admin", { replace: true });
     } catch (err) {
       toast.error(errorMessage(err));
@@ -36,40 +32,21 @@ export default function AdminLogin() {
   };
 
   return (
-    <DesktopOnly>
-      <div data-testid="admin-login-page" className="min-h-[80vh] grid place-items-center px-4 py-16">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-10">
-          <h1 className="display-hero text-4xl text-charcoal-brown">Admin sign in</h1>
-          <p className="text-sm text-charcoal-brown/90 mt-2">Admin access only.</p>
-        </div>
-
-        <form onSubmit={submit} className="panel-framed p-7">
-          <div className="relative mb-5">
-            <Label htmlFor="email" className="eyebrow !text-[10px] text-charcoal-brown">Email</Label>
-            <Input id="email" type="email" required autoComplete="username" value={email}
-              onChange={(e) => setEmail(e.target.value)} data-testid="admin-email-input" placeholder="Email"
-              className="mt-2 h-12 bg-white border-honey text-charcoal-brown" />
-          </div>
-
-          <div className="relative mb-7">
-            <Label htmlFor="password" className="eyebrow !text-[10px] text-charcoal-brown">Password</Label>
-            <Input id="password" type="password" required autoComplete="current-password" value={password}
-              onChange={(e) => setPassword(e.target.value)} data-testid="admin-password-input" placeholder="Password"
-              className="mt-2 h-12 bg-white border-honey text-charcoal-brown" />
-          </div>
-
-          <button type="submit" disabled={submitting} data-testid="admin-login-submit"
-            className="relative w-full pill pill-dark h-12 px-8 text-sm disabled:opacity-60">
-            {submitting ? (
-              <><span className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" /> Signing in…</>
-            ) : (
-              <><LogIn className="w-4 h-4" /> Sign in</>
-            )}
-          </button>
-        </form>
-      </div>
-      </div>
-    </DesktopOnly>
+    <form onSubmit={submit} className="v3-admin-panel v3-admin-narrow" data-testid="admin-login-page">
+      <Blossom detailed className="phc-blossom v3-panel-blossom text-mango-yellow" />
+      <h1 className="v3-h logo-type">Admin</h1>
+      <p className="v3-sub">Sign in to manage reviews.</p>
+      <label className="v3-alabel">
+        Email
+        <input className="v3-in" type="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} data-testid="admin-email-input" />
+      </label>
+      <label className="v3-alabel">
+        Password
+        <input className="v3-in" type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} data-testid="admin-password-input" />
+      </label>
+      <button type="submit" className="v3-btn v3-btn-wide" disabled={submitting} data-testid="admin-login-submit">
+        {submitting ? "Signing in…" : "Sign in"}
+      </button>
+    </form>
   );
 }

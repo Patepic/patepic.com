@@ -1,10 +1,11 @@
 import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
-import { Layout } from "@/components/layout/Layout";
+import { AdminLayout } from "./AdminLayout";
 import { AuthProvider } from "./AuthContext";
 import { ProtectedRoute } from "./ProtectedRoute";
 import Admin from "./Admin";
 import AdminLogin from "./AdminLogin";
+import YearInGamingEditor from "./YearInGamingEditor";
 
 const Toaster = lazy(() =>
   import("sonner").then((m) => ({ default: m.Toaster }))
@@ -24,16 +25,10 @@ export default function AdminApp() {
       <BrowserRouter>
         <AuthProvider>
           <Routes>
-            <Route element={<Layout />}>
+            <Route element={<AdminLayout />}>
               <Route path="/admin/login" element={<AdminLogin />} />
-              <Route
-                path="/admin"
-                element={
-                  <ProtectedRoute>
-                    <Admin />
-                  </ProtectedRoute>
-                }
-              />
+              <Route path="/admin" element={<ProtectedRoute><Admin /></ProtectedRoute>} />
+              <Route path="/admin/year-in-gaming" element={<ProtectedRoute><YearInGamingEditor /></ProtectedRoute>} />
             </Route>
             <Route path="*" element={<LeaveAdmin />} />
           </Routes>

@@ -47,3 +47,13 @@ export const adminUploadImage = async (file, onProgress) => {
   });
   return data;
 };
+
+export const adminFetchYearInGaming = async (year) => {
+  const { data } = await api.get(`/admin/year-in-gaming/${year}`);
+  return data;
+};
+
+export const adminSaveYearInGaming = async (year, payload) => {
+  const { data } = await api.put(`/admin/year-in-gaming/${year}`, payload);
+  return data;
+};

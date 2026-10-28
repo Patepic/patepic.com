@@ -28,22 +28,10 @@ export function DesktopOnly({ children }) {
   return (
     <>
     {hasMounted && <div className="hidden">{children}</div>}
-    <div
-      data-testid="desktop-only-guard"
-      className="min-h-[80vh] grid place-items-center px-4 py-16"
-    >
-      <div className="w-full max-w-md text-center">
-        <div className="panel-framed p-8">
-          <Monitor className="w-10 h-10 mx-auto text-charcoal-brown mb-4" />
-          <h1 className="display-hero text-3xl text-charcoal-brown">
-            Bigger screen required
-          </h1>
-          <p className="text-sm text-charcoal-brown/90 mt-3">
-            The admin area isn't built for small screens. Please open it on
-            a bigger screen like a desktop.
-          </p>
-        </div>
-      </div>
+    <div data-testid="desktop-only-guard" className="v3-admin-panel v3-admin-narrow text-center">
+      <Monitor className="w-10 h-10 mx-auto mb-3" aria-hidden="true" />
+      <h1 className="v3-h logo-type">Bigger screen required</h1>
+      <p className="font-bold">The admin area isn't built for small screens. Please open it on a bigger screen like a desktop.</p>
     </div>
     </>
   );
