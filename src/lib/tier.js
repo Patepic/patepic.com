@@ -90,6 +90,3 @@ export const compareReviewsByRank = (a, b) => {
   if (byTier !== 0) return byTier;
   return compareReviewsByStanding(a, b);
 };
-
-export const sortReviewsByStanding = (reviews) =>
-  [...reviews].sort(compareReviewsByStanding);

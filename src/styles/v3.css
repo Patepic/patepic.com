@@ -58,7 +58,6 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
   paint-order: stroke fill;
   text-shadow: 0 5px 0 var(--ink);
 }
-.v3-mono { font-family: var(--font-mono); font-weight: 500; }
 
 /* ---------- motion ---------- */
 .flipin { animation: v3-flip 0.9s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
@@ -323,7 +322,7 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
 /* ---------- v2 cards in v3: lift on hover, holo shine, no 3D tilt ---------- */
 .v3-sheet .pc-wrap { transition: translate 0.25s ease; }
 .v3-sheet .pc-wrap:hover { translate: 0 -6px; }
-.v3-sheet .pc-face, .v3-sheet .pc-info, .v3-sheet .pc-wrap[data-tilting] .photo-card { transform: none; }
+.v3-sheet .pc-wrap[data-tilting] .photo-card { transform: none; }
 .v3-sheet .creator-flipper { transform: rotateY(var(--flip)); transition: --flip 0.7s cubic-bezier(0.3, 0.7, 0.2, 1); }
 
 /* ---------- Home ---------- */
@@ -499,8 +498,6 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
 .v3-sheet .cc-card .cc-traits > span + span { border-left: 2px solid var(--phc-divider); }
 
 /* ---------- inner pages: shared ---------- */
-/* v3 pages flip their own pieces in, so v2's rise-in doesn't run on top */
-.page-enter > .v3-pageroot > :not(.flipin) { animation: none; }
 .v3-page-title { font-size: clamp(2.2rem, 5vw, 2.6rem); }
 .v3-intro { max-width: 560px; margin-inline: auto; }
 .v3-link { color: var(--color-pink); font-weight: 900; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
@@ -1096,3 +1093,7 @@ textarea.v3-in { resize: vertical; min-height: 120px; }
 .v3-md-split > label { grid-template-rows: auto 1fr; }
 .v3-md-split > label textarea { height: 100%; min-height: 420px; resize: vertical; }
 .v3-md-split > div > .v3-alabel { margin-top: 0; }
+
+/* card footer labels (STRENGTHS / RARITY / WEAKNESSES) fit inside the card at grid sizes */
+.v3-sheet .phc-wrap[data-tier] .photo-card .phc-caption .phc-foot > * { padding-inline: 0.4em; letter-spacing: 0.02em; }
+.v3-sheet .phc-wrap[data-tier] .photo-card .phc-caption .phc-foot > .pc-rarity { padding-inline: 0.3em; }

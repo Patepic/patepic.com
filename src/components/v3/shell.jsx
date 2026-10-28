@@ -191,7 +191,7 @@ export const BackToTopChip = () => {
   }, []);
   return (
     <button type="button" onClick={scrollTop} aria-label="Back to top" tabIndex={visible ? 0 : -1} className={`v3-to-top${visible ? " is-visible" : ""}`}>
-      <PokerChip still />
+      <PokerChip />
       <span aria-hidden="true"><ArrowUp className="w-6 h-6" strokeWidth={3} /></span>
     </button>
   );

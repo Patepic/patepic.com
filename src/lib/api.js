@@ -40,11 +40,6 @@ export const fetchReview = async (slug) => {
   return data;
 };
 
-export const fetchRecentVideos = async () => {
-  const { data } = await api.get("/youtube/recent");
-  return data;
-};
-
 export const fetchNowPlaying = async () => {
   const { data } = await api.get("/now-playing");
   return data || null;

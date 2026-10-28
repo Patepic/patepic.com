@@ -37,7 +37,7 @@ export default function Home() {
     <div className="v3-read">
       <section className="v3-section v3-hero">
         <div className="v3-hero-card">
-          <PokerChip still className="v3-hero-chip" />
+          <PokerChip className="v3-hero-chip" />
           <div className="flipin d2">
             <CreatorCard reviews={reviews} loading={loading} />
           </div>
