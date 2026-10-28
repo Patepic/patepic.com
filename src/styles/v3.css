@@ -996,3 +996,19 @@ textarea.v3-in { resize: vertical; min-height: 120px; }
   .v3-credit-what { max-width: none; text-align: left; }
   .v3-credit-icons { justify-content: flex-start; }
 }
+
+/* ---------- 404: a face-down card that flips over ---------- */
+.v3-notfound { padding: 20px 0 10px; text-align: center; perspective: 1000px; }
+.v3-flipcard { position: relative; display: block; width: 180px; aspect-ratio: 5 / 7; margin: 0 auto; padding: 0; border: 0; background: none; transform-style: preserve-3d; }
+.v3-flipcard-face { position: absolute; inset: 0; border: 3px solid var(--ink); border-radius: 14px; box-shadow: 0 8px 0 color-mix(in srgb, var(--ink) 40%, transparent); backface-visibility: hidden; transition: transform 0.8s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.v3-flipcard-face.is-back { display: grid; place-items: center; background: repeating-linear-gradient(45deg, var(--color-pink) 0 12px, var(--color-pink-dusty) 12px 24px); }
+.v3-flipcard-face.is-back svg { box-sizing: content-box; width: 70px; padding: 14px; border: 3px solid var(--ink); border-radius: 50%; background: var(--paper); }
+.v3-flipcard-face.is-front { display: grid; place-content: center; gap: 6px; background: var(--paper); transform: rotateY(180deg); }
+.v3-flipcard:hover .is-back, .v3-flipcard:focus-visible .is-back, .v3-flipcard.is-flipped .is-back { transform: rotateY(-180deg); }
+.v3-flipcard:hover .is-front, .v3-flipcard:focus-visible .is-front, .v3-flipcard.is-flipped .is-front { transform: rotateY(0); }
+.v3-flipcard-tab { position: absolute; top: -12px; left: -12px; display: grid; place-items: center; width: 42px; height: 42px; border: 3px solid var(--ink); border-radius: 50%; background: var(--color-pink); color: #fff; font-weight: 900; }
+.v3-flipcard-big { font-size: 3.2rem; color: var(--color-mango-yellow); }
+.v3-flipcard-name { font-weight: 900; }
+.v3-notfound-title { margin-top: 34px; }
+.v3-box.v3-notfound-box { max-width: 440px; margin: 16px auto 0; text-align: left; }
+@media (prefers-reduced-motion: reduce) { .v3-flipcard-face { transition: none; } }
