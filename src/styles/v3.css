@@ -322,7 +322,6 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
 /* ---------- v2 cards in v3: lift on hover, holo shine, no 3D tilt ---------- */
 .v3-sheet .pc-wrap { transition: translate 0.25s ease; }
 .v3-sheet .pc-wrap:hover { translate: 0 -6px; }
-.v3-sheet .pc-wrap[data-tilting] .photo-card { transform: none; }
 .v3-sheet .creator-flipper { transform: rotateY(var(--flip)); transition: --flip 0.7s cubic-bezier(0.3, 0.7, 0.2, 1); }
 
 /* ---------- Home ---------- */
@@ -428,24 +427,19 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
 @media (prefers-reduced-motion: reduce) { .v3-skel { animation: none; } }
 
 /* ---------- v2 trading cards on paper: ink outlines, flat shadows, round corner badge ---------- */
-.v3-sheet .cc-card,
-.v3-sheet .photo-card {
+.v3-sheet .cc-card {
   border: 3px solid var(--ink);
   border-radius: 14px;
   box-shadow: 0 8px 0 color-mix(in srgb, var(--ink) 40%, transparent);
 }
 .v3-sheet .cc-card { background: linear-gradient(160deg, #fff6d8, #f5d27a); }
-.v3-sheet .photo-card { background: color-mix(in srgb, var(--tc) 22%, #fff); }
-.v3-sheet .cc-card::before,
-.v3-sheet .photo-card::before { content: none; }
+.v3-sheet .cc-card::before { content: none; }
 
 /* art windows are outlined paper cutouts */
-.v3-sheet .cc-window,
-.v3-sheet .phc-window { border: 3px solid var(--ink); border-radius: 8px; }
-.v3-sheet .phc-bg, .v3-sheet .cc-bg { inset: 0.45em; border: 3px solid var(--ink); border-radius: 9px; }
+.v3-sheet .cc-window { border: 3px solid var(--ink); border-radius: 8px; }
+.v3-sheet .cc-bg { inset: 0.45em; border: 3px solid var(--ink); border-radius: 9px; }
 /* full-art sides: the art sits in its own outlined frame, with no empty window drawn over it */
-.v3-sheet .cc-full .cc-window,
-.v3-sheet .phc-wrap.is-top .phc-window { border: 0; background: none; }
+.v3-sheet .cc-full .cc-window { border: 0; background: none; }
 
 /* the ribbon tab becomes a round badge on the top-left corner: ★ on the creator card, the score on reviews */
 .v3-sheet .phc-tab-wrap { top: -12px; left: -12px; filter: none; }
@@ -474,9 +468,7 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
 
 /* panels over full-art cards: paper with an ink edge */
 .v3-sheet .cc-full .cc-title,
-.v3-sheet .cc-full .cc-body,
-.v3-sheet .phc-panel,
-.v3-sheet .phc-wrap[data-tier].is-top .photo-card .phc-title {
+.v3-sheet .cc-full .cc-body {
   border: 2px solid var(--ink);
   box-shadow: 0 3px 0 color-mix(in srgb, var(--ink) 40%, transparent);
 }
@@ -486,15 +478,9 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
 .v3-sheet .cc-title { font-weight: 900; }
 
 /* dividers inside cards are quiet ink lines, not tier-coloured rules */
-.v3-sheet .phc-wrap,
 .v3-sheet .creator-card,
-.v3-sheet .cc-card,
-.v3-sheet .photo-card { --phc-divider: color-mix(in srgb, var(--ink) 28%, transparent); }
-.v3-sheet .phc-wrap[data-tier] .photo-card .phc-caption .phc-foot,
-.v3-sheet .phc-wrap[data-tier].is-top .photo-card .phc-caption .phc-foot,
+.v3-sheet .cc-card { --phc-divider: color-mix(in srgb, var(--ink) 28%, transparent); }
 .v3-sheet .cc-card .cc-traits { border-top: 2px dashed var(--phc-divider); }
-.v3-sheet .phc-wrap[data-tier] .photo-card .phc-foot > * + *,
-.v3-sheet .phc-wrap[data-tier] .photo-card .phc-caption .phc-foot > * + *,
 .v3-sheet .cc-card .cc-traits > span + span { border-left: 2px solid var(--phc-divider); }
 
 /* ---------- inner pages: shared ---------- */
@@ -1095,8 +1081,6 @@ textarea.v3-in { resize: vertical; min-height: 120px; }
 .v3-md-split > div > .v3-alabel { margin-top: 0; }
 
 /* card footer labels (STRENGTHS / RARITY / WEAKNESSES) fit inside the card at grid sizes */
-.v3-sheet .phc-wrap[data-tier] .photo-card .phc-caption .phc-foot > * { padding-inline: 0.4em; letter-spacing: 0.02em; }
-.v3-sheet .phc-wrap[data-tier] .photo-card .phc-caption .phc-foot > .pc-rarity { padding-inline: 0.3em; }
 
 /* ---------- review cards: wide 16:9 trading cards, the cover fills the card ---------- */
 .v3-wcard { --tc: var(--tier-color); container-type: inline-size; height: auto; }
@@ -1104,7 +1088,6 @@ textarea.v3-in { resize: vertical; min-height: 120px; }
 /* the cover, framed by an inner tier-coloured border */
 .v3-wcard-art { position: absolute; inset: 5px; overflow: hidden; border: 3px solid var(--tc); border-radius: 9px; background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--tc) 55%, #fff) 0 12px, #fff 12px 24px); }
 .v3-wcard-art > img { width: 100%; height: 100%; object-fit: cover; }
-.v3-wcard-art > .pc-foil, .v3-wcard-art > .pc-glare { z-index: 1; }
 .v3-wcard-score { position: absolute; z-index: 3; top: -12px; left: -12px; display: grid; place-items: center; width: 44px; height: 44px; border: 3px solid var(--ink); border-radius: 50%; background: var(--tc); color: #fff; font: 900 0.95rem "Nunito", sans-serif; text-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 45%, transparent); }
 .v3-wcard .phc-blossom { position: absolute; z-index: 3; stroke: var(--ink); stroke-width: 10; }
 .v3-wcard-b1 { top: -12px; right: -10px; width: 34px; rotate: 14deg; }

@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import { Gamepad2, Star, CalendarDays, Sparkles } from "lucide-react";
 import { creator } from "../data/creator";
-import { useCardTilt } from "../hooks/useCardTilt";
 import modelImg from "../assets/model.png";
 import { RarityMark } from "./RarityMark";
 import { PrideFlags } from "./PrideFlags";
@@ -31,9 +30,6 @@ function useCardStats(reviews, loading) {
   }, [reviews, loading]);
 }
 
-const FOILS = ["bi", "pan", "nonbinary"];
-const randomFoil = () => FOILS[Math.floor(Math.random() * FOILS.length)];
-
 function StatRow({ Icon, name, text, value, clip = false }) {
   return (
     <div className="creator-move">
@@ -48,9 +44,7 @@ function StatRow({ Icon, name, text, value, clip = false }) {
 }
 
 export function CreatorCard({ reviews = [], loading = false, className = "" }) {
-  const tilt = useCardTilt(28);
   const [flipped, setFlipped] = useState(false);
-  const [foil, setFoil] = useState(randomFoil);
   const toggle = () => setFlipped((f) => !f);
   const year = new Date().getFullYear();
   const stats = useCardStats(reviews, loading);
@@ -75,8 +69,6 @@ export function CreatorCard({ reviews = [], loading = false, className = "" }) {
       {back && (
         <span className="cc-bg" aria-hidden="true">
           <img src={modelImg} alt="" />
-          <span className="pc-foil" />
-          <span className="pc-glare" />
         </span>
       )}
       <span className="phc-tab-wrap" aria-hidden="true"><span className="phc-tab"><Star className="cc-tab-star" fill="currentColor" /></span></span>
@@ -87,8 +79,6 @@ export function CreatorCard({ reviews = [], loading = false, className = "" }) {
 
       <div className="cc-window">
         {!back && <img src={modelImg} alt="" />}
-        {!back && <span className="pc-foil" />}
-        {!back && <span className="pc-glare" />}
       </div>
 
       <div className="cc-body">
@@ -110,9 +100,7 @@ export function CreatorCard({ reviews = [], loading = false, className = "" }) {
 
   return (
     <div
-      className={`pc-wrap creator-card rarity-gold foil-${foil} ${className}`}
-      {...tilt}
-      onPointerEnter={() => setFoil(randomFoil())}
+      className={`pc-wrap creator-card rarity-gold ${className}`}
     >
       <div
         className={`creator-flipper${flipped ? " is-flipped" : ""}`}
