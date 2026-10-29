@@ -1180,3 +1180,26 @@ textarea.v3-in { resize: vertical; min-height: 120px; }
 .v3-wcard-art { border: 2px solid var(--ink); }
 /* boxes without a name flag keep a gap under the heading above them */ .v3-box:not(.has-flag) { margin-top: 16px; } .v3-hero-text .v3-box { margin-top: 14px; }
 .v3-box.v3-about-text { margin-top: 0; }
+
+/* ---------- colour order: yellow first, pink second, blue third ---------- */
+/* yellow: the banner, the year picker and the back-to-top chip */
+.v3-banner { background: radial-gradient(circle, #ffffff40 0 3px, #0000 4px) 0 0 / 28px 28px, linear-gradient(#ffd98f, var(--color-mango-yellow) calc(100% - 50px)); }
+.v3-petals svg { color: color-mix(in srgb, var(--color-pink) 45%, transparent); }
+/* the logo turns pink so it reads on the yellow banner */
+.v3-logo, .v3-mini-logo { color: var(--color-pink); }
+.v3-admin .v3-mini-logo small { color: #fff; }
+/* the yellow nav sticker would vanish on the yellow banner, so it becomes pink */
+.v3-navbtn.c3 { background: #ef7aa9; }
+.v3-year { background: var(--color-mango-yellow); }
+.v3-to-top > svg { color: var(--color-mango-yellow); }
+.v3-to-top span { background: var(--color-pink); }
+/* blue: secondary buttons and picked filters, alongside the Cons stickers */
+.v3-btn.is-alt { background: var(--color-sky); }
+.v3-toggle button.is-on { background: var(--color-sky); color: var(--ink); }
+.v3-chip-platform.is-on { background: var(--color-sky); }
+/* white falling blossoms and a white logo with its ink outline on the yellow banner */
+.v3-petals svg { color: #ffffffb0; }
+.v3-logo, .v3-mini-logo { color: #fff; }
+/* back to top: cream centre with a dark arrow, and it keeps the same steady turn on hover */
+.v3-to-top span { background: var(--paper); color: var(--ink); }
+.v3-to-top:hover > svg, .v3-to-top:focus-visible > svg { animation-duration: 6s; }
