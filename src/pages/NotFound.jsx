@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Blossom } from "../components/ui/decor";
 import { SectionHeading, TextBox, PaperButton } from "../components/v3/paper";
-import { creator } from "../data/creator";
 import { usePageTitle } from "../hooks/usePageTitle";
 
 export default function NotFound() {
@@ -27,7 +26,7 @@ export default function NotFound() {
       </button>
 
       <SectionHeading as="h1" className="v3-notfound-title flipin d3">Page not found</SectionHeading>
-      <TextBox name={creator.name} className="v3-notfound-box flipin d4">
+      <TextBox className="v3-notfound-box flipin d4">
         Hmm, this card isn't in the deck. The page doesn't exist or it moved.
       </TextBox>
       <div className="v3-btnrow flipin d5">

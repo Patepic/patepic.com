@@ -265,9 +265,6 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
   box-shadow: var(--paper-shadow);
 }
 .v3-box.has-flag { margin-top: 22px; padding-top: 24px; }
-.v3-box::after { content: "▼"; position: absolute; right: 16px; bottom: 4px; font-size: 0.75rem; color: var(--color-pink); animation: v3-nudge 0.8s ease-in-out infinite; }
-@keyframes v3-nudge { 50% { transform: translateY(3px); } }
-@media (prefers-reduced-motion: reduce) { .v3-box::after { animation: none; } }
 .v3-flag {
   position: absolute;
   top: -15px;
@@ -1181,3 +1178,5 @@ textarea.v3-in { resize: vertical; min-height: 120px; }
 .v3-wcard-title { height: calc(2 * 1.1em + 6px); }
 /* the art's border matches the info panel's ink border */
 .v3-wcard-art { border: 2px solid var(--ink); }
+/* boxes without a name flag keep a gap under the heading above them */ .v3-box:not(.has-flag) { margin-top: 16px; } .v3-hero-text .v3-box { margin-top: 14px; }
+.v3-box.v3-about-text { margin-top: 0; }

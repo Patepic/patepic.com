@@ -1,6 +1,5 @@
 import { Blossom } from "../components/ui/decor";
 import { SectionHeading, TextBox, PaperButton } from "../components/v3/paper";
-import { creator } from "../data/creator";
 import { getTierColor, getRarity } from "../lib/tier";
 import { RarityMark } from "../components/RarityMark";
 import { usePageTitle } from "../hooks/usePageTitle";
@@ -32,7 +31,7 @@ export default function Guidelines() {
   return (
     <div className="v3-pageroot">
       <SectionHeading as="h1" className="v3-page-title flipin d2">Guidelines</SectionHeading>
-      <TextBox name={creator.name} className="v3-intro v3-intro-wide flipin d3">
+      <TextBox className="v3-intro v3-intro-wide flipin d3">
         A score tells you how good the game is. The tier tells you whether I think you should play it. Each tier below
         carries a short note on what that ranking means to me. Spot a tier on a review and look it up here.
       </TextBox>
@@ -72,7 +71,7 @@ export default function Guidelines() {
         </ol>
       </section>
 
-      <TextBox name={creator.name} className="v3-quote">
+      <TextBox className="v3-quote">
         &ldquo;The score gets you in the door. The review tells you if you should stay.&rdquo;
       </TextBox>
       <div className="v3-btnrow">

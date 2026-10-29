@@ -48,7 +48,7 @@ export default function About() {
           <Blossom detailed className="phc-blossom v3-stage-b1 text-mango-yellow" />
           <Blossom detailed className="phc-blossom v3-stage-b2 text-pink-dusty" />
         </div>
-        <TextBox name={creator.name} className="v3-about-text flipin d4">
+        <TextBox className="v3-about-text flipin d4">
           <p>
             I'm a game reviewer, streamer and VTuber with strong opinions on games. Most of what I review gets played live on
             stream, and some of it off stream when a game is better that way. Either way, I don't review anything until the

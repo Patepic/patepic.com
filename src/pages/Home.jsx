@@ -44,7 +44,7 @@ export default function Home() {
         </div>
         <div className="v3-hero-text">
           <h1 className="v3-hero-title logo-type flipin d3">Hi! I'm {creator.name}!</h1>
-          <TextBox name={creator.name} className="flipin d4">
+          <TextBox className="flipin d4">
             I review every game off a full playthrough, no early calls. Pull up a chair and pick a card.
           </TextBox>
           <SocialStickers email className="flipin d5" />
@@ -56,7 +56,7 @@ export default function Home() {
 
       {error ? (
         <section className="v3-section">
-          <TextBox name="Hmm">I couldn't load the reviews just now. Try refreshing in a moment.</TextBox>
+          <TextBox>I couldn't load the reviews just now. Try refreshing in a moment.</TextBox>
         </section>
       ) : (
         <>
@@ -67,7 +67,7 @@ export default function Home() {
             ) : featured ? (
               <FeaturedReview review={featured} />
             ) : (
-              <TextBox name={creator.name}>I haven't judged anything yet.</TextBox>
+              <TextBox>I haven't judged anything yet.</TextBox>
             )}
           </section>
 
@@ -87,7 +87,7 @@ export default function Home() {
 
       <section className="v3-section v3-approach">
         <SectionHeading>My Approach</SectionHeading>
-        <TextBox name={creator.name}>
+        <TextBox>
           I grade every review off a full playthrough. What you read is my actual verdict, with no early calls and no crowd-pleasing scores.
         </TextBox>
         <div className="v3-btnrow">

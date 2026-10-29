@@ -10,7 +10,6 @@ import { Blossom } from "../components/ui/decor";
 import { SectionHeading, TextBox, PaperButton, BlossomDivider } from "../components/v3/paper";
 import { YearPicker } from "../components/v3/YearPicker";
 import { MiniCover } from "../components/v3/MiniCover";
-import { creator } from "../data/creator";
 import { fetchYearInGaming } from "../lib/api";
 import { getTier, getTierLabel } from "../lib/tier";
 import { AWARDS_START_YEAR, buildYearRange, defaultYearInGamingYear } from "../lib/year";
@@ -74,11 +73,11 @@ export default function YearInGaming() {
       <p className="v3-ysub">{years.length > 1 ? `${Math.min(...years)} – ${Math.max(...years)}` : years[0]}</p>
 
       {error ? (
-        <TextBox name="Hmm" className="v3-intro mt-10">I couldn't load the reviews just now. Try refreshing in a moment.</TextBox>
+        <TextBox className="v3-intro mt-10">I couldn't load the reviews just now. Try refreshing in a moment.</TextBox>
       ) : loading ? (
         <div className="v3-skel h-80 mt-10" aria-label="Loading the year" />
       ) : !data.hasData ? (
-        <TextBox name={creator.name} className="v3-intro mt-10">
+        <TextBox className="v3-intro mt-10">
           Nothing dated {year} is up yet. Reviews from {year} show up here as I publish them.
         </TextBox>
       ) : (

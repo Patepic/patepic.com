@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { sendContact, errorMessage } from "../lib/api";
-import { creator } from "../data/creator";
 import { Blossom } from "../components/ui/decor";
 import { SectionHeading, TextBox, PaperButton } from "../components/v3/paper";
 import { WatchTiles } from "../components/v3/WatchTiles";
@@ -57,7 +56,7 @@ export default function Contact() {
   return (
     <div className="v3-pageroot">
       <SectionHeading as="h1" className="v3-page-title flipin d2">Contact</SectionHeading>
-      <TextBox name={creator.name} className="v3-intro flipin d3">
+      <TextBox className="v3-intro flipin d3">
         For sponsorships, review requests, collaborations and press. Use the form below or email me directly.
       </TextBox>
 
@@ -69,7 +68,7 @@ export default function Contact() {
               <Blossom className="v3-envelope-seal text-pink" stroke="var(--ink)" strokeWidth={10} />
             </div>
             <h2 className="v3-h logo-type">Message sent!</h2>
-            <TextBox name={creator.name} className="v3-sent-box">
+            <TextBox className="v3-sent-box">
               Thanks, {form.name.trim() || "friend"}! I read every message. Replies usually go out within a week.
             </TextBox>
             <div className="v3-btnrow">

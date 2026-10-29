@@ -5,7 +5,6 @@ import { coverUrl } from "../components/ReviewCard";
 import { Blossom } from "../components/ui/decor";
 import { SectionHeading, TextBox } from "../components/v3/paper";
 import { YearPicker } from "../components/v3/YearPicker";
-import { creator } from "../data/creator";
 import { getTier, getTierColor } from "../lib/tier";
 import { awardBadge, normalizeAwards } from "../lib/awards";
 import { buildYearRange, defaultAwardsYear, getYearFromDate } from "../lib/year";
@@ -37,7 +36,7 @@ export default function Awards() {
   return (
     <div className="v3-pageroot">
       <SectionHeading as="h1" className="v3-page-title flipin d2">Awards</SectionHeading>
-      <TextBox name={creator.name} className="v3-intro flipin d3">
+      <TextBox className="v3-intro flipin d3">
         The honors I hand out each year, with a note on why each game earned its badge.
       </TextBox>
 
@@ -49,13 +48,13 @@ export default function Awards() {
       </p>
 
       {error ? (
-        <TextBox name="Hmm" className="v3-intro mt-8">I couldn't load the awards just now. Try refreshing in a moment.</TextBox>
+        <TextBox className="v3-intro mt-8">I couldn't load the awards just now. Try refreshing in a moment.</TextBox>
       ) : loading ? (
         <div className="v3-award-grid" aria-label="Loading awards">
           {Array.from({ length: 2 }, (_, i) => <div key={i} className="v3-skel h-56" />)}
         </div>
       ) : games.length === 0 ? (
-        <TextBox name={creator.name} className="v3-intro mt-10">I hand out awards once the year's reviews are in.</TextBox>
+        <TextBox className="v3-intro mt-10">I hand out awards once the year's reviews are in.</TextBox>
       ) : (
         <div className="v3-award-grid">
           {games.map((game, i) => <AwardPanel key={game.slug} game={game} delay={(i % 3) + 4} />)}
