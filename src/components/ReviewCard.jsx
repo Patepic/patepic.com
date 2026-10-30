@@ -58,8 +58,9 @@ const ART_Y = 123;
 /**
  * The vCard drawing itself, shared by review cards and the creator card. `full` swaps the silver frame for gold with the
  * art filling the card; the score shows in a circle, or a diamond when `diamond` is set. `coverTop` keeps the top of tall art in view.
+ * `plain` swaps the element-coloured body for silver, for cards that are mostly text.
  */
-export function VCardFace({ element: el, score, diamond = false, full = false, title, cover, coverTop = false, stats = "", body, pills, year, plate, footer }) {
+export function VCardFace({ element: el, score, diamond = false, full = false, plain = false, title, cover, coverTop = false, stats = "", body, pills, year, plate, footer }) {
   const uid = useId().replace(/:/g, "");
   const titleRef = useRef(null);
   useFitTitle(titleRef, title);
@@ -92,7 +93,7 @@ export function VCardFace({ element: el, score, diamond = false, full = false, t
           </defs>
 
           {/* slivers of the element colour peeking out around the frame */}
-          <g fill={full ? c2 : url("body")}>
+          <g fill={full ? c2 : plain ? url("silver") : url("body")}>
             <rect x="18" y="120" width="10" height="440" rx="3" /><rect x="552" y="96" width="10" height="500" rx="3" />
             <rect x="62" y="792" width="150" height="10" rx="3" /><rect x="380" y="792" width="150" height="10" rx="3" />
           </g>
@@ -106,8 +107,8 @@ export function VCardFace({ element: el, score, diamond = false, full = false, t
             </g>
           ) : (
             <>
-              <rect x="31" y="30" width="518" height="759" fill={url("body")} />
-              <rect x="31" y="30" width="518" height="759" fill={url("streak")} />
+              <rect x="31" y="30" width="518" height="759" fill={plain ? url("silver") : url("body")} />
+              {!plain && <rect x="31" y="30" width="518" height="759" fill={url("streak")} />}
               <Sparkle x={70} y={655} s={1.1} fill="rgba(255,255,255,.35)" />
               <Sparkle x={505} y={690} s={0.8} fill="rgba(255,255,255,.3)" />
               <Sparkle x={150} y={760} s={0.7} fill="rgba(255,255,255,.3)" />
@@ -125,7 +126,7 @@ export function VCardFace({ element: el, score, diamond = false, full = false, t
           <path fill={metal} d="M192 24 L203 13 H377 L388 24Z" />
           <rect x="221" y="15.5" width="54" height="6.5" rx="3.25" fill="#123056" />
           <rect x="305" y="15.5" width="54" height="6.5" rx="3.25" fill="#123056" />
-          {!full && (
+          {!full && !plain && (
             <>
               {/* the element bar runs out to both sides of the score, each with a silver shelf under it */}
               <path d="M88 30H284V69H95Q88 69 88 62Z" fill={url("bar")} />

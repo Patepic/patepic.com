@@ -17,6 +17,24 @@ const getBackendUrl = () => {
 };
 
 const API_BASE = `${getBackendUrl()}/api`;
+// on the live site the list comes through patepic.com's worker, which caches it at the edge
+const REVIEWS_URL = window.location.hostname.endsWith("patepic.com") ? "/api/reviews" : `${API_BASE}/reviews`;
+
+// one request per visit: every page shares the same list instead of fetching it again on each navigation
+let cached = null;
+const loadReviews = () => {
+  cached ??= fetch(REVIEWS_URL)
+    .then((res) => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    })
+    .then((data) => (Array.isArray(data) ? data : (data?.items ?? data?.reviews ?? [])))
+    .catch((e) => {
+      cached = null;
+      throw e;
+    });
+  return cached;
+};
 
 export function useReviews() {
   const [reviews, setReviews] = useState([]);
@@ -25,16 +43,9 @@ export function useReviews() {
 
   useEffect(() => {
     let mounted = true;
-    fetch(`${API_BASE}/reviews`)
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
-      })
-      .then((data) => {
+    loadReviews()
+      .then((list) => {
         if (mounted) {
-          const list = Array.isArray(data)
-            ? data
-            : (data?.items ?? data?.reviews ?? []);
           setReviews(list);
           setLoading(false);
         }

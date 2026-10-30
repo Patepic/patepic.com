@@ -34,6 +34,18 @@ async function sitemap() {
   return new Response(body, { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
 }
 
+// the review list is served from patepic.com and cached at Cloudflare's edge for a minute,
+// so most visits never reach the API or the database; the admin still talks to the API directly
+const REVIEW_LIST_TTL = 60;
+
+async function reviewList() {
+  const res = await fetch(`${API}/reviews`, { cf: { cacheTtl: REVIEW_LIST_TTL, cacheEverything: true } });
+  if (!res.ok) return new Response(res.body, { status: res.status, headers: { "Content-Type": "application/json" } });
+  return new Response(res.body, {
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": `public, max-age=${REVIEW_LIST_TTL}` },
+  });
+}
+
 const setContent = (value) => ({ element: (el) => el.setAttribute("content", value) });
 
 async function withReviewMeta(request, env, slug) {
@@ -79,6 +91,7 @@ export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
     if (request.method === "GET" && pathname === "/sitemap.xml") return sitemap();
+    if (request.method === "GET" && pathname === "/api/reviews") return reviewList();
     if (request.method === "GET" && ADMIN_PAGE.test(pathname)) {
       return env.ASSETS.fetch(new Request(new URL("/admin/", request.url), request));
     }

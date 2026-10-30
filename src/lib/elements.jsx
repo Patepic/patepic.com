@@ -53,7 +53,6 @@ export const ELEMENTS = {
           <circle cx="12" cy="10.9" r=".55" /><circle cx="13.4" cy="11.9" r=".55" /><circle cx="12.9" cy="13.6" r=".55" />
           <circle cx="11.1" cy="13.6" r=".55" /><circle cx="10.6" cy="11.9" r=".55" />
         </g>
-        <path fill={D} d="M20.6 19.6c-1.3.3-2.3-.3-2.6-1.4l.6-.7.6.5c.4-1.1 1.4-1.6 2.6-1.3-.2 1.3-.4 2.3-1.2 2.9z" />
       </>
     ),
   },
@@ -109,3 +108,29 @@ export const ELEMENTS = {
 const TIER_ELEMENT = { "★": "heart", "S+": "diamond", "S": "water", "A": "sakura", "B": "grass", "C": "lightning", "D": "fire", "F": "glitch" };
 
 export const getElement = (tier) => ELEMENTS[TIER_ELEMENT[tier]] || ELEMENTS.glitch;
+
+const hexPoints = (r) => {
+  const w = r * 0.866;
+  return `${50},${50 - r} ${50 + w},${50 - r / 2} ${50 + w},${50 + r / 2} ${50},${50 + r} ${50 - w},${50 + r / 2} ${50 - w},${50 - r / 2}`;
+};
+
+/** The element hex on its own: silver rim, bronze line and a tinted orb, with the element glyph or any icon inside. */
+export function ElementBadge({ element, children, className = "" }) {
+  const [c1, c2, c3] = element.c;
+  return (
+    <span className={`v3-el-badge ${className}`} style={{ "--el-dark": c2 }} aria-hidden="true">
+      <svg className="v3-el-badge-hex" viewBox="0 0 100 100">
+        <defs>
+          <linearGradient id={`elb-rim-${element.name}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" /><stop offset="1" stopColor="#c8cfd9" /></linearGradient>
+          <radialGradient id={`elb-orb-${element.name}`} cx=".42" cy=".38" r=".7"><stop offset="0" stopColor={c3} /><stop offset=".55" stopColor={`color-mix(in srgb, ${c3} 70%, ${c1})`} /><stop offset="1" stopColor={`color-mix(in srgb, ${c3} 35%, ${c1})`} /></radialGradient>
+        </defs>
+        <polygon points={hexPoints(49)} fill="#0f2440" />
+        <polygon points={hexPoints(46)} fill={`url(#elb-rim-${element.name})`} />
+        <polygon points={hexPoints(41)} fill="#b4823a" />
+        <polygon points={hexPoints(38.5)} fill={`url(#elb-orb-${element.name})`} />
+        {!children && <svg x="24" y="24" width="52" height="52" viewBox={element.viewBox}><element.Glyph D={c2} L={c3} /></svg>}
+      </svg>
+      {children}
+    </span>
+  );
+}

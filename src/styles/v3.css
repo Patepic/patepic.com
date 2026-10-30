@@ -748,39 +748,57 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
 }
 
 /* ---------- About ---------- */
-.v3-about-intro { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 34px; align-items: center; margin-top: 26px; }
-/* the model on a small paper stage */
-.v3-stage { position: relative; height: 380px; border: 3px solid var(--ink); border-radius: 16px 16px 12px 12px; box-shadow: var(--paper-shadow); background: radial-gradient(ellipse at 50% 30%, #fff8 0 25%, #0000 60%), linear-gradient(#bfe6fb, #e5f7ff); }
-.v3-curtain { position: absolute; z-index: 2; top: 0; bottom: 36px; width: 40px; border-bottom: 3px solid var(--ink); background: repeating-linear-gradient(90deg, #de5a94 0 10px, #c94a82 10px 20px); }
-.v3-curtain.is-left { left: 0; border-right: 3px solid var(--ink); border-radius: 13px 0 30px 0; }
-.v3-curtain.is-right { right: 0; border-left: 3px solid var(--ink); border-radius: 0 13px 0 30px; }
-.v3-stage-model { position: absolute; z-index: 1; left: 50%; bottom: 30px; height: 112%; width: auto; max-width: none; translate: -50% 0; filter: drop-shadow(5px 4px 0 color-mix(in srgb, var(--color-pink) 45%, transparent)); }
-.v3-stage-floor { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 36px; border-top: 3px solid var(--ink); border-radius: 0 0 10px 10px; background: repeating-linear-gradient(90deg, #c9925f 0 26px, #b98250 26px 52px); }
-.v3-stage .v3-stage-plate { z-index: 3; top: auto; bottom: -17px; left: 50%; translate: -50% 0; white-space: nowrap; }
-.v3-stage .phc-blossom { position: absolute; z-index: 3; }
-.v3-stage-b1 { top: -14px; right: -12px; width: 38px; rotate: 14deg; }
-.v3-stage-b2 { bottom: 48px; left: -12px; width: 28px; rotate: -12deg; }
+.v3-about-intro { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 34px; align-items: center; margin-top: 26px; }
+/* the model breaks out of a gold full art panel, with three game cards fanned behind like a hand */
+.v3-spread { position: relative; height: 440px; }
+.v3-spread-fan { position: absolute; inset: 0; }
+.v3-spread-card { position: absolute; left: 50%; bottom: 70px; width: 150px; margin-left: -75px; transform-origin: 50% 130%; rotate: var(--tilt); }
+.v3-spread-card:nth-child(1) { translate: -56px 0; }
+.v3-spread-card:nth-child(2) { translate: 56px 0; }
+.v3-spread-card:nth-child(3) { bottom: 150px; z-index: 0; }
+.v3-spread-card .v3-vcard { max-width: none; }
+.v3-spread-card .v3-vcard-face { box-shadow: 0 5px 0 color-mix(in srgb, var(--ink) 35%, transparent); }
+.v3-spread-panel { position: absolute; z-index: 1; pointer-events: none; left: 8px; right: 8px; bottom: 0; height: 46%; border: 3px solid var(--ink); border-radius: 16px; box-shadow: var(--paper-shadow);
+  background: repeating-linear-gradient(125deg, #fff2 0 22px, #0000 22px 60px), radial-gradient(ellipse at 50% 40%, #f59ab9 0 45%, #c2457a);
+  outline: 7px solid #e0bb62; outline-offset: -10px; }
+/* the model and panel let clicks through to the cards behind them */
+.v3-spread-model { position: absolute; z-index: 2; pointer-events: none; left: 50%; bottom: 6px; height: 88%; width: auto; max-width: none; translate: -50% 0; filter: drop-shadow(4px 4px 0 color-mix(in srgb, var(--ink) 30%, transparent)); }
+.v3-spread .v3-spread-plate { z-index: 3; top: auto; bottom: -17px; left: 50%; translate: -50% 0; white-space: nowrap; }
 .v3-about-text { font-weight: 700; font-size: 0.97rem; padding-bottom: 26px; }
 .v3-about-text p { margin: 0; line-height: 1.7; }
 .v3-about-text p + p { margin-top: 12px; }
 
-/* the profile as a TTYD Tattle page, the same height as the right column */
-.v3-about-two { display: grid; grid-template-columns: 1fr 1.2fr; gap: 22px; align-items: stretch; margin-top: 46px; }
-.v3-tattle { display: flex; flex-direction: column; padding: 14px 16px; border: 3px solid var(--ink); border-radius: 14px; background: var(--paper); box-shadow: var(--paper-shadow); }
-.v3-tattle-head { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; border-bottom: 3px dashed color-mix(in srgb, var(--ink) 20%, transparent); font-size: 1.2rem; font-weight: 900; }
-.v3-tt-tag { padding: 3px 10px; border: 3px solid var(--ink); border-radius: 4px; background: var(--color-sky); box-shadow: 0 2px 0 var(--ink); font-weight: 900; font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; }
-.v3-tattle dl { margin: 6px 0 14px; }
-.v3-tattle dl div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 10px; align-items: center; padding: 7px 0; border-bottom: 2px dashed color-mix(in srgb, var(--ink) 13%, transparent); font-size: 0.88rem; }
-.v3-tattle dt { font-size: 0.68rem; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-chestnut-brown); }
-.v3-tattle dd { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0; font-weight: 800; }
-.v3-tattle dd .pride-flags img { width: 24px; height: 24px; }
-.v3-tattle-quote { margin: auto 0 0; padding: 10px 12px; border: 3px solid var(--ink); border-radius: 16px; background: #fff; font-weight: 800; font-size: 0.86rem; }
-.v3-about-stack { display: grid; gap: 22px; align-content: stretch; }
+/* the profile is the back of my card, beside the hobbies and likes */
+.v3-about-two { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 28px; align-items: stretch; margin-top: 46px; }
+/* below 1100px the text wraps taller than the card, so the card and panels stack instead */
+@media (max-width: 1099px) {
+  .v3-about-two { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .v3-about-stack { width: 100%; }
+}
+/* the card sets the row height; the hobbies and likes panels stretch to match it */
+.v3-profile-card.creator-card.v3-vcard { max-width: 400px; }
+/* overlaps the art window by a hair on every side so none of its colour peeks out */
+.v3-profile-list { position: absolute; left: 7.76%; top: 14.74%; width: 84.48%; height: 57.86%; margin: 0; padding: 1.5cqi 3.5cqi; box-sizing: border-box; display: grid; align-content: center; overflow: hidden; border-radius: 1cqi; background: linear-gradient(180deg, #fff, #f1f3f6); font-family: "Barlow", sans-serif; }
+.v3-profile-list div { display: grid; grid-template-columns: 27cqi minmax(0, 1fr); gap: 2cqi; align-items: center; padding: 0.55cqi 0; border-bottom: 1px dashed color-mix(in srgb, #0f2440 22%, transparent); }
+.v3-profile-list div:last-child { border-bottom: 0; }
+.v3-profile-list dt { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 3.1cqi; letter-spacing: 0.06em; text-transform: uppercase; color: #c2457a; }
+.v3-profile-list dd { display: flex; align-items: center; gap: 1.5cqi; margin: 0; font-weight: 800; font-size: 3.5cqi; line-height: 1.15; color: #0f2440; }
+.v3-profile-list dd .pride-flags img { width: 5cqi; height: 5cqi; }
+/* the face-down side: navy emblem pattern in a silver frame, with the Sakura badge and my name */
+.v3-cardback-frame { position: absolute; inset: 4.5cqi; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4cqi; border: 2.5cqi solid #e6e9ee; border-radius: 3cqi; box-shadow: inset 0 0 0 0.8cqi #b4823a, inset 0 0 0 1.6cqi #11294a, inset 0 0 0 2.2cqi color-mix(in srgb, #f59ab9 60%, transparent); }
+.v3-cardback-badge.v3-el-badge { width: 38cqi; height: 41cqi; }
+.v3-cardback-name { font-size: 11cqi; color: #fff; -webkit-text-stroke: 0.6cqi #0f2440; paint-order: stroke fill; }
+.v3-cardback-tap { position: absolute; bottom: 5cqi; font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 3.6cqi; letter-spacing: 0.08em; text-transform: uppercase; color: #8fb4e6; }
+.v3-cardback-sub { padding: 1cqi 4cqi; border-radius: 99px; background: #e6e9ee; color: #0f2440; font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 4cqi; letter-spacing: 0.12em; text-transform: uppercase; }
+/* hobby icons sit in element badges, like the cards */
+.v3-el-badge { position: relative; flex: none; display: grid; place-items: center; width: 46px; height: 50px; }
+.v3-el-badge-hex { position: absolute; inset: 0; width: 100%; height: 100%; }
+.v3-el-badge > :not(.v3-el-badge-hex) { position: relative; width: 20px; height: 20px; color: var(--el-dark); stroke-width: 2.6; }
+.v3-about-stack { display: flex; flex-direction: column; gap: 22px; }
+.v3-about-stack > .v3-about-panel { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between; }
 .v3-about-panel { padding: 14px 16px; border: 3px solid var(--ink); border-radius: 14px; background: var(--paper); box-shadow: var(--paper-shadow); }
 .v3-ph { margin: 0 0 8px; font-size: 1.4rem; color: var(--color-mango-yellow); }
-.v3-hobby { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-top: 2px dashed color-mix(in srgb, var(--ink) 13%, transparent); }
-.v3-hobby i { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border: 3px solid var(--ink); border-radius: 50%; background: var(--c); color: #fff; }
-.v3-hobby i svg { width: 18px; height: 18px; stroke-width: 2.6; }
+.v3-hobby { display: flex; gap: 12px; align-items: center; padding: 6px 0; border-top: 2px dashed color-mix(in srgb, var(--ink) 13%, transparent); }
 .v3-hobby b { display: block; font-weight: 900; }
 .v3-hobby span { font-size: 0.85rem; font-weight: 600; color: color-mix(in srgb, var(--ink) 75%, transparent); }
 .v3-like, .v3-dislike { padding: 3px 10px; border: 2px solid var(--ink); border-radius: 5px; box-shadow: 0 2px 0 var(--ink); font-weight: 800; font-size: 0.82rem; }
@@ -802,12 +820,15 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
 
 @media (max-width: 839px) {
   .v3-about-intro { grid-template-columns: 1fr; justify-items: center; margin-top: 84px; }
-  .v3-stage { width: min(300px, 100%); }
-  .v3-about-two { grid-template-columns: 1fr; }
+  .v3-spread { width: min(320px, 100%); }
 }
 @media (max-width: 599px) {
   .v3-watch { grid-template-columns: 1fr; }
-  .v3-tattle dl div { grid-template-columns: 92px minmax(0, 1fr); }
+  .v3-spread { height: 380px; }
+  .v3-spread-card { width: 118px; margin-left: -59px; bottom: 64px; }
+  .v3-spread-card:nth-child(1) { translate: -44px 0; }
+  .v3-spread-card:nth-child(2) { translate: 44px 0; }
+  .v3-spread-card:nth-child(3) { bottom: 130px; }
 }
 
 /* ---------- Contact ---------- */
