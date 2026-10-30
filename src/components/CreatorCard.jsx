@@ -1,11 +1,10 @@
 import { useMemo, useState } from "react";
-import { Gamepad2, Star, CalendarDays, Sparkles } from "lucide-react";
 import { creator } from "../data/creator";
 import modelImg from "../assets/model.png";
-import { RarityMark } from "./RarityMark";
 import { PrideFlags } from "./PrideFlags";
-import { Blossom } from "./ui/decor";
 import { getYearFromDate } from "../lib/year";
+import { ELEMENTS } from "../lib/elements";
+import { VCardFace } from "./ReviewCard";
 
 const reviewYear = (review) => {
   const fromDate = getYearFromDate(review.date);
@@ -30,78 +29,16 @@ function useCardStats(reviews, loading) {
   }, [reviews, loading]);
 }
 
-function StatRow({ Icon, name, text, value, clip = false }) {
-  return (
-    <div className="creator-move">
-      <span className="creator-cost" aria-hidden="true"><Icon /></span>
-      <div className="min-w-0">
-        <div className="creator-move-name">{name}</div>
-        <p className={`creator-move-text${clip ? " truncate" : ""}`}>{text}</p>
-      </div>
-      <span className="creator-dmg">{value}</span>
-    </div>
-  );
-}
-
 export function CreatorCard({ reviews = [], loading = false, className = "" }) {
   const [flipped, setFlipped] = useState(false);
   const toggle = () => setFlipped((f) => !f);
   const year = new Date().getFullYear();
   const stats = useCardStats(reviews, loading);
   const wait = "…";
-
-  const frontStats = (
-    <>
-      <StatRow Icon={Gamepad2} name="Games Reviewed" text="I finish every game before I review it." value={stats ? stats.total : wait} />
-      <StatRow Icon={Star} name="Average Score" text="Across every review, scored 1 to 10." value={stats ? stats.average : wait} />
-    </>
-  );
-
-  const backStats = (
-    <>
-      <StatRow Icon={CalendarDays} name={`Reviews in ${year}`} text="Games I finished and reviewed this year." value={stats ? stats.thisYear : wait} />
-      <StatRow Icon={Sparkles} name="Latest Review" clip text={stats?.latest?.title || "Nothing yet."} value={stats?.latest?.rating || wait} />
-    </>
-  );
-
-  const side = (back) => (
-    <div className={`cc-card creator-side${back ? " creator-back cc-full" : ""}`} aria-hidden={back ? !flipped : flipped}>
-      {back && (
-        <span className="cc-bg" aria-hidden="true">
-          <img src={modelImg} alt="" />
-        </span>
-      )}
-      <span className="phc-tab-wrap" aria-hidden="true"><span className="phc-tab"><Star className="cc-tab-star" fill="currentColor" /></span></span>
-      <Blossom detailed className="phc-blossom phc-b1 text-mango-yellow" />
-      <Blossom detailed className="phc-blossom phc-b2 text-pink-dusty" />
-
-      <p className="cc-title">{creator.name}</p>
-
-      <div className="cc-window">
-        {!back && <img src={modelImg} alt="" />}
-      </div>
-
-      <div className="cc-body">
-        <p className="cc-strip">Game reviewer and streamer</p>
-        <div className="creator-moves">{back ? backStats : frontStats}</div>
-        <div className="cc-traits">
-          <span><b>Gacha</b>Dislikes</span>
-          <span><b>Hype</b>Ignores</span>
-          <span><b>Never</b>Gives up</span>
-        </div>
-        <div className="cc-setline">
-          <span>©{year}</span>
-          <PrideFlags />
-          <RarityMark symbol="★" count={2} />
-        </div>
-      </div>
-    </div>
-  );
+  const shared = { element: ELEMENTS.sakura, score: "★", title: creator.name, cover: modelImg, coverTop: true, year, footer: <PrideFlags /> };
 
   return (
-    <div
-      className={`pc-wrap creator-card rarity-gold ${className}`}
-    >
+    <div className={`pc-wrap v3-vcard creator-card ${className}`}>
       <div
         className={`creator-flipper${flipped ? " is-flipped" : ""}`}
         role="button"
@@ -116,8 +53,28 @@ export function CreatorCard({ reviews = [], loading = false, className = "" }) {
           }
         }}
       >
-        {side(false)}
-        {side(true)}
+        {/* front: a regular silver card with my all-time stats */}
+        <div className="v3-vcard-face creator-side" aria-hidden={flipped}>
+          <VCardFace
+            {...shared}
+            stats="Game reviewer · Streamer"
+            body="I finish every game before I review it. Dislikes gacha, ignores hype, never gives up."
+            pills={[`Reviews: ${stats ? stats.total : wait}`, `Avg: ${stats ? stats.average : wait}`]}
+            plate="Creator"
+          />
+        </div>
+        {/* back: the gold full art side with this year's numbers */}
+        <div className="v3-vcard-face creator-side creator-back" aria-hidden={!flipped}>
+          <VCardFace
+            {...shared}
+            diamond
+            full
+            stats={`Game reviewer · Streamer · ${year}`}
+            body={stats?.latest ? `Latest review: ${stats.latest.title}, a ${stats.latest.rating}/10.` : "No reviews yet."}
+            pills={[`${year}: ${stats ? stats.thisYear : wait}`, `Latest: ${stats?.latest?.rating || wait}`]}
+            plate="Creator"
+          />
+        </div>
       </div>
     </div>
   );

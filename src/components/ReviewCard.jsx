@@ -55,31 +55,25 @@ function useFitTitle(ref, text) {
 // the art window starts below the name strip
 const ART_Y = 123;
 
-/** A review as a vCard-style trading card. Its tier sets the element colours; 9s and 10s get the full art gold frame. */
-export function ReviewCard({ review, size = "sm" }) {
+/**
+ * The vCard drawing itself, shared by review cards and the creator card. `full` swaps the silver frame for gold with the
+ * art filling the card; the score shows in a circle, or a diamond when `diamond` is set. `coverTop` keeps the top of tall art in view.
+ */
+export function VCardFace({ element: el, score, diamond = false, full = false, title, cover, coverTop = false, stats = "", body, pills, year, plate, footer }) {
   const uid = useId().replace(/:/g, "");
   const titleRef = useRef(null);
-  useFitTitle(titleRef, review.title);
+  useFitTitle(titleRef, title);
 
-  const cover = coverUrl(review);
-  const tier = getTier(review.rating, review);
-  const el = getElement(tier);
   const [c1, c2, c3] = el.c;
-  const score = parseFloat(review.rating);
-  const full = score >= 9;
-  const genres = (Array.isArray(review.genre) ? review.genre : [review.genre]).filter(Boolean);
-  const year = cardYear(review);
-  const stats = [review.platform, genres.join(", "), year, review.playTime].filter(Boolean).join(" · ");
-  const pros = Array.isArray(review.pros) ? review.pros.length : 0;
-  const cons = Array.isArray(review.cons) ? review.cons.filter((con) => con !== NO_FLAWS).length : 0;
   const id = (name) => `${name}-${uid}`;
   const url = (name) => `url(#${id(name)})`;
   const metal = full ? url("gold") : url("silver");
   const pillText = full ? "#fff" : el.ink;
+  const scoreText = String(score);
+  const fit = coverTop ? "xMidYMin slice" : "xMidYMid slice";
 
   return (
-    <div className={`pc-wrap v3-vcard${full ? " is-full" : ""}${size === "lg" ? " is-lg" : ""}`} data-tier={tier} style={{ "--el-ink": el.ink }}>
-      <Link to={`/reviews/${review.slug}`} className="v3-vcard-face" data-testid={`review-card-${review.slug}`} aria-label={`${review.title}, ${review.rating} out of 10`}>
+    <>
         <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
           <defs>
             <linearGradient id={id("silver")} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" /><stop offset=".55" stopColor="#e6e9ee" /><stop offset="1" stopColor="#c8cfd9" /></linearGradient>
@@ -107,7 +101,7 @@ export function ReviewCard({ review, size = "sm" }) {
           {full ? (
             <g clipPath={url("inner")}>
               <rect x="31" y="30" width="518" height="759" fill={url("body")} />
-              {cover && <image href={cover} x="31" y="30" width="518" height="759" preserveAspectRatio="xMidYMid slice" />}
+              {cover && <image href={cover} x="31" y="30" width="518" height="759" preserveAspectRatio={fit} />}
               <rect x="31" y="30" width="518" height="759" fill={url("shade")} />
             </g>
           ) : (
@@ -121,7 +115,7 @@ export function ReviewCard({ review, size = "sm" }) {
               {/* the art's silver frame thickens at the top into the name strip, tucked under the top bar */}
               <rect x="43" y="64" width="494" height="536" rx="6" fill={url("silver")} />
               <rect x="47" y={ART_Y} width="486" height={596 - ART_Y} rx="4" fill={c2} />
-              {cover && <image href={cover} x="47" y={ART_Y} width="486" height={596 - ART_Y} preserveAspectRatio="xMidYMid slice" clipPath={url("art")} />}
+              {cover && <image href={cover} x="47" y={ART_Y} width="486" height={596 - ART_Y} preserveAspectRatio={fit} clipPath={url("art")} />}
             </>
           )}
 
@@ -143,11 +137,11 @@ export function ReviewCard({ review, size = "sm" }) {
               <rect x="384" y="65" width="60" height="5" rx="2.5" fill="#123056" />
             </>
           )}
-          {/* full art: a gold name strip across the art */}
-          {full && <rect x="43" y="78" width="494" height="40" rx="6" fill={metal} />}
+          {/* full art: a gold name strip running edge to edge into the frame */}
+          {full && <rect x="31" y="78" width="518" height="40" fill={metal} />}
 
-          {/* score: a circle up to 8, a diamond for 9 and 10 */}
-          {full ? (
+          {/* score: a circle, or a diamond for the best */}
+          {diamond ? (
             <>
               <rect x="262" y="20" width="56" height="56" rx="5" transform="rotate(45 290 48)" fill={metal} />
               <rect x="267" y="25" width="46" height="46" rx="4" transform="rotate(45 290 48)" fill="#123056" />
@@ -158,7 +152,7 @@ export function ReviewCard({ review, size = "sm" }) {
               <circle cx="290" cy="48" r="22.5" fill="#123056" />
             </>
           )}
-          <text x="290" y="48" textAnchor="middle" dominantBaseline="central" fontFamily="Barlow" fontWeight="800" fontSize={score >= 10 ? 27 : 31} fill="#fff">{review.rating}</text>
+          <text x="290" y="48" textAnchor="middle" dominantBaseline="central" fontFamily="Barlow" fontWeight="800" fontSize={scoreText.length > 1 ? 27 : 31} fill="#fff">{scoreText}</text>
 
           {/* element badge */}
           <polygon points={hex(77, 72, 39)} fill={metal} />
@@ -182,32 +176,63 @@ export function ReviewCard({ review, size = "sm" }) {
           <path d="M31 711H279Q285 711 285 717V739Q285 745 279 745H31Z" fill={full ? url("navy") : url("pill")} stroke={full ? "#e9c66a" : c2} strokeWidth="1.5" />
           <path d="M301 711Q295 711 295 717V739Q295 745 301 745H549V711Z" fill={full ? url("dark") : url("pill")} stroke={full ? "#e9c66a" : c2} strokeWidth="1.5" />
           <path d="M290 718L296 728 290 738 284 728Z" fill={metal} />
-          <text x="158" y="729" textAnchor="middle" dominantBaseline="central" fontFamily="Barlow" fontWeight="800" fontSize="22" fill={pillText}>Pros: {pros > 0 ? `+${pros}` : 0}</text>
-          <text x="422" y="729" textAnchor="middle" dominantBaseline="central" fontFamily="Barlow" fontWeight="800" fontSize="22" fill={pillText}>Cons: {cons > 0 ? `−${cons}` : 0}</text>
+          <text x="158" y="729" textAnchor="middle" dominantBaseline="central" fontFamily="Barlow" fontWeight="800" fontSize="22" fill={pillText}>{pills[0]}</text>
+          <text x="422" y="729" textAnchor="middle" dominantBaseline="central" fontFamily="Barlow" fontWeight="800" fontSize="22" fill={pillText}>{pills[1]}</text>
 
           {/* credit strip and tier plate */}
           <rect x="36" y="755" width="400" height="23" rx="5" fill={full ? url("credit") : c2} opacity={full ? 1 : 0.55} />
           {year && <text x="48" y="767" dominantBaseline="central" fontFamily="Barlow" fontWeight="700" fontSize="15" fill="#fff">©{year}, Patepic</text>}
           <path fill={metal} d="M402 769H549V783H395Z" />
           <rect x="452" y="762" width="60" height="4" rx="2" fill="#123056" />
-          <text x="540" y="777" textAnchor="end" dominantBaseline="central" fontFamily="Barlow" fontWeight="800" fontSize="15" fill="#0f2440">{tier === "★" ? "Favorite" : `${tier} · ${getTierLabel(tier)}`} {full ? "★" : "◆"}</text>
+          <text x="540" y="777" textAnchor="end" dominantBaseline="central" fontFamily="Barlow" fontWeight="800" fontSize="15" fill="#0f2440">{plate} {full ? "★" : "◆"}</text>
           <g fill="#8fb4e6">
             <Sparkle x={290} y={814} s={0.45} fill="#e05a4a" />
             <circle cx="268" cy="813" r="1.6" /><circle cx="312" cy="813" r="1.6" />
           </g>
         </svg>
 
-        <span ref={titleRef} className="v3-vcard-title" style={box(110, 81, 360, 36)}><span>{review.title}</span></span>
+        <span ref={titleRef} className="v3-vcard-title" style={box(110, 81, 360, 36)}><span>{title}</span></span>
         {full ? (
           <span className="v3-vcard-fa-text" style={box(58, 560, 440, 138)}>
             {stats && <small>{stats}</small>}
-            {review.summary && <span className="v3-vcard-sum">{review.summary}</span>}
+            {body && <span className="v3-vcard-sum">{body}</span>}
           </span>
         ) : (
           <span className="v3-vcard-box" style={box(52, 624, 450, 78)}>
-            {review.summary && <span className="v3-vcard-sum">{review.summary}</span>}
+            {body && <span className="v3-vcard-sum">{body}</span>}
           </span>
         )}
+        {footer && <span className="v3-vcard-footer" style={box(year ? 190 : 48, 756, 200, 21)}>{footer}</span>}
+    </>
+  );
+}
+
+/** A review as a vCard-style trading card. Its tier sets the element colours; 9s and 10s get the full art gold frame. */
+export function ReviewCard({ review, size = "sm" }) {
+  const tier = getTier(review.rating, review);
+  const el = getElement(tier);
+  const full = parseFloat(review.rating) >= 9;
+  const genres = (Array.isArray(review.genre) ? review.genre : [review.genre]).filter(Boolean);
+  const year = cardYear(review);
+  const pros = Array.isArray(review.pros) ? review.pros.length : 0;
+  const cons = Array.isArray(review.cons) ? review.cons.filter((con) => con !== NO_FLAWS).length : 0;
+
+  return (
+    <div className={`pc-wrap v3-vcard${full ? " is-full" : ""}${size === "lg" ? " is-lg" : ""}`} data-tier={tier} style={{ "--el-ink": el.ink }}>
+      <Link to={`/reviews/${review.slug}`} className="v3-vcard-face" data-testid={`review-card-${review.slug}`} aria-label={`${review.title}, ${review.rating} out of 10`}>
+        <VCardFace
+          element={el}
+          score={review.rating}
+          diamond={full}
+          full={full}
+          title={review.title}
+          cover={coverUrl(review)}
+          stats={[review.platform, genres.join(", "), year, review.playTime].filter(Boolean).join(" · ")}
+          body={review.summary}
+          pills={[`Pros: ${pros > 0 ? `+${pros}` : 0}`, `Cons: ${cons > 0 ? `−${cons}` : 0}`]}
+          year={year}
+          plate={tier === "★" ? "Favorite" : `${tier} · ${getTierLabel(tier)}`}
+        />
       </Link>
     </div>
   );

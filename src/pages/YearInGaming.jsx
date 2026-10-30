@@ -9,7 +9,6 @@ import { ReviewCard } from "../components/ReviewCard";
 import { Blossom } from "../components/ui/decor";
 import { SectionHeading, TextBox, PaperButton, BlossomDivider } from "../components/v3/paper";
 import { YearPicker } from "../components/v3/YearPicker";
-import { MiniCover } from "../components/v3/MiniCover";
 import { fetchYearInGaming } from "../lib/api";
 import { getTier, getTierLabel } from "../lib/tier";
 import { AWARDS_START_YEAR, buildYearRange, defaultYearInGamingYear } from "../lib/year";
@@ -219,7 +218,7 @@ function TheJourney({ data }) {
             <span className="v3-count-badge">{count} games</span>
           </h3>
           <div className="v3-marathon-cards">
-            {games.map((g) => <MiniCover key={g.slug} review={g} />)}
+            {games.map((g) => <ReviewCard key={g.slug} review={g} />)}
           </div>
         </div>
       ))}
@@ -228,7 +227,7 @@ function TheJourney({ data }) {
           <li key={key} className="v3-month">
             <h3>{m.monthName} <span>· {m.games.length} {m.games.length === 1 ? "game" : "games"}</span></h3>
             <div className="v3-month-cards">
-              {m.games.map((g) => <MiniCover key={g.slug} review={g} />)}
+              {m.games.map((g) => <ReviewCard key={g.slug} review={g} />)}
             </div>
           </li>
         ))}

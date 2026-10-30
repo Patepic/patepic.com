@@ -424,62 +424,8 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
 @keyframes v3-skel { 50% { opacity: 0.55; } }
 @media (prefers-reduced-motion: reduce) { .v3-skel { animation: none; } }
 
-/* ---------- v2 trading cards on paper: ink outlines, flat shadows, round corner badge ---------- */
-.v3-sheet .cc-card {
-  border: 3px solid var(--ink);
-  border-radius: 14px;
-  box-shadow: 0 8px 0 color-mix(in srgb, var(--ink) 40%, transparent);
-}
-.v3-sheet .cc-card { background: linear-gradient(160deg, #fff6d8, #f5d27a); }
-.v3-sheet .cc-card::before { content: none; }
-
-/* art windows are outlined paper cutouts */
-.v3-sheet .cc-window { border: 3px solid var(--ink); border-radius: 8px; }
-.v3-sheet .cc-bg { inset: 0.45em; border: 3px solid var(--ink); border-radius: 9px; }
-/* full-art sides: the art sits in its own outlined frame, with no empty window drawn over it */
-.v3-sheet .cc-full .cc-window { border: 0; background: none; }
-
-/* the ribbon tab becomes a round badge on the top-left corner: ★ on the creator card, the score on reviews */
-.v3-sheet .phc-tab-wrap { top: -12px; left: -12px; filter: none; }
-.v3-sheet .phc-tab {
-  position: static;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 3px solid var(--ink);
-  border-radius: 50%;
-  clip-path: none;
-  background: var(--tc);
-  color: #fff;
-  font: 900 0.95rem "Nunito", sans-serif;
-  -webkit-text-stroke: 0;
-  text-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 45%, transparent);
-}
-.v3-sheet .phc-tab::before { content: none; }
-.v3-sheet .creator-card .phc-tab { background: var(--color-pink); }
-.v3-sheet .cc-tab-star { width: 18px; height: 18px; margin: 0; }
-
 /* blossoms are outlined in ink like every other paper piece */
 .v3-sheet .phc-blossom { stroke: var(--ink); stroke-width: 10; filter: none; }
-
-/* panels over full-art cards: paper with an ink edge */
-.v3-sheet .cc-full .cc-title,
-.v3-sheet .cc-full .cc-body {
-  border: 2px solid var(--ink);
-  box-shadow: 0 3px 0 color-mix(in srgb, var(--ink) 40%, transparent);
-}
-
-/* stat rows read like a moves list */
-.v3-sheet .creator-move + .creator-move { border-top: 2px dashed color-mix(in srgb, var(--ink) 25%, transparent); }
-.v3-sheet .cc-title { font-weight: 900; }
-
-/* dividers inside cards are quiet ink lines, not tier-coloured rules */
-.v3-sheet .creator-card,
-.v3-sheet .cc-card { --phc-divider: color-mix(in srgb, var(--ink) 28%, transparent); }
-.v3-sheet .cc-card .cc-traits { border-top: 2px dashed var(--phc-divider); }
-.v3-sheet .cc-card .cc-traits > span + span { border-left: 2px solid var(--phc-divider); }
 
 /* ---------- inner pages: shared ---------- */
 .v3-page-title { font-size: clamp(2.2rem, 5vw, 2.6rem); }
@@ -676,15 +622,6 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
 
 /* small trading card: art and name, score badge pops up on hover */
 /* no card frame: the outlined cover art with its full title underneath, sitting straight on the tier row */
-.v3-mini-card { position: relative; display: flex; flex-direction: column; min-width: 0; transition: translate 0.25s ease; }
-.v3-mini-card:hover, .v3-mini-card:focus-visible { translate: 0 -6px; }
-.v3-mini-art { display: block; aspect-ratio: 16 / 9; overflow: hidden; border: 3px solid var(--ink); border-radius: 8px; background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--tier) 55%, #fff) 0 10px, #fff 10px 20px); box-shadow: 0 5px 0 color-mix(in srgb, var(--ink) 33%, transparent); }
-.v3-mini-art img { width: 100%; height: 100%; object-fit: cover; }
-.v3-mini-name { display: block; height: calc(2 * 1.2em); margin: 10px 2px 0; font-weight: 900; font-size: 0.88rem; line-height: 1.2; overflow-wrap: break-word; }
-.v3-mini-card:hover .v3-mini-name { color: var(--color-pink); }
-.v3-mini-score { position: absolute; z-index: 2; top: -8px; left: -8px; display: grid; place-items: center; width: 36px; height: 36px; border: 3px solid var(--ink); border-radius: 50%; background: var(--tier); color: #fff; font: 900 0.85rem "Nunito", sans-serif; text-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 45%, transparent); opacity: 0; scale: 0.6; transition: opacity 0.2s, scale 0.2s; }
-.v3-mini-card:hover .v3-mini-score, .v3-mini-card:focus-visible .v3-mini-score { opacity: 1; scale: 1; }
-.v3-mini-card.is-skel { height: 150px; border-radius: 8px; }
 
 @media (max-width: 899px) {
   .v3-tier-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -695,7 +632,6 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
   .v3-tier-sticker { grid-auto-flow: column; justify-content: start; align-items: baseline; gap: 10px; padding-top: 0; }
   .v3-tier-letter { font-size: 1.8rem; }
   .v3-tier-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
-  .v3-mini-name { height: calc(4 * 1.2em); font-size: 0.78rem; }
 }
 
 /* ---------- ◀ year ▶ picker (Awards, Year in Gaming) ---------- */
@@ -760,8 +696,7 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
 /* The Journey: months as stops on a dashed path */
 .v3-marathon { margin: 14px 0 18px; padding: 12px 16px 16px; border: 3px solid var(--ink); border-radius: 12px; background: #e7dcfb; box-shadow: 0 4px 0 color-mix(in srgb, var(--ink) 33%, transparent); }
 .v3-marathon h3 { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; font-size: 1rem; font-weight: 900; }
-.v3-marathon-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 16px; }
-.v3-marathon-cards .v3-mini-name { height: calc(2 * 1.2em); font-size: 0.8rem; }
+.v3-marathon-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 18px; }
 .v3-path { position: relative; display: grid; gap: 26px; margin: 18px 0 0; padding: 0 0 0 46px; list-style: none; }
 .v3-path::before { content: ""; position: absolute; left: 12px; top: 8px; bottom: 8px; border-left: 4px dashed color-mix(in srgb, var(--ink) 40%, transparent); }
 /* the dot's centre sits on the dashed line: line centre 14px, dot 24px wide */
@@ -1080,7 +1015,6 @@ textarea.v3-in { resize: vertical; min-height: 120px; }
 
 /* card footer labels (STRENGTHS / RARITY / WEAKNESSES) fit inside the card at grid sizes */
 
-
 /* bigger card layouts for the wide cards */
 .v3-card-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 30px 24px; }
 .v3-related .v3-card-grid { grid-template-columns: repeat(auto-fit, minmax(280px, 340px)); }
@@ -1143,3 +1077,14 @@ textarea.v3-in { resize: vertical; min-height: 120px; }
 .v3-featured { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); }
 .v3-goty { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); }
 @media (max-width: 767px) { .v3-featured > :first-child, .v3-goty-card { width: min(340px, 100%); } }
+/* tier list and year in gaming show the full trading cards; one per row on phones so the card text stays readable */
+.v3-card-skel { display: block; aspect-ratio: 580 / 821; border-radius: 14px; }
+@media (max-width: 559px) {
+  .v3-tier-cards, .v3-month-cards, .v3-marathon-cards { grid-template-columns: minmax(0, 340px); justify-content: center; }
+}
+/* the creator card is a vCard too; its pride flags sit in the credit strip */
+.v3-vcard-footer { position: absolute; display: flex; align-items: center; }
+.v3-vcard-footer .pride-flags { gap: 1cqi; }
+.v3-vcard-footer .pride-flags img { width: 6.5cqi; height: 6.5cqi; }
+.creator-card.v3-vcard { max-width: 300px; }
+.creator-card .creator-back { position: absolute; inset: 0; }
