@@ -1,9 +1,8 @@
+import { useId, useLayoutEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { NO_FLAWS, getTier, getTierColor, getRarity } from "../lib/tier";
+import { NO_FLAWS, getTier, getTierLabel } from "../lib/tier";
+import { getElement } from "../lib/elements";
 import { getYearFromDate } from "../lib/year";
-import { RarityMark } from "./RarityMark";
-import { PlatformIcon } from "./PlatformIcon";
-import { Blossom } from "./ui/decor";
 
 export const coverUrl = (review) => {
   if (!review?.cover_url) return null;
@@ -17,44 +16,198 @@ const cardYear = (review) => {
   return d && !Number.isNaN(d.getTime()) ? d.getFullYear() : null;
 };
 
-/** A review as a wide 16:9 trading card: the cover fills the card, with the score, title and stats laid on top. */
+// the card is drawn in a 580 x 821 space traced from a real vCard; html overlays are placed in % of it
+const W = 580;
+const H = 821;
+const box = (x, y, w, h) => ({ left: `${(x / W) * 100}%`, top: `${(y / H) * 100}%`, width: `${(w / W) * 100}%`, height: `${(h / H) * 100}%` });
+
+const hex = (cx, cy, r) => {
+  const w = r * 0.866;
+  return `${cx},${cy - r} ${cx + w},${cy - r / 2} ${cx + w},${cy + r / 2} ${cx},${cy + r} ${cx - w},${cy + r / 2} ${cx - w},${cy - r / 2}`;
+};
+
+const Sparkle = ({ x, y, s, fill }) => (
+  <path transform={`translate(${x} ${y}) scale(${s})`} d="M0-10C.7-4.5 4.5-.7 10 0 4.5.7.7 4.5 0 10-.7 4.5-4.5.7-10 0-4.5-.7-.7-4.5 0-10z" fill={fill} />
+);
+
+/** Every title prints at one size on one line, like a real card set; a name too long for the strip gets narrower letters, never smaller ones. */
+const TITLE_SIZE = 17;
+
+function useFitTitle(ref, text) {
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const fit = () => {
+      const span = el.firstElementChild;
+      el.style.fontSize = `${(TITLE_SIZE * el.parentElement.clientWidth) / 300}px`;
+      span.style.transform = "none";
+      const squeeze = Math.min(1, el.clientWidth / span.offsetWidth);
+      span.style.transform = squeeze < 1 ? `scaleX(${squeeze})` : "none";
+    };
+    fit();
+    document.fonts?.ready.then(fit);
+    const observer = new ResizeObserver(fit);
+    observer.observe(el.parentElement);
+    return () => observer.disconnect();
+  }, [ref, text]);
+}
+
+// the art window starts below the name strip
+const ART_Y = 123;
+
+/** A review as a vCard-style trading card. Its tier sets the element colours; 9s and 10s get the full art gold frame. */
 export function ReviewCard({ review, size = "sm" }) {
+  const uid = useId().replace(/:/g, "");
+  const titleRef = useRef(null);
+  useFitTitle(titleRef, review.title);
+
   const cover = coverUrl(review);
   const tier = getTier(review.rating, review);
-  const rarity = getRarity(tier);
+  const el = getElement(tier);
+  const [c1, c2, c3] = el.c;
+  const score = parseFloat(review.rating);
+  const full = score >= 9;
   const genres = (Array.isArray(review.genre) ? review.genre : [review.genre]).filter(Boolean);
-  const meta = [review.platform, genres.join(", ")].filter(Boolean).join(" · ");
-  const strengths = Array.isArray(review.pros) ? review.pros.length : 0;
-  const weaknesses = Array.isArray(review.cons) ? review.cons.filter((con) => con !== NO_FLAWS).length : 0;
   const year = cardYear(review);
-  const wrapClass = ["pc-wrap", "v3-wcard", `rarity-${rarity.tone}`, rarity.gold && "is-hyper", size === "lg" && "is-lg"].filter(Boolean).join(" ");
+  const stats = [review.platform, genres.join(", "), year, review.playTime].filter(Boolean).join(" · ");
+  const pros = Array.isArray(review.pros) ? review.pros.length : 0;
+  const cons = Array.isArray(review.cons) ? review.cons.filter((con) => con !== NO_FLAWS).length : 0;
+  const id = (name) => `${name}-${uid}`;
+  const url = (name) => `url(#${id(name)})`;
+  const metal = full ? url("gold") : url("silver");
+  const pillText = full ? "#fff" : el.ink;
 
   return (
-    <div className={wrapClass} data-tier={tier} style={{ "--tier-color": getTierColor(tier) }}>
-      <Link to={`/reviews/${review.slug}`} className="v3-wcard-face" data-testid={`review-card-${review.slug}`} aria-label={`${review.title}, ${review.rating} out of 10`}>
-        <span className="v3-wcard-art" aria-hidden="true">
-          {cover && <img src={cover} alt="" loading={size === "lg" ? "eager" : "lazy"} />}
-        </span>
-        <span className="v3-wcard-score" aria-hidden="true">{review.rating}</span>
-        <Blossom detailed className="phc-blossom v3-wcard-b1 text-mango-yellow" />
-        <Blossom detailed className="phc-blossom v3-wcard-b2 text-pink-dusty" />
-        <span className="v3-wcard-strip">
-          <span className="v3-wcard-title">{review.title}</span>
-          {meta && (
-            <span className="v3-wcard-meta">
-              {review.platform && <PlatformIcon platform={review.platform} />}
-              <span>{meta}</span>
-            </span>
+    <div className={`pc-wrap v3-vcard${full ? " is-full" : ""}${size === "lg" ? " is-lg" : ""}`} data-tier={tier} style={{ "--el-ink": el.ink }}>
+      <Link to={`/reviews/${review.slug}`} className="v3-vcard-face" data-testid={`review-card-${review.slug}`} aria-label={`${review.title}, ${review.rating} out of 10`}>
+        <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+          <defs>
+            <linearGradient id={id("silver")} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" /><stop offset=".55" stopColor="#e6e9ee" /><stop offset="1" stopColor="#c8cfd9" /></linearGradient>
+            <linearGradient id={id("gold")} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff1c0" /><stop offset=".4" stopColor="#e0bb62" /><stop offset=".6" stopColor="#f4d98c" /><stop offset="1" stopColor="#c39a45" /></linearGradient>
+            <radialGradient id={id("body")} cx=".5" cy=".45" r=".75"><stop offset="0" stopColor={c1} /><stop offset=".5" stopColor={c1} /><stop offset="1" stopColor={c2} /></radialGradient>
+            <linearGradient id={id("bar")} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor={c2} /><stop offset=".45" stopColor={c1} /><stop offset="1" stopColor={`color-mix(in srgb, ${c1} 75%, #fff)`} /></linearGradient>
+            <linearGradient id={id("pill")} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={`color-mix(in srgb, ${c1} 80%, #fff)`} /><stop offset="1" stopColor={c1} /></linearGradient>
+            <linearGradient id={id("navy")} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2a3552" /><stop offset="1" stopColor="#121a2e" /></linearGradient>
+            <linearGradient id={id("dark")} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={`color-mix(in srgb, ${c2} 75%, #fff)`} /><stop offset="1" stopColor={c2} /></linearGradient>
+            <linearGradient id={id("credit")} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor={c2} stopOpacity=".95" /><stop offset=".7" stopColor={c2} stopOpacity=".6" /><stop offset="1" stopColor={c2} stopOpacity="0" /></linearGradient>
+            <linearGradient id={id("shade")} x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stopColor="#000" stopOpacity="0" /><stop offset=".85" stopColor="#000" stopOpacity=".55" /></linearGradient>
+            <radialGradient id={id("orb")} cx=".42" cy=".38" r=".7"><stop offset="0" stopColor={c3} /><stop offset=".55" stopColor={`color-mix(in srgb, ${c3} 70%, ${c1})`} /><stop offset="1" stopColor={`color-mix(in srgb, ${c3} 35%, ${c1})`} /></radialGradient>
+            <pattern id={id("streak")} width="60" height="60" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><rect width="22" height="60" fill="#fff" opacity=".08" /></pattern>
+            <clipPath id={id("art")}><rect x="47" y={ART_Y} width="486" height={596 - ART_Y} rx="4" /></clipPath>
+            <clipPath id={id("inner")}><rect x="31" y="30" width="518" height="759" /></clipPath>
+          </defs>
+
+          {/* slivers of the element colour peeking out around the frame */}
+          <g fill={full ? c2 : url("body")}>
+            <rect x="18" y="120" width="10" height="440" rx="3" /><rect x="552" y="96" width="10" height="500" rx="3" />
+            <rect x="62" y="792" width="150" height="10" rx="3" /><rect x="380" y="792" width="150" height="10" rx="3" />
+          </g>
+
+          {/* the body: element colour on regular cards, the cover itself on full art */}
+          {full ? (
+            <g clipPath={url("inner")}>
+              <rect x="31" y="30" width="518" height="759" fill={url("body")} />
+              {cover && <image href={cover} x="31" y="30" width="518" height="759" preserveAspectRatio="xMidYMid slice" />}
+              <rect x="31" y="30" width="518" height="759" fill={url("shade")} />
+            </g>
+          ) : (
+            <>
+              <rect x="31" y="30" width="518" height="759" fill={url("body")} />
+              <rect x="31" y="30" width="518" height="759" fill={url("streak")} />
+              <Sparkle x={70} y={655} s={1.1} fill="rgba(255,255,255,.35)" />
+              <Sparkle x={505} y={690} s={0.8} fill="rgba(255,255,255,.3)" />
+              <Sparkle x={150} y={760} s={0.7} fill="rgba(255,255,255,.3)" />
+              <Sparkle x={470} y={640} s={0.6} fill="rgba(255,255,255,.25)" />
+              {/* the art's silver frame thickens at the top into the name strip, tucked under the top bar */}
+              <rect x="43" y="64" width="494" height="536" rx="6" fill={url("silver")} />
+              <rect x="47" y={ART_Y} width="486" height={596 - ART_Y} rx="4" fill={c2} />
+              {cover && <image href={cover} x="47" y={ART_Y} width="486" height={596 - ART_Y} preserveAspectRatio="xMidYMid slice" clipPath={url("art")} />}
+            </>
           )}
-          <span className="v3-wcard-stats">
-            <span className="v3-count is-pro" title={`${strengths} ${strengths === 1 ? "pro" : "pros"}`}>{strengths > 0 ? "+" : ""}{strengths} {strengths === 1 ? "Pro" : "Pros"}</span>
-            <span className="v3-count is-con" title={`${weaknesses} ${weaknesses === 1 ? "con" : "cons"}`}>{weaknesses > 0 ? "−" : ""}{weaknesses} {weaknesses === 1 ? "Con" : "Cons"}</span>
-            <span className="v3-wcard-print">
-              <RarityMark symbol={rarity.symbol} count={rarity.stars} title="Rarity" />
-              {year && <span>©{year}</span>}
-            </span>
+
+          {/* frame line, thicker along the bottom, with the notch at the bottom centre */}
+          <path fillRule="evenodd" fill={metal} d="M33 23H547L555 31V787L547 795H305L290 809 275 795H33L25 787V31Z M31 30V783H549V30Z" />
+          {/* raised tab over the score */}
+          <path fill={metal} d="M192 24 L203 13 H377 L388 24Z" />
+          <rect x="221" y="15.5" width="54" height="6.5" rx="3.25" fill="#123056" />
+          <rect x="305" y="15.5" width="54" height="6.5" rx="3.25" fill="#123056" />
+          {!full && (
+            <>
+              {/* the element bar runs out to both sides of the score, each with a silver shelf under it */}
+              <path d="M88 30H284V69H95Q88 69 88 62Z" fill={url("bar")} />
+              <path d="M88 30H284V69H95Q88 69 88 62Z" fill={url("bar")} transform="translate(580 0) scale(-1 1)" />
+              <path fill={url("silver")} d="M114 59H272L280 76H106Z" />
+              <path fill={url("silver")} d="M466 59H308L300 76H474Z" />
+              <path fill={url("silver")} d="M262 66H318V76H262Z" />
+              <rect x="136" y="65" width="60" height="5" rx="2.5" fill="#123056" />
+              <rect x="384" y="65" width="60" height="5" rx="2.5" fill="#123056" />
+            </>
+          )}
+          {/* full art: a gold name strip across the art */}
+          {full && <rect x="43" y="78" width="494" height="40" rx="6" fill={metal} />}
+
+          {/* score: a circle up to 8, a diamond for 9 and 10 */}
+          {full ? (
+            <>
+              <rect x="262" y="20" width="56" height="56" rx="5" transform="rotate(45 290 48)" fill={metal} />
+              <rect x="267" y="25" width="46" height="46" rx="4" transform="rotate(45 290 48)" fill="#123056" />
+            </>
+          ) : (
+            <>
+              <circle cx="290" cy="48" r="26" fill="#fff" />
+              <circle cx="290" cy="48" r="22.5" fill="#123056" />
+            </>
+          )}
+          <text x="290" y="48" textAnchor="middle" dominantBaseline="central" fontFamily="Barlow" fontWeight="800" fontSize={score >= 10 ? 27 : 31} fill="#fff">{review.rating}</text>
+
+          {/* element badge */}
+          <polygon points={hex(77, 72, 39)} fill={metal} />
+          <polygon points={hex(77, 72, 35.5)} fill="#b4823a" />
+          <polygon points={hex(77, 72, 33.5)} fill={url("orb")} />
+          <svg x="56" y="51" width="42" height="42" viewBox={el.viewBox}><el.Glyph D={c2} L={c3} /></svg>
+
+          {!full && (
+            <>
+              <path fill={url("silver")} d="M64 590H516L506 620H74Z" />
+              <text x="290" y="606" textAnchor="middle" dominantBaseline="central" fontFamily="Barlow Condensed" fontWeight="700" fontSize={Math.min(22, (22 * 46) / Math.max(stats.length, 1))} fill="#0f2440">{stats}</text>
+            </>
+          )}
+          <g transform={`translate(518 ${full ? 668 : 640})`}>
+            <Sparkle x={0} y={0} s={1.1} fill={pillText} />
+            <Sparkle x={9} y={9} s={0.45} fill={pillText} />
+          </g>
+
+          {/* pros and cons run out into the frame on both sides */}
+          {!full && <rect x="31" y="705" width="518" height="46" fill={url("silver")} />}
+          <path d="M31 711H279Q285 711 285 717V739Q285 745 279 745H31Z" fill={full ? url("navy") : url("pill")} stroke={full ? "#e9c66a" : c2} strokeWidth="1.5" />
+          <path d="M301 711Q295 711 295 717V739Q295 745 301 745H549V711Z" fill={full ? url("dark") : url("pill")} stroke={full ? "#e9c66a" : c2} strokeWidth="1.5" />
+          <path d="M290 718L296 728 290 738 284 728Z" fill={metal} />
+          <text x="158" y="729" textAnchor="middle" dominantBaseline="central" fontFamily="Barlow" fontWeight="800" fontSize="22" fill={pillText}>Pros: {pros > 0 ? `+${pros}` : 0}</text>
+          <text x="422" y="729" textAnchor="middle" dominantBaseline="central" fontFamily="Barlow" fontWeight="800" fontSize="22" fill={pillText}>Cons: {cons > 0 ? `−${cons}` : 0}</text>
+
+          {/* credit strip and tier plate */}
+          <rect x="36" y="755" width="400" height="23" rx="5" fill={full ? url("credit") : c2} opacity={full ? 1 : 0.55} />
+          {year && <text x="48" y="767" dominantBaseline="central" fontFamily="Barlow" fontWeight="700" fontSize="15" fill="#fff">©{year}, Patepic</text>}
+          <path fill={metal} d="M402 769H549V783H395Z" />
+          <rect x="452" y="762" width="60" height="4" rx="2" fill="#123056" />
+          <text x="540" y="777" textAnchor="end" dominantBaseline="central" fontFamily="Barlow" fontWeight="800" fontSize="15" fill="#0f2440">{tier === "★" ? "Favorite" : `${tier} · ${getTierLabel(tier)}`} {full ? "★" : "◆"}</text>
+          <g fill="#8fb4e6">
+            <Sparkle x={290} y={814} s={0.45} fill="#e05a4a" />
+            <circle cx="268" cy="813" r="1.6" /><circle cx="312" cy="813" r="1.6" />
+          </g>
+        </svg>
+
+        <span ref={titleRef} className="v3-vcard-title" style={box(110, 81, 360, 36)}><span>{review.title}</span></span>
+        {full ? (
+          <span className="v3-vcard-fa-text" style={box(58, 560, 440, 138)}>
+            {stats && <small>{stats}</small>}
+            {review.summary && <span className="v3-vcard-sum">{review.summary}</span>}
           </span>
-        </span>
+        ) : (
+          <span className="v3-vcard-box" style={box(52, 624, 450, 78)}>
+            {review.summary && <span className="v3-vcard-sum">{review.summary}</span>}
+          </span>
+        )}
       </Link>
     </div>
   );
