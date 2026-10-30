@@ -880,7 +880,8 @@ textarea.v3-in { resize: vertical; min-height: 120px; }
 .v3-key-sticker span { font-size: 2rem; line-height: 1; color: #fff; }
 .v3-key-body { padding: 10px 14px 12px; }
 .v3-key-body h3 { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0; font-size: 1rem; font-weight: 900; }
-.v3-key-body h3 .pc-rarity { font-size: 1rem; }
+.v3-key-element { display: inline-flex; align-items: center; gap: 6px; flex: none; font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 0.95rem; letter-spacing: 0.04em; text-transform: uppercase; color: color-mix(in srgb, var(--ink) 75%, transparent); }
+.v3-key-element .v3-el-badge { width: 32px; height: 35px; }
 .v3-key-body p { margin: 4px 0 0; font-size: 0.86rem; font-weight: 600; line-height: 1.5; color: color-mix(in srgb, var(--ink) 85%, transparent); }
 
 /* principles: numbered, slightly tilted pastel notes; the row gap keeps badges off the row above */
@@ -1034,7 +1035,6 @@ textarea.v3-in { resize: vertical; min-height: 120px; }
 .v3-md-split > label textarea { height: 100%; min-height: 420px; resize: vertical; }
 .v3-md-split > div > .v3-alabel { margin-top: 0; }
 
-/* card footer labels (STRENGTHS / RARITY / WEAKNESSES) fit inside the card at grid sizes */
 
 /* bigger card layouts for the wide cards */
 .v3-card-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 30px 24px; }

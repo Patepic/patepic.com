@@ -1,7 +1,7 @@
 import { Blossom } from "../components/ui/decor";
 import { SectionHeading, TextBox, PaperButton } from "../components/v3/paper";
-import { getTierColor, getRarity } from "../lib/tier";
-import { RarityMark } from "../components/RarityMark";
+import { getTierColor } from "../lib/tier";
+import { getElement, ElementBadge } from "../lib/elements";
 import { usePageTitle } from "../hooks/usePageTitle";
 
 const tiers = [
@@ -40,7 +40,7 @@ export default function Guidelines() {
         <SectionHeading>The Tiers</SectionHeading>
         <div className="v3-key">
           {tiers.map(({ tier, label, desc }, i) => {
-            const rarity = getRarity(tier);
+            const element = getElement(tier);
             return (
               <div key={tier} className={`v3-key-row flipin d${(i % 6) + 1}`} style={{ "--tier": getTierColor(tier) }}>
                 {tier === "★" && <Blossom detailed className="phc-blossom v3-panel-blossom text-mango-yellow" />}
@@ -48,7 +48,8 @@ export default function Guidelines() {
                 <div className="v3-key-body">
                   <h3>
                     {label}
-                    <span className={`rarity-${rarity.tone}`}><RarityMark symbol={rarity.symbol} count={rarity.stars} /></span>
+                    {/* the element the tier's cards wear, so a card's badge can be looked up here */}
+                    <span className="v3-key-element"><ElementBadge element={element} />{element.name}</span>
                   </h3>
                   <p>{desc}</p>
                 </div>

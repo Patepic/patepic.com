@@ -44,19 +44,6 @@ export const getTier = (rating, { recommended, cons, isFeatured } = {}) => {
 
 export const getTierColor = (tier) => TIER_COLOR[tier] || TIER_COLOR.A;
 
-const RARITY = {
-  "F":  { stars: 1, symbol: "✕", tone: "black" },
-  "D":  { stars: 1, symbol: "◆", tone: "black" },
-  "C":  { stars: 1, symbol: "★", tone: "black", foil: "art" },
-  "B":  { stars: 2, symbol: "★", tone: "black", foil: "art" },
-  "A":  { stars: 2, symbol: "★", tone: "silver", foil: "card", fullArt: true },
-  "S":  { stars: 1, symbol: "★", tone: "gold", foil: "card", fullArt: true },
-  "S+": { stars: 2, symbol: "★", tone: "gold", foil: "card", fullArt: true },
-  "★":  { stars: 3, symbol: "★", tone: "gold", foil: "card", fullArt: true, gold: true },
-};
-
-export const getRarity = (tier) => RARITY[tier] || RARITY.F;
-
 const proCount = (review) => (Array.isArray(review?.pros) ? review.pros.length : 0);
 
 const conCount = (review) => {

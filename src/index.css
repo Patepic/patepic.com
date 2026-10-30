@@ -117,14 +117,6 @@ strong, b { font-weight: 700; color: var(--color-tier-ink); }
 .pc-platform-img img + img { margin-left: -12px; }
 .pride-flags { display: inline-flex; align-items: center; gap: 0.4rem; }
 .pride-flags img { display: block; width: 32px; height: 32px; image-rendering: pixelated; }
-.pc-rarity { display: inline-flex; align-items: center; gap: 0.08em; color: var(--pc-ink, var(--color-tier-ink)); font-size: 0.75rem; line-height: 1; }
-.pc-rarity svg { display: block; width: 1em; height: 1em; fill: currentColor; }
-.pc-rarity .rarity-cross { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; }
-.pc-rarity .rarity-blossom { fill: #8E4A68; }
-.rarity-silver .pc-rarity .rarity-blossom, .rarity-gold .pc-rarity .rarity-blossom { fill: currentColor; }
-.rarity-silver .pc-rarity { color: #B9C2C8; }
-.rarity-gold .pc-rarity { color: #E8B230; }
-.rarity-silver .pc-rarity svg, .rarity-gold .pc-rarity svg { stroke: color-mix(in srgb, var(--color-tier-ink) 75%, transparent); stroke-width: 1.6; stroke-linejoin: round; paint-order: stroke; }
 .pc-wrap { --bx: 50%; --by: 50%; --hyp: 0; }
 .phc-blossom { position: absolute; z-index: 4; stroke: var(--phc-paper); stroke-width: 9; filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--color-charcoal-brown) 25%, transparent)); }
 @property --flip { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
