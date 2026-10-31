@@ -90,8 +90,8 @@ export function VCardFace({ element: el, score, diamond = false, full = false, p
     <>
         <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
           <defs>
-            <linearGradient id={id("silver")} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" /><stop offset=".55" stopColor="#e6e9ee" /><stop offset="1" stopColor="#c8cfd9" /></linearGradient>
-            <linearGradient id={id("gold")} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff1c0" /><stop offset=".4" stopColor="#e0bb62" /><stop offset=".6" stopColor="#f4d98c" /><stop offset="1" stopColor="#c39a45" /></linearGradient>
+            <linearGradient id={id("silver")} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="821"><stop offset="0" stopColor="#fff" /><stop offset=".55" stopColor="#e6e9ee" /><stop offset="1" stopColor="#c8cfd9" /></linearGradient>
+            <linearGradient id={id("gold")} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="580" y2="821"><stop offset="0" stopColor="#fff1c0" /><stop offset=".4" stopColor="#e0bb62" /><stop offset=".6" stopColor="#f4d98c" /><stop offset="1" stopColor="#c39a45" /></linearGradient>
             <radialGradient id={id("body")} cx=".5" cy=".45" r=".75"><stop offset="0" stopColor={c1} /><stop offset=".5" stopColor={c1} /><stop offset="1" stopColor={c2} /></radialGradient>
             <linearGradient id={id("bar")} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor={c2} /><stop offset=".45" stopColor={c1} /><stop offset="1" stopColor={`color-mix(in srgb, ${c1} 75%, #fff)`} /></linearGradient>
             <linearGradient id={id("pill")} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={`color-mix(in srgb, ${c1} 80%, #fff)`} /><stop offset="1" stopColor={c1} /></linearGradient>
@@ -101,7 +101,7 @@ export function VCardFace({ element: el, score, diamond = false, full = false, p
             <linearGradient id={id("shade")} x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stopColor="#000" stopOpacity="0" /><stop offset=".85" stopColor="#000" stopOpacity=".55" /></linearGradient>
             <radialGradient id={id("orb")} cx=".42" cy=".38" r=".7"><stop offset="0" stopColor={c3} /><stop offset=".55" stopColor={`color-mix(in srgb, ${c3} 70%, ${c1})`} /><stop offset="1" stopColor={`color-mix(in srgb, ${c3} 35%, ${c1})`} /></radialGradient>
             <pattern id={id("streak")} width="60" height="60" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><rect width="22" height="60" fill="#fff" opacity=".08" /></pattern>
-            <clipPath id={id("art")}><rect x="47" y={ART_Y} width="486" height={artEnd - ART_Y} rx="4" /></clipPath>
+            <clipPath id={id("art")}><rect x="53" y={ART_Y} width="474" height={artEnd - ART_Y} rx="4" /></clipPath>
             <clipPath id={id("inner")}><rect x="31" y="30" width="518" height="759" /></clipPath>
           </defs>
 
@@ -127,9 +127,9 @@ export function VCardFace({ element: el, score, diamond = false, full = false, p
               <Sparkle x={150} y={760} s={0.7} fill="rgba(255,255,255,.3)" />
               {body && <Sparkle x={470} y={640} s={0.6} fill="rgba(255,255,255,.25)" />}
               {/* the art's thin silver frame, tucked under the top bar */}
-              <rect x="43" y="74" width="494" height={artEnd + 4 - 74} rx="6" fill={url("silver")} />
-              <rect x="47" y={ART_Y} width="486" height={artEnd - ART_Y} rx="4" fill={c2} />
-              {cover && <image href={cover} x="47" y={ART_Y} width="486" height={artEnd - ART_Y} preserveAspectRatio={fit} clipPath={url("art")} />}
+              <rect x="49" y="74" width="482" height={artEnd + 4 - 74} rx="6" fill={url("silver")} />
+              <rect x="53" y={ART_Y} width="474" height={artEnd - ART_Y} fill={c2} clipPath={url("art")} />
+              {cover && <image href={cover} x="53" y={ART_Y} width="474" height={artEnd - ART_Y} preserveAspectRatio={fit} clipPath={url("art")} />}
             </>
           )}
 
@@ -139,8 +139,8 @@ export function VCardFace({ element: el, score, diamond = false, full = false, p
           <path fill={metal} d="M192 24 L203 13 H377 L388 24Z" />
           <rect x="221" y="15.5" width="54" height="6.5" rx="3.25" fill="#123056" />
           <rect x="305" y="15.5" width="54" height="6.5" rx="3.25" fill="#123056" />
-          {/* title plate in the top-right corner, running up into the frame; on regular cards it also runs under the score to meet the shelf */}
-          <path fill={metal} d={full ? "M296 23H547L555 31V79H332L320 67H296Z" : "M290 23H547L555 31V79H330L322 76H262V68H290Z"} />
+          {/* title plate in the top-right corner; the element strip beside the art meets it with a rounded corner, like the real card; on regular cards it also runs under the score to meet the shelf */}
+          <path fill={metal} d={full ? "M296 23H547L555 31V97H549A18 18 0 0 0 531 79H332L320 67H296Z" : "M290 23H547L555 31V97H549A18 18 0 0 0 531 79H330L322 76H262V68H290Z"} />
           {!full && !plain && (
             <>
               {/* the element bar from the badge to the score, with a silver shelf under it */}

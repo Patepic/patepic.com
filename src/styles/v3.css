@@ -1114,7 +1114,7 @@ textarea.v3-in { resize: vertical; min-height: 120px; }
     radial-gradient(circle at 70% 80%, #fff 0 0.3px, transparent 1px) 3px 4px / 9px 9px,
     repeating-linear-gradient(115deg, #ff5f8f 0%, #ffc247 6%, #f6ff7a 12%, #5ef2b0 18%, #4fb6ff 24%, #b07bff 30%, #ff5f8f 36%) var(--mx, 30%) var(--my, 40%) / 260% 260%; }
 /* on regular cards only the art window is foil, like a real holo card */
-.v3-vcard:not(.is-full) .v3-vcard-holo { clip-path: inset(14.98% 8.1% 27.4% 8.1% round 0.7%); }
+.v3-vcard:not(.is-full) .v3-vcard-holo { clip-path: inset(9.87% 9.14% 27.41% 9.14% round 0.7%); }
 /* the art window is a smaller area than a full art card, so its foil is a bit stronger to read on 8s */
 .v3-vcard:not(.is-full) .v3-vcard-face:hover .v3-vcard-holo { opacity: 0.32; }
 .v3-vcard:not(.is-full) .v3-vcard-face.is-tilting .v3-vcard-holo { opacity: calc(0.32 + var(--light, 0) * 0.22); filter: brightness(0.7) contrast(1.3) saturate(1.4); }
