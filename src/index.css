@@ -104,11 +104,6 @@ h1, h2, h3, h4, h5, h6 { font-family: var(--font-sans); font-weight: 900; }
 strong, b { font-weight: 700; color: var(--color-tier-ink); }
 .pc-wrap {
   position: relative; height: 100%; perspective: 700px; container-type: inline-size; --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 50%;
-  --tc: var(--tier-color, var(--color-charcoal-brown));
-  --pc-edge: color-mix(in srgb, var(--color-charcoal-brown) 40%, var(--color-tier-ink));
-  --pc-ink: var(--color-tier-ink);
-  --pc-line: color-mix(in srgb, var(--tc) 40%, var(--color-soft-white));
-  --pc-panel: color-mix(in srgb, var(--tc) 22%, var(--color-soft-white));
 }
 .pc-wrap[data-tier] { height: auto; }
 .pc-platform { display: block; width: 1.4em; height: 1.4em; }
@@ -117,7 +112,6 @@ strong, b { font-weight: 700; color: var(--color-tier-ink); }
 .pc-platform-img img + img { margin-left: -12px; }
 .pride-flags { display: inline-flex; align-items: center; gap: 0.4rem; }
 .pride-flags img { display: block; width: 32px; height: 32px; image-rendering: pixelated; }
-.pc-wrap { --bx: 50%; --by: 50%; --hyp: 0; }
 .phc-blossom { position: absolute; z-index: 4; stroke: var(--phc-paper); stroke-width: 9; filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--color-charcoal-brown) 25%, transparent)); }
 @property --flip { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
 .creator-flipper {

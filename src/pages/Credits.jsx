@@ -63,7 +63,7 @@ export default function Credits() {
   const pageArtists = artists.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   return (
-    <div className="v3-pageroot">
+    <div>
       <SectionHeading as="h1" className="v3-page-title flipin d2">Credits</SectionHeading>
       <TextBox className="v3-intro v3-intro-wide flipin d3">
         I didn't make the art on this site. Most of it is official game art or other people's work, and the only images

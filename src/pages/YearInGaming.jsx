@@ -64,7 +64,7 @@ export default function YearInGaming() {
   const hasWriting = highlights.length > 0 || lastYearGoals.length > 0 || goals.length > 0;
 
   return (
-    <div className="v3-pageroot">
+    <div>
       <SectionHeading as="h1" className="v3-page-title flipin d2">Year in Gaming</SectionHeading>
       <div className="flipin d3">
         <YearPicker year={year} years={years} onChange={(y) => navigate(`/year-in-gaming/${y}`, { replace: true })} label="Year" />

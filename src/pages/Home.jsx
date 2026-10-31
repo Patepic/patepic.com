@@ -6,6 +6,7 @@ import { usePageTitle } from "../hooks/usePageTitle";
 import { creator } from "../data/creator";
 import { ReviewCard } from "../components/ReviewCard";
 import { CreatorCard } from "../components/CreatorCard";
+import { PackOpener, PackWrapper } from "../components/PackOpener";
 import { PokerChip } from "../components/ui/decor";
 import { SectionHeading, TextBox, PaperButton, Tag, BlossomDivider, SocialStickers } from "../components/v3/paper";
 import { BlogPost, BlogPostSkeleton } from "../components/v3/BlogPost";
@@ -79,6 +80,27 @@ export default function Home() {
             <div className="v3-btnrow">
               <PaperButton to="/reviews" alt>All reviews</PaperButton>
             </div>
+          </section>
+
+          <section className="v3-section">
+            <SectionHeading sub="Five random review cards, and the last one's always the rarest.">Open a Pack</SectionHeading>
+            <PackOpener reviews={reviews}>
+              {(open) => (
+                <div className="v3-pack-promo">
+                  <button type="button" className="v3-pack-promo-art" onClick={open} disabled={loading} aria-label="Open a pack">
+                    <PackWrapper />
+                  </button>
+                  <div>
+                    <TextBox>
+                      Every pack deals five of my reviews as cards. Flip them over one by one, then click any card to read the review. Pull a 9 or 10 and it comes out in gold.
+                    </TextBox>
+                    <div className="v3-btnrow justify-start">
+                      <PaperButton onClick={open} disabled={loading}>Open a pack</PaperButton>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </PackOpener>
           </section>
         </>
       )}

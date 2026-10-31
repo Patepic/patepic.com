@@ -1,7 +1,7 @@
 import { useCallback, useId, useLayoutEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { NO_FLAWS, getTier, getTierLabel } from "../lib/tier";
-import { getElement } from "../lib/elements";
+import { ELEMENTS, ElementBadge, getElement } from "../lib/elements";
 import { getYearFromDate } from "../lib/year";
 
 export const coverUrl = (review) => {
@@ -251,6 +251,16 @@ export function useCardTilt() {
   return { onPointerMove, onPointerLeave };
 }
 
+/** The back every card shares: the Sakura emblem with a name, a label and a hint to turn it over. Goes inside a .v3-vcard-face. */
+export const CardBack = ({ name, sub, tap }) => (
+  <span className="v3-cardback-frame">
+    <ElementBadge element={ELEMENTS.sakura} className="v3-cardback-badge" />
+    <span className="v3-cardback-name logo-type">{name}</span>
+    <span className="v3-cardback-sub">{sub}</span>
+    {tap && <span className="v3-cardback-tap">{tap}</span>}
+  </span>
+);
+
 /** Rainbow foil that lights up on A tier and better cards while you hover them: the art window on regular cards, the whole card on full art. */
 export const CardShine = ({ holo }) => (holo ? <span className="v3-vcard-holo" aria-hidden="true" /> : null);
 
@@ -268,7 +278,7 @@ export function ReviewCard({ review, size = "sm" }) {
   const holo = HOLO_TIERS.has(tier);
 
   return (
-    <div className={`pc-wrap v3-vcard${full ? " is-full" : ""}${holo ? " is-holo" : ""}${size === "lg" ? " is-lg" : ""}`} data-tier={tier} style={{ "--el-ink": el.ink }}>
+    <div className={`pc-wrap v3-vcard${full ? " is-full" : ""}${size === "lg" ? " is-lg" : ""}`} data-tier={tier} style={{ "--el-ink": el.ink }}>
       <Link to={`/reviews/${review.slug}`} className="v3-vcard-face" data-testid={`review-card-${review.slug}`} aria-label={`${review.title}, ${review.rating} out of 10`} {...tilt}>
         <VCardFace
           element={el}

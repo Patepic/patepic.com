@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Code2, Gamepad2, PenLine, Trophy } from "lucide-react";
 import { creator } from "../data/creator";
 import { PrideFlags } from "../components/PrideFlags";
-import { ReviewCard, VCardFace } from "../components/ReviewCard";
+import { CardBack, ReviewCard, VCardFace } from "../components/ReviewCard";
 import { ELEMENTS, ElementBadge } from "../lib/elements";
 import { useReviews } from "../hooks/useReviews";
 import { getTier } from "../lib/tier";
@@ -70,13 +70,8 @@ function ProfileCard() {
         }}
       >
         {/* face down: a trading card back with the Sakura emblem */}
-        <div className="v3-vcard-face creator-side v3-cardback" aria-hidden={flipped}>
-          <span className="v3-cardback-frame">
-            <ElementBadge element={ELEMENTS.sakura} className="v3-cardback-badge" />
-            <span className="v3-cardback-name logo-type">{creator.name}</span>
-            <span className="v3-cardback-sub">Profile card</span>
-            <span className="v3-cardback-tap">Click to turn over</span>
-          </span>
+        <div className="v3-vcard-face creator-side" aria-hidden={flipped}>
+          <CardBack name={creator.name} sub="Profile card" tap="Click to turn over" />
         </div>
         <div className="v3-vcard-face creator-side creator-back" aria-hidden={!flipped}>
           <VCardFace {...shared} plain stats="Profile" body={`"That's ${creator.name}! They finish every game before they judge it. Pretty fair, huh?"`} />
@@ -99,7 +94,7 @@ export default function About() {
   const hand = useRandomHand(reviews);
 
   return (
-    <div className="v3-pageroot">
+    <div>
       <SectionHeading as="h1" className="v3-page-title flipin d2" sub="The person behind the reviews.">Who is {creator.name}?</SectionHeading>
 
       <section className="v3-about-intro">

@@ -493,9 +493,9 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
 .v3-review-head { display: grid; gap: 14px; }
 .v3-review-banner { position: relative; margin: 0; aspect-ratio: 16 / 7; overflow: hidden; border: 3px solid var(--ink); border-radius: 16px; box-shadow: var(--paper-shadow); background: var(--tier); }
 .v3-review-banner-img, .v3-review-banner-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.v3-review-banner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 40%, rgba(15, 20, 30, 0.82)); }
+.v3-review-banner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 25%, rgba(15, 20, 30, 0.55) 55%, rgba(15, 20, 30, 0.88)); }
 .v3-review-banner-text { position: absolute; z-index: 1; left: 26px; right: 26px; bottom: 20px; color: #fff; }
-.v3-review-banner-text .v3-date { color: rgba(255, 255, 255, 0.85); }
+.v3-review-banner-text .v3-date { color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 2px 8px rgba(0, 0, 0, 0.6); }
 .v3-review-banner-text .v3-review-title { margin: 6px 0 0; color: #fff; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6); }
 .v3-review-intro .v3-review-title { margin-top: 6px; }
 .v3-review-summary { margin-top: 0; }
@@ -1105,7 +1105,8 @@ textarea.v3-in { resize: vertical; min-height: 120px; }
 .creator-card .creator-back { position: absolute; inset: 0; }
 /* ---------- cards in the hand: tilt toward the mouse, and holo foil on A tier and up while hovered ---------- */
 .v3-vcard { perspective: 900px; }
-.v3-vcard-face { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); will-change: transform; }
+.v3-vcard-face { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.v3-vcard-face:hover { will-change: transform; }
 .v3-vcard-face.is-tilting { transition: transform 0.08s linear; }
 /* foil: rainbow bands that slide with the light plus a sparkle grain, hidden until the card is hovered */
 .v3-vcard-holo { position: absolute; inset: 0; z-index: 5; pointer-events: none; border-radius: inherit; mix-blend-mode: color-dodge; opacity: 0; transition: opacity 0.35s; filter: brightness(0.6) contrast(1.3) saturate(1.2);
@@ -1141,3 +1142,88 @@ textarea.v3-in { resize: vertical; min-height: 120px; }
 /* the flipping creator and profile cards keep their own transforms; the tilt is only for review cards */
 .v3-vcard-face.creator-side { transform: none; will-change: auto; }
 .v3-vcard-face.creator-side.creator-back { transform: rotateY(180deg); }
+
+/* ---------- booster packs ---------- */
+/* the sealed pack: crimped at both ends, the top strip tears off along the seam */
+.v3-pack { position: relative; display: grid; grid-template-rows: 13% 1fr; width: 100%; aspect-ratio: 5 / 8; filter: drop-shadow(0 6px 0 color-mix(in srgb, var(--ink) 35%, transparent)); }
+.v3-pack-top, .v3-pack-body { background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.35) 42%, transparent 54%) 0 0 / 260% 100%, linear-gradient(160deg, #f07db0, var(--color-pink) 45%, #a8336a); }
+.v3-pack-top { clip-path: polygon(0 18%, 4% 0, 8% 18%, 12% 0, 16% 18%, 20% 0, 24% 18%, 28% 0, 32% 18%, 36% 0, 40% 18%, 44% 0, 48% 18%, 52% 0, 56% 18%, 60% 0, 64% 18%, 68% 0, 72% 18%, 76% 0, 80% 18%, 84% 0, 88% 18%, 92% 0, 96% 18%, 100% 0, 100% 100%, 0 100%); }
+.v3-pack-body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6%; padding: 8% 6% 12%; container-type: inline-size; border-top: 2px dashed rgba(255, 255, 255, 0.7); clip-path: polygon(0 0, 100% 0, 100% 97%, 96% 100%, 92% 97%, 88% 100%, 84% 97%, 80% 100%, 76% 97%, 72% 100%, 68% 97%, 64% 100%, 60% 97%, 56% 100%, 52% 97%, 48% 100%, 44% 97%, 40% 100%, 36% 97%, 32% 100%, 28% 97%, 24% 100%, 20% 97%, 16% 100%, 12% 97%, 8% 100%, 4% 97%, 0 100%); }
+.v3-pack-seam { position: absolute; z-index: 1; left: -40%; right: -40%; top: 13%; height: 70%; translate: 0 -50%; pointer-events: none; opacity: 0; background: radial-gradient(closest-side, var(--glow, #fff), transparent); }
+.v3-pack-name { font-size: 15cqi; color: #fff; -webkit-text-stroke-width: 1.4cqi; text-shadow: 0 1cqi 0 var(--ink); }
+.v3-pack-badge.v3-el-badge { width: 42cqi; height: 46cqi; }
+.v3-pack-label { padding: 1.5cqi 6cqi; border-radius: 99px; background: #fff; color: #a8336a; font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 7cqi; letter-spacing: 0.1em; text-transform: uppercase; }
+.v3-pack-count { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 6cqi; letter-spacing: 0.08em; text-transform: uppercase; color: #fff; }
+
+/* opening: shake, then the top rips off and light spills out of the seam */
+.v3-pack.is-shake { animation: v3-pack-shake 0.65s ease-in-out; }
+.v3-pack.is-tear .v3-pack-top { animation: v3-pack-rip 0.55s cubic-bezier(0.3, 0.6, 0.4, 1) forwards; transform-origin: 0 100%; }
+.v3-pack.is-tear .v3-pack-body { animation: v3-pack-drop 0.45s 0.25s ease-in forwards; }
+.v3-pack.is-tear .v3-pack-seam { animation: v3-pack-glow 0.7s ease-out forwards; }
+.is-god .v3-pack.is-tear .v3-pack-seam { --glow: #ffd36b; }
+@keyframes v3-pack-shake {
+  0%, 100% { rotate: 0deg; }
+  15% { rotate: -4deg; } 30% { rotate: 4deg; } 45% { rotate: -3deg; } 60% { rotate: 3deg; } 75% { rotate: -1.5deg; }
+}
+@keyframes v3-pack-rip { to { transform: translate(40%, -140%) rotate(24deg); opacity: 0; } }
+@keyframes v3-pack-drop { to { transform: translateY(35%); opacity: 0; } }
+@keyframes v3-pack-glow {
+  0% { opacity: 0; transform: scale(0.3, 0.1); }
+  35% { opacity: 0.95; transform: scale(1, 0.5); }
+  100% { opacity: 0; transform: scale(1.4, 1); }
+}
+
+/* the overlay the pack opens in */
+.v3-pack-dialog { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow-y: auto; background: rgba(28, 20, 26, 0.96); color: #fff; }
+.v3-pack-dialog::backdrop { background: transparent; }
+.v3-pack-dialog.is-god { background: radial-gradient(circle at 50% 40%, rgba(255, 196, 70, 0.35), transparent 65%), rgba(28, 20, 10, 0.95); }
+.v3-pack-stage { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; min-height: 100%; padding: 56px 16px 32px; }
+.v3-pack-close { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 42px; height: 42px; border: 3px solid var(--ink); border-radius: 10px; background: var(--paper); color: var(--ink); box-shadow: 0 4px 0 var(--ink); }
+.v3-pack-close svg { width: 22px; height: 22px; }
+.v3-pack-opening { width: min(240px, 60vw); cursor: pointer; }
+
+/* the five cards come out of the pack one after another */
+.v3-pack-deal { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; width: min(1080px, 100%); }
+.v3-pack-slot { position: relative; perspective: 1000px; }
+.v3-pack-deal:not(.is-dealt) { position: absolute; visibility: hidden; pointer-events: none; }
+.v3-pack-deal.is-dealt .v3-pack-slot { animation: v3-pack-deal 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; animation-delay: calc(var(--i) * 0.12s); }
+@keyframes v3-pack-deal { from { transform: translateY(-60px) scale(0.7); opacity: 0; } }
+.v3-pack-flip { display: grid; transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.3, 0.7, 0.2, 1); }
+.v3-pack-slot.is-flipped .v3-pack-flip { transform: rotateY(180deg); }
+.v3-pack-side { grid-area: 1 / 1; display: block; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.v3-pack-side.is-front { transform: rotateY(180deg); }
+button.v3-pack-side { cursor: pointer; transition: translate 0.2s; }
+button.v3-pack-side:hover, button.v3-pack-side:focus-visible { translate: 0 -6px; }
+.v3-pack-side .v3-vcard { max-width: none; }
+.v3-pack-side .v3-vcard-face { box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35); }
+/* 9s and 10s land with a burst of gold light behind them */
+.v3-pack-slot.is-rare.is-flipped::before { content: ""; position: absolute; inset: -18%; z-index: -1; border-radius: 50%; background: radial-gradient(circle, rgba(255, 214, 110, 0.85), transparent 65%); animation: v3-pack-burst 1.3s 0.3s ease-out backwards; opacity: 0.35; }
+@keyframes v3-pack-burst { from { opacity: 1; transform: scale(0.4); } }
+/* holo cards shimmer once as they land */
+.v3-pack-slot.is-flipped .v3-vcard-holo { animation: v3-pack-shimmer 1.4s 0.45s ease-in-out; }
+@keyframes v3-pack-shimmer { 0%, 100% { opacity: 0; } 50% { opacity: 0.55; } }
+
+.v3-pack-actions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 14px; min-height: 52px; }
+.v3-pack-hint { font-weight: 800; color: rgba(255, 255, 255, 0.8); }
+.v3-pack-god { margin: 0; font-size: clamp(2.2rem, 7vw, 3.6rem); color: #ffd36b; animation: v3-pack-god 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) backwards; }
+@keyframes v3-pack-god { from { transform: scale(2.2) rotate(-6deg); opacity: 0; } }
+
+/* phones: the cards sit in a row you swipe through */
+@media (max-width: 719px) {
+  .v3-pack-deal { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; gap: 14px; padding: 12px calc(50% - 31vw) 18px; }
+  .v3-pack-deal::-webkit-scrollbar { display: none; }
+  .v3-pack-slot { flex: none; width: 62vw; scroll-snap-align: center; }
+}
+
+/* the pack's spot on the home page */
+.v3-pack-promo { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 36px; align-items: center; }
+.v3-pack-promo-art { display: block; rotate: -4deg; transition: rotate 0.25s, translate 0.25s; cursor: pointer; }
+.v3-pack-promo-art:hover, .v3-pack-promo-art:focus-visible { rotate: 2deg; translate: 0 -6px; }
+.v3-pack-promo-art:disabled { cursor: wait; opacity: 0.6; }
+@media (max-width: 639px) {
+  .v3-pack-promo { grid-template-columns: 1fr; justify-items: center; gap: 22px; }
+  .v3-pack-promo-art { width: 170px; }
+}
+.v3-count-tools { display: flex; align-items: center; gap: 14px; }
+.v3-count-tools .v3-btn { white-space: nowrap; }
+@media (max-width: 479px) { .v3-count-row { flex-wrap: wrap; } .v3-count-tools { width: 100%; justify-content: space-between; } }

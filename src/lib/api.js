@@ -5,15 +5,6 @@ const PRODUCTION_BACKEND_URL = "https://api.patepic.com";
 
 const trimTrailingSlash = (value) => value.replace(/\/+$/, "");
 
-const isLocalBackend = (value) => {
-  if (!value) return false;
-  try {
-    return localHosts.has(new URL(value).hostname);
-  } catch {
-    return false;
-  }
-};
-
 const getBackendUrl = () => {
   const runtimeUrl = window.__PATEPIC_CONFIG__?.BACKEND_URL?.trim();
   if (runtimeUrl) return trimTrailingSlash(runtimeUrl);

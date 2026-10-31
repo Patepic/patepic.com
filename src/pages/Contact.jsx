@@ -54,7 +54,7 @@ export default function Contact() {
   const error = (k) => errors[k] && <small className="v3-field-error">{errors[k]}</small>;
 
   return (
-    <div className="v3-pageroot">
+    <div>
       <SectionHeading as="h1" className="v3-page-title flipin d2">Contact</SectionHeading>
       <TextBox className="v3-intro flipin d3">
         For sponsorships, review requests, collaborations and press. Use the form below or email me directly.

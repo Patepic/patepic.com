@@ -19,7 +19,7 @@ export default function TierList() {
   }, {}), [reviews]);
 
   return (
-    <div className="v3-pageroot">
+    <div>
       <SectionHeading as="h1" className="v3-page-title flipin d2">Tier List</SectionHeading>
       <TextBox className="v3-intro flipin d3">
         I sort by tier, not by score. A 5 can still land in F. <Link to="/guidelines" className="v3-link">Read the guidelines</Link> if that surprises you.

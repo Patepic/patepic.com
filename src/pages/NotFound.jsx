@@ -8,7 +8,7 @@ export default function NotFound() {
   // hover flips it on desktop; a tap flips it on touch screens
   const [flipped, setFlipped] = useState(false);
   return (
-    <div className="v3-pageroot v3-notfound">
+    <div className="v3-notfound">
       <button
         type="button"
         className={`v3-flipcard flipin d2${flipped ? " is-flipped" : ""}`}

@@ -3,7 +3,8 @@ import { Link, useSearchParams } from "react-router-dom";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
 import { Blossom } from "../components/ui/decor";
-import { SectionHeading, TextBox } from "../components/v3/paper";
+import { SectionHeading, TextBox, PaperButton } from "../components/v3/paper";
+import { PackOpener } from "../components/PackOpener";
 import { BlogPost } from "../components/v3/BlogPost";
 import { ReviewCard } from "../components/ReviewCard";
 import { getElement, ElementBadge } from "../lib/elements";
@@ -43,6 +44,7 @@ export default function Reviews() {
   usePageTitle("Reviews");
   const [allReviews, setAllReviews] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [params, setParams] = useSearchParams();
   const [mobileFilters, setMobileFilters] = useState(false);
   const [view, setView] = useState(readView);
@@ -94,7 +96,12 @@ export default function Reviews() {
   };
   const PAGE_SIZE = 12;
 
-  useEffect(() => { fetchReviews().then((d) => setAllReviews(Array.isArray(d) ? d : (d?.items ?? []))).finally(() => setLoading(false)); }, []);
+  useEffect(() => {
+    fetchReviews()
+      .then((d) => setAllReviews(Array.isArray(d) ? d : (d?.items ?? [])))
+      .catch(() => setLoadFailed(true))
+      .finally(() => setLoading(false));
+  }, []);
 
   const PLATFORMS = useMemo(() => [...new Set(allReviews.map((r) => r.platform).filter(Boolean))].sort(), [allReviews]);
   const pickedPlatforms = useMemo(() => PLATFORMS.filter((p) => platformParam.split(",").includes(p)), [PLATFORMS, platformParam]);
@@ -144,7 +151,7 @@ export default function Reviews() {
   const activeCount = (platformFiltered ? 1 : 0) + selectedGenres.length + (tierFiltered ? 1 : 0) + (query ? 1 : 0) + (verdict !== "all" ? 1 : 0);
 
   return (
-    <div className="v3-pageroot">
+    <div>
       <SectionHeading as="h1" className="v3-page-title flipin d2">Reviews</SectionHeading>
       <TextBox className="v3-intro flipin d3">
         Every game I've finished, written up in full.
@@ -246,12 +253,17 @@ export default function Reviews() {
 
       <div className="v3-count-row">
         <span>{loading ? "Loading reviews…" : <><b>{filtered.length}</b> {filtered.length === 1 ? "review" : "reviews"}</>}</span>
-        <span className="v3-toggle" role="group" aria-label="View">
-          {["cards", "list"].map((v) => (
-            <button key={v} type="button" aria-pressed={view === v} className={view === v ? "is-on" : undefined} onClick={() => chooseView(v)}>
-              {v === "cards" ? "Cards" : "List"}
-            </button>
-          ))}
+        <span className="v3-count-tools">
+          <PackOpener reviews={allReviews}>
+            {(open) => <PaperButton className="is-small" onClick={open} disabled={loading}>Open a pack</PaperButton>}
+          </PackOpener>
+          <span className="v3-toggle" role="group" aria-label="View">
+            {["cards", "list"].map((v) => (
+              <button key={v} type="button" aria-pressed={view === v} className={view === v ? "is-on" : undefined} onClick={() => chooseView(v)}>
+                {v === "cards" ? "Cards" : "List"}
+              </button>
+            ))}
+          </span>
         </span>
       </div>
 
@@ -259,6 +271,8 @@ export default function Reviews() {
         <div className="v3-card-grid" aria-label="Loading reviews">
           {Array.from({ length: 8 }, (_, i) => <div key={i} className="v3-skel aspect-[5/8]" />)}
         </div>
+      ) : loadFailed ? (
+        <TextBox className="v3-intro">I couldn't load the reviews just now. Try refreshing in a moment.</TextBox>
       ) : filtered.length === 0 ? (
         <TextBox className="v3-intro">
           No reviews match those filters. Try changing or <button type="button" onClick={clearAll} className="v3-link">clearing them</button>.

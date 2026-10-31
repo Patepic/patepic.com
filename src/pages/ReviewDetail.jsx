@@ -86,7 +86,7 @@ export default function ReviewDetail() {
 
   if (loading || !review) {
     return (
-      <div className="v3-pageroot" aria-label="Loading the review">
+      <div aria-label="Loading the review">
         <div className="v3-skel aspect-[16/7]" />
         <div className="v3-review-column"><div className="v3-skel h-12 w-3/4 mt-8" /><div className="v3-skel h-32 mt-6" /><div className="v3-skel h-96 mt-6" /></div>
       </div>
@@ -110,7 +110,7 @@ export default function ReviewDetail() {
   };
 
   return (
-    <div className="v3-pageroot" style={{ "--tier": tierColor }}>
+    <div style={{ "--tier": tierColor }}>
       {/* reads like an article up top: the cover as a wide banner with the title on it */}
       <header className="v3-review-head">
         <figure className="v3-review-banner flipin d2">

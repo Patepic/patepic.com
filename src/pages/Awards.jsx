@@ -34,7 +34,7 @@ export default function Awards() {
   usePageTitle(`Awards ${year}`);
 
   return (
-    <div className="v3-pageroot">
+    <div>
       <SectionHeading as="h1" className="v3-page-title flipin d2">Awards</SectionHeading>
       <TextBox className="v3-intro flipin d3">
         The honors I hand out each year, with a note on why each game earned its badge.

@@ -29,7 +29,7 @@ const NOTE_COLORS = ["var(--color-blush)", "var(--color-ice)", "#fbe7b8", "#e7dc
 export default function Guidelines() {
   usePageTitle("Guidelines");
   return (
-    <div className="v3-pageroot">
+    <div>
       <SectionHeading as="h1" className="v3-page-title flipin d2">Guidelines</SectionHeading>
       <TextBox className="v3-intro v3-intro-wide flipin d3">
         A score tells you how good the game is. The tier tells you whether I think you should play it. Each tier below
