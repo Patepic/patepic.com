@@ -6,6 +6,7 @@ import { Blossom } from "../components/ui/decor";
 import { SectionHeading, TextBox } from "../components/v3/paper";
 import { BlogPost } from "../components/v3/BlogPost";
 import { ReviewCard } from "../components/ReviewCard";
+import { getElement, ElementBadge } from "../lib/elements";
 import { PlatformIcon } from "../components/PlatformIcon";
 import { fetchReviews } from "../lib/api";
 import { TIERS, getTier, getTierColor, getTierLabel, compareReviewsByRank } from "../lib/tier";
@@ -137,6 +138,9 @@ export default function Reviews() {
   const page = Math.min(requestedPage, Math.max(1, totalPages));
   const paginated = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const clearAll = () => setParam({ q: "", platform: "", genre: "", tier: "", verdict: "", sort: "" });
+  // the whole collection, counted per element; each one filters the list to that tier
+  const collection = useMemo(() => TIERS.map((tier) => ({ tier, count: allReviews.filter((r) => getTier(r.rating, r) === tier).length })), [allReviews]);
+
   const activeCount = (platformFiltered ? 1 : 0) + selectedGenres.length + (tierFiltered ? 1 : 0) + (query ? 1 : 0) + (verdict !== "all" ? 1 : 0);
 
   return (
@@ -148,6 +152,27 @@ export default function Reviews() {
           <> The latest one is <Link to={`/reviews/${latestReview.slug}`} className="v3-link">{latestReview.title}</Link>, from {latestReview.date}.</>
         )}
       </TextBox>
+
+      {!loading && allReviews.length > 0 && (
+        <section className="v3-collection flipin d3" aria-label="My collection">
+          <p className="v3-collection-total"><b className="logo-type">{allReviews.length}</b> cards in my collection</p>
+          <div className="v3-collection-els">
+            {collection.map(({ tier, count }) => {
+              const element = getElement(tier);
+              const on = tierFiltered && selectedTiers.includes(tier);
+              return (
+                <button key={tier} type="button" onClick={() => toggleTier(tier)} aria-pressed={on}
+                  title={`${count} ${element.name} ${count === 1 ? "card" : "cards"} (${getTierLabel(tier)})`}
+                  className={`v3-collection-el${on ? " is-on" : ""}${count === 0 ? " is-empty" : ""}`}>
+                  <ElementBadge element={element} />
+                  <b>{count}</b>
+                  <small>{element.name}</small>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       <section className="v3-section v3-menu-panel flipin d4">
         <Blossom detailed className="phc-blossom v3-panel-blossom text-mango-yellow" />
