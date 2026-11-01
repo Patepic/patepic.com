@@ -1,8 +1,9 @@
 import { Outlet, NavLink, Link } from "react-router-dom";
 import { useAuth } from "./AuthContext";
 import { DesktopOnly } from "./DesktopOnly";
+import { Footer } from "../components/v3/shell";
 
-/** The admin's own frame: same paper look as the site but calm, with no petals, flip-ins or footer. */
+/** The admin's own frame: same paper look and footer as the site, but calm, with no petals or flip-ins. */
 export function AdminLayout() {
   const { user, logout } = useAuth();
   return (
@@ -27,6 +28,7 @@ export function AdminLayout() {
           </div>
         </div>
       </main>
+      <Footer />
     </div>
   );
 }
