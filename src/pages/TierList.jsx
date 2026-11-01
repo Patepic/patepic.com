@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useReviews } from "../hooks/useReviews";
-import { ReviewCard } from "../components/ReviewCard";
+import { LoadingCard, ReviewCard } from "../components/ReviewCard";
 import { Blossom } from "../components/ui/decor";
 import { SectionHeading, TextBox, PaperButton } from "../components/v3/paper";
 import { TIERS, getTier, getTierColor, getTierLabel, compareReviewsByStanding } from "../lib/tier";
@@ -40,7 +40,7 @@ export default function TierList() {
               </div>
               <div className="v3-tier-cards">
                 {loading ? (
-                  Array.from({ length: 3 }, (_, j) => <span key={j} className="v3-skel v3-card-skel" />)
+                  Array.from({ length: 3 }, (_, j) => <LoadingCard key={j} />)
                 ) : entries.length === 0 ? (
                   <span className="v3-tier-empty">Nothing here yet.</span>
                 ) : (

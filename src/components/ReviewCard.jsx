@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { NO_FLAWS, getTier, getTierLabel } from "../lib/tier";
 import { ELEMENTS, ElementBadge, getElement } from "../lib/elements";
 import { getYearFromDate } from "../lib/year";
+import { creator } from "../data/creator";
 
 export const coverUrl = (review) => {
   if (!review?.cover_url) return null;
@@ -259,6 +260,13 @@ export const CardBack = ({ name, sub, tap }) => (
     <span className="v3-cardback-sub">{sub}</span>
     {tap && <span className="v3-cardback-tap">{tap}</span>}
   </span>
+);
+
+/** A face-down card standing in for a review while the list loads. */
+export const LoadingCard = () => (
+  <div className="pc-wrap v3-vcard is-loading" aria-hidden="true">
+    <span className="v3-vcard-face"><CardBack name={creator.name} sub="Review card" /></span>
+  </div>
 );
 
 /** Rainbow foil that lights up on A tier and better cards while you hover them: the art window on regular cards, the whole card on full art. */

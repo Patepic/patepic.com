@@ -6,7 +6,7 @@ import { Blossom } from "../components/ui/decor";
 import { SectionHeading, TextBox, PaperButton } from "../components/v3/paper";
 import { PackOpener } from "../components/PackOpener";
 import { BlogPost } from "../components/v3/BlogPost";
-import { ReviewCard } from "../components/ReviewCard";
+import { LoadingCard, ReviewCard } from "../components/ReviewCard";
 import { getElement, ElementBadge } from "../lib/elements";
 import { PlatformIcon } from "../components/PlatformIcon";
 import { fetchReviews } from "../lib/api";
@@ -269,7 +269,7 @@ export default function Reviews() {
 
       {loading ? (
         <div className="v3-card-grid" aria-label="Loading reviews">
-          {Array.from({ length: 8 }, (_, i) => <div key={i} className="v3-skel aspect-[5/8]" />)}
+          {Array.from({ length: 8 }, (_, i) => <LoadingCard key={i} />)}
         </div>
       ) : loadFailed ? (
         <TextBox className="v3-intro">I couldn't load the reviews just now. Try refreshing in a moment.</TextBox>

@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Code2, Gamepad2, PenLine, Trophy } from "lucide-react";
 import { creator } from "../data/creator";
 import { PrideFlags } from "../components/PrideFlags";
-import { CardBack, ReviewCard, VCardFace } from "../components/ReviewCard";
+import { CardBack, LoadingCard, ReviewCard, VCardFace } from "../components/ReviewCard";
 import { ELEMENTS, ElementBadge } from "../lib/elements";
 import { useReviews } from "../hooks/useReviews";
 import { getTier } from "../lib/tier";
@@ -90,7 +90,7 @@ const FAN_TILT = [-15, 15, 0];
 
 export default function About() {
   usePageTitle("About");
-  const { reviews } = useReviews();
+  const { reviews, loading } = useReviews();
   const hand = useRandomHand(reviews);
 
   return (
@@ -101,11 +101,15 @@ export default function About() {
         {/* the model breaks out of a gold full art panel, with three of my best games fanned out behind like a hand */}
         <div className="v3-spread flipin d3">
           <div className="v3-spread-fan">
-            {hand.map((review, i) => (
-              <div key={review.slug} className="v3-spread-card" style={{ "--tilt": `${FAN_TILT[i]}deg` }}>
-                <ReviewCard review={review} />
-              </div>
-            ))}
+            {loading
+              ? FAN_TILT.map((tilt, i) => (
+                <div key={i} className="v3-spread-card" style={{ "--tilt": `${tilt}deg` }}><LoadingCard /></div>
+              ))
+              : hand.map((review, i) => (
+                <div key={review.slug} className="v3-spread-card" style={{ "--tilt": `${FAN_TILT[i]}deg` }}>
+                  <ReviewCard review={review} />
+                </div>
+              ))}
           </div>
           <span className="v3-spread-panel" aria-hidden="true" />
           <img src={modelImg} alt={`${creator.name}'s VTuber model`} className="v3-spread-model" />
