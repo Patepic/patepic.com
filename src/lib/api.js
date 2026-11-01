@@ -21,23 +21,28 @@ export const API_BASE = `${BACKEND}/api`;
 
 export const api = axios.create({ baseURL: API_BASE });
 
-export const fetchReviews = async (params = {}) => {
-  const { data } = await api.get("/reviews", { params });
+// on the live site, what visitors read comes from patepic.com's worker, which serves a saved copy, so pages load even
+// while the API is asleep; the admin and the contact form still talk to the API itself
+const ON_SITE = window.location.hostname.endsWith("patepic.com");
+const site = axios.create({ baseURL: ON_SITE ? "/api" : API_BASE });
+
+export const fetchReviews = async () => {
+  const { data } = await site.get("/reviews");
   return data;
 };
 
 export const fetchReview = async (slug) => {
-  const { data } = await api.get(`/reviews/${slug}`);
+  const { data } = await site.get(`/reviews/${slug}`);
   return data;
 };
 
 export const fetchNowPlaying = async () => {
-  const { data } = await api.get("/now-playing");
+  const { data } = await site.get("/now-playing");
   return data || null;
 };
 
 export const fetchYearInGaming = async (year) => {
-  const { data } = await api.get(`/year-in-gaming/${year}`);
+  const { data } = await site.get(`/year-in-gaming/${year}`);
   return data;
 };
 

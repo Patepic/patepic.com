@@ -1,4 +1,4 @@
-name = "patepic"
+name = "patepic-website"
 main = "worker/index.js"
 compatibility_date = "2026-06-08"
 
@@ -7,4 +7,14 @@ directory = "./dist"
 binding = "ASSETS"
 html_handling = "auto-trailing-slash"
 not_found_handling = "single-page-application"
-run_worker_first = ["/reviews/*", "/sitemap.xml", "/admin", "/admin/*", "/api/reviews"]
+run_worker_first = ["/reviews/*", "/sitemap.xml", "/admin", "/admin/*", "/api/*"]
+
+# the saved copy of the site's data that visitors read, so the site works while the API on Render sleeps
+# create it once with: npx wrangler kv namespace create SNAPSHOT  (then paste the id it prints below)
+[[kv_namespaces]]
+binding = "SNAPSHOT"
+id = "6fa5748db37f45e7b3b1669dca26bdc0"
+
+# a daily refresh of that copy, which also keeps the database from pausing
+[triggers]
+crons = ["0 9 * * *"]
