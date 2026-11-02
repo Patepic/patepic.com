@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { getTier, getTierColor } from "../../lib/tier";
-import { coverUrl } from "../ReviewCard";
+import { coverUrl, isNewReview } from "../ReviewCard";
 import { TierCorner } from "./paper";
 import { getElement, ElementBadge } from "../../lib/elements";
 
@@ -30,6 +30,7 @@ export function BlogPost({ review }) {
       <h3 className="v3-post-head">
         <ElementBadge element={getElement(tier)} />
         <Link to={href}>{review.title}</Link>
+        {isNewReview(review) && <span className="v3-new-pill">New</span>}
         {review.rating && <span className="v3-post-score" title={`${review.rating} out of 10`}>{review.rating}<small>/10</small></span>}
         <TierCorner tier={tier} />
       </h3>

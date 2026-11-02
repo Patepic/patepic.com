@@ -218,6 +218,14 @@ export function VCardFace({ element: el, score, diamond = false, full = false, p
   );
 }
 
+const WEEK = 7 * 24 * 60 * 60 * 1000;
+
+/** Posted in the last week, so it wears a New sticker. */
+export const isNewReview = (review) => {
+  const posted = Date.parse(review.created_at || review.date || "");
+  return !Number.isNaN(posted) && Date.now() - posted < WEEK;
+};
+
 // A tier and up are printed in holo foil
 const HOLO_TIERS = new Set(["★", "S+", "S", "A"]);
 
@@ -284,10 +292,11 @@ export function ReviewCard({ review, size = "sm" }) {
   const cons = Array.isArray(review.cons) ? review.cons.filter((con) => con !== NO_FLAWS).length : 0;
 
   const holo = HOLO_TIERS.has(tier);
+  const fresh = isNewReview(review);
 
   return (
     <div className={`pc-wrap v3-vcard${full ? " is-full" : ""}${size === "lg" ? " is-lg" : ""}`} data-tier={tier} style={{ "--el-ink": el.ink }}>
-      <Link to={`/reviews/${review.slug}`} className="v3-vcard-face" data-testid={`review-card-${review.slug}`} aria-label={`${review.title}, ${review.rating} out of 10`} {...tilt}>
+      <Link to={`/reviews/${review.slug}`} className="v3-vcard-face" data-testid={`review-card-${review.slug}`} aria-label={`${review.title}, ${review.rating} out of 10${fresh ? ", new" : ""}`} {...tilt}>
         <VCardFace
           element={el}
           score={review.rating}
@@ -303,6 +312,7 @@ export function ReviewCard({ review, size = "sm" }) {
         />
         <CardShine holo={holo} />
       </Link>
+      {fresh && <span className="v3-new-sticker" aria-hidden="true">New</span>}
     </div>
   );
 }

@@ -37,6 +37,10 @@
   --ink: var(--color-charcoal-brown);
   --paper: var(--color-soft-white);
   --stage: #5a4a45;
+  /* a fine felt grain for the card table */
+  --felt: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27220%27%20height%3D%27220%27%3E%3Cfilter%20id%3D%27l%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.8%27%20numOctaves%3D%273%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%201%200%200%200%200%201%200%200%200%200%201%20.24%200%200%200%20-.05%27%2F%3E%3C%2Ffilter%3E%3Cfilter%20id%3D%27d%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.8%27%20numOctaves%3D%273%27%20seed%3D%277%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20.29%200%200%200%20-.08%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23l%29%27%2F%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23d%29%27%2F%3E%3C%2Fsvg%3E");
+  /* the card backs' star-in-circle print */
+  --card-pattern: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2790%27%20height%3D%2790%27%3E%3Cg%20transform%3D%27translate%2822%2024%29%20rotate%28-20%29%27%20fill%3D%27none%27%20stroke%3D%27%232b5487%27%20stroke-width%3D%272%27%3E%3Ccircle%20r%3D%2715%27%2F%3E%3Ccircle%20r%3D%2710.8%27%20stroke-width%3D%271.2%27%2F%3E%3Cpath%20d%3D%27M0%20-7.5L2.1%20-2.1%207.5%200%202.1%202.1%200%207.5%20-2.1%202.1%20-7.5%200%20-2.1%20-2.1Z%27%20fill%3D%27%232b5487%27%20stroke%3D%27none%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%2868%2068%29%20rotate%2825%29%27%20fill%3D%27none%27%20stroke%3D%27%232b5487%27%20stroke-width%3D%272%27%3E%3Ccircle%20r%3D%2715%27%2F%3E%3Ccircle%20r%3D%2710.8%27%20stroke-width%3D%271.2%27%2F%3E%3Cpath%20d%3D%27M0%20-7.5L2.1%20-2.1%207.5%200%202.1%202.1%200%207.5%20-2.1%202.1%20-7.5%200%20-2.1%20-2.1Z%27%20fill%3D%27%232b5487%27%20stroke%3D%27none%27%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%27%235f8fd0%27%20fill-opacity%3D%27.55%27%3E%3Cpath%20d%3D%27M66%2014l1.2%203.8%203.8%201.2-3.8%201.2L66%2024l-1.2-3.8-3.8-1.2%203.8-1.2z%27%2F%3E%3Cpath%20d%3D%27M20%2070l.9%202.6%202.6.9-2.6.9L20%2077l-.9-2.6-2.6-.9%202.6-.9z%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
   --font-display: "Luckiest Guy", "Nunito", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --paper-shadow: 0 5px 0 color-mix(in srgb, var(--ink) 33%, transparent);
@@ -79,7 +83,7 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
   position: relative;
   z-index: 4;
   margin-bottom: -50px;
-  padding: 20px 16px 72px;
+  padding: 18px 16px 66px;
   text-align: center;
   background:
     radial-gradient(circle, #ffffff26 0 3px, #0000 4px) 0 0 / 28px 28px,
@@ -89,55 +93,75 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
   mask: linear-gradient(#000, #000) top / 100% calc(100% - 50px) no-repeat, var(--wave-curve) bottom / 100% 51px no-repeat;
   perspective: 1200px;
 }
-.v3-banner.is-slim { padding: 12px 18px 66px; }
+.v3-banner.is-slim { padding: 14px 18px 62px; }
 .v3-petals { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .v3-petals svg { position: absolute; top: 0; width: 20px; color: #ffffff55; animation: v3-fall 8s linear infinite; }
 @keyframes v3-fall { from { transform: translateY(-30px) rotate(0); } to { transform: translateY(240px) rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .v3-petals { display: none; } }
 
-.v3-bar { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: center; max-width: 880px; margin: 0 auto; }
-.v3-navcol { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: center; }
+/* the banner holds just the logo; the pages are tabs on the sheet below */
+.v3-bar { position: relative; z-index: 1; display: grid; justify-items: center; gap: 4px; }
 .v3-logo { font-size: 3.4rem; line-height: 0.85; color: var(--color-mango-yellow); }
-.v3-logo small { display: block; margin-top: 8px; font-size: 0.95rem; color: #fff; -webkit-text-stroke: 3px var(--ink); text-shadow: none; }
-.v3-sbar { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 14px; max-width: 1000px; margin: 0 auto; }
-.v3-mini-logo { font-size: 2rem; color: var(--color-mango-yellow); }
-.v3-btns { display: flex; gap: 7px; flex-wrap: wrap; justify-content: flex-end; }
-
-/* sticker buttons: own colour, slight tilt, outlined lettering; hover lifts and straightens */
-.v3-navbtn {
-  --tilt: 0deg;
-  display: block;
-  padding: 6px 0 7px;
-  border: 3px solid var(--ink);
-  border-radius: 12px;
-  font-family: var(--font-display);
-  font-size: 0.9rem;
-  color: #fff;
-  white-space: nowrap;
-  -webkit-text-stroke: 3px var(--ink);
-  paint-order: stroke fill;
-  box-shadow: 0 4px 0 var(--ink);
-  transform: rotate(var(--tilt));
-  transition: transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+.v3-banner.is-slim .v3-logo { font-size: 2.6rem; }
+/* the tier elements under the logo, in a gentle arc */
+.v3-banner-elements { display: flex; align-items: flex-end; gap: 8px; height: 40px; margin-top: 10px; }
+.v3-banner-el .v3-el-badge { width: 30px; height: 33px; filter: drop-shadow(0 2px 0 color-mix(in srgb, var(--ink) 45%, transparent)); }
+.v3-banner.is-slim .v3-banner-elements { gap: 6px; height: 33px; margin-top: 8px; }
+.v3-banner.is-slim .v3-banner-el .v3-el-badge { width: 24px; height: 26px; }
+/* a foil glint sweeps across the name every few seconds, like a rare card catching the light */
+.v3-logo { position: relative; }
+.v3-logo::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0 0 auto;
+  color: transparent;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+  pointer-events: none;
+  background: linear-gradient(110deg, #0000 38%, #ffffffd9 47%, #ffe9a8cc 50%, #ffffffd9 53%, #0000 62%) 150% 0 / 260% 100% no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: v3-foil 5.5s ease-in-out 1.2s infinite;
 }
-.v3-navbtn:hover, .v3-navbtn:focus-visible { transform: translateY(-3px) rotate(0deg); }
-.v3-btns .v3-navbtn { padding: 5px 10px 6px; font-size: 0.78rem; }
-.v3-navbtn.is-on { outline: 3px solid #fff; outline-offset: 2px; }
-.v3-navbtn.c1 { background: #e0607a; } .v3-navbtn.c2 { background: #6cc3ee; } .v3-navbtn.c3 { background: #FDC76C; }
-.v3-navbtn.c4 { background: #86c96a; } .v3-navbtn.c5 { background: #b28ae0; } .v3-navbtn.c6 { background: #f19a4b; }
+@keyframes v3-foil { 0% { background-position: 150% 0; } 28%, 100% { background-position: -50% 0; } }
+@media (prefers-reduced-motion: reduce) { .v3-logo::after { display: none; } }
+.v3-banner.is-slim .v3-logo small { margin-top: 6px; font-size: 0.8rem; }
+.v3-logo small { display: block; margin-top: 8px; font-size: 0.95rem; color: #fff; -webkit-text-stroke: 3px var(--ink); text-shadow: none; }
+/* ---------- nav: binder index tabs poking out from behind the page ---------- */
+/* the tabs sit under the cream sheet, which covers their bottom 12px */
+.v3-tabs { position: relative; z-index: 0; display: flex; justify-content: center; align-items: flex-end; gap: 6px; max-width: 1160px; margin: 10px auto -12px; padding: 0 48px; }
+.v3-tab {
+  position: relative;
+  padding: 7px 12px 18px;
+  border-radius: 12px 12px 0 0;
+  /* tabs for other pages are a shade darker, further behind */
+  background: color-mix(in srgb, var(--color-cream-yellow) 78%, var(--stage));
+  color: color-mix(in srgb, var(--ink) 85%, transparent);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  translate: 0 4px;
+  transition: translate 0.2s, background 0.2s;
+}
+.v3-tab:hover, .v3-tab:focus-visible { translate: 0 0; background: color-mix(in srgb, var(--color-cream-yellow) 90%, var(--stage)); }
+/* the current page's tab is the same cream as the page, so the two read as one sheet */
+.v3-tab.is-on { translate: 0 0; background: var(--color-cream-yellow); color: var(--ink); }
+button.v3-tab { cursor: pointer; }
+.v3-tabs + .v3-sheet { margin-top: 0; }
 
-/* phones: the buttons fold into a paper menu */
+/* phones: the tabs don't fit, so a Menu button opens the pages as a paper list */
 .v3-menu-toggle { display: none; }
 .v3-menu { display: none; }
+@media (max-width: 1099px) { .v3-tab { padding-inline: 9px; font-size: 0.8rem; } .v3-tabs { gap: 4px; padding: 0 20px; } }
 @media (max-width: 899px) {
-  .v3-bar .v3-navcol, .v3-sbar .v3-btns { display: none; }
-  .v3-bar { grid-template-columns: 1fr; }
-  .v3-logo { font-size: 2.6rem; }
-  .v3-banner.is-home .v3-bar { justify-items: center; }
-  .v3-menu-toggle { display: inline-flex; align-items: center; gap: 8px; justify-self: center; margin-top: 14px; padding: 6px 14px 7px; }
-  .v3-sbar .v3-menu-toggle { margin-top: 0; }
-  .v3-menu.is-open { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 420px; margin: 14px auto 0; position: relative; z-index: 1; }
-  .v3-menu .v3-navbtn { padding: 8px 0 9px; }
+  .v3-tabs { display: none; }
+  .v3-tabs + .v3-sheet { margin-top: 8px; }
+  .v3-logo, .v3-banner.is-slim .v3-logo { font-size: 2.4rem; }
+  .v3-menu-toggle { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px 7px; border: 3px solid var(--ink); border-radius: 12px; background: var(--color-cream-yellow); color: var(--ink); font-family: var(--font-display); font-size: 0.9rem; letter-spacing: 0.03em; box-shadow: 0 4px 0 var(--ink); }
+  .v3-menu.is-open { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 420px; margin: 14px auto 0; }
+  .v3-menu-link { padding: 9px 0 10px; border: 3px solid var(--ink); border-radius: 12px; background: var(--color-cream-yellow); color: var(--ink); font-family: var(--font-display); font-size: 0.9rem; letter-spacing: 0.03em; box-shadow: 0 4px 0 var(--ink); }
+  .v3-menu-link.is-on { background: var(--color-pink); color: #fff; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }
 }
 
 /* ---------- page body: brown stage, spotlights, cream sheet ---------- */
@@ -148,8 +172,9 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
   padding: 50px 16px 1px;
   background:
     radial-gradient(ellipse 36% 1000px at 8% -220px, #ffd9a85c, #0000 75%),
-    radial-gradient(ellipse 36% 1000px at 92% -220px, #ffb3d45c, #0000 75%),
+    radial-gradient(ellipse 36% 1000px at 92% -220px, #ffd9a85c, #0000 75%),
     linear-gradient(#0000 55%, #00000033),
+    var(--felt) 0 0 / 220px,
     var(--stage);
 }
 /* the banner casts a flat paper shadow onto the stage */
@@ -161,6 +186,7 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
   top: 7px;
   height: 51px;
   pointer-events: none;
+  z-index: 3;
   background: color-mix(in srgb, #000 22%, transparent);
   -webkit-mask: var(--wave-curve) 0 0 / 100% 100% no-repeat;
   mask: var(--wave-curve) 0 0 / 100% 100% no-repeat;
@@ -183,11 +209,24 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
 }
 
 /* tossed cards and blossoms lying on the stage beside the sheet; static */
+/* the pieces share one layer that scrolls a little slower than the page */
+.v3-toss-layer { position: absolute; inset: 0; pointer-events: none; }
 .v3-toss { position: absolute; z-index: 0; pointer-events: none; }
-.v3-toss.is-card { width: 84px; aspect-ratio: 5 / 7; border: 3px solid var(--ink); border-radius: 10px; box-shadow: 0 6px 0 #00000040; background: repeating-linear-gradient(45deg, #DE5A94 0 9px, #E192B1 9px 18px); }
-.v3-toss.is-face { display: grid; place-items: center; background: var(--paper); font: 900 1.8rem "Nunito", sans-serif; }
-.v3-toss.is-red { color: var(--color-pink); }
-.v3-toss.is-black { color: var(--ink); }
+/* a card lying face down: the navy back with its white frame and the Sakura emblem */
+.v3-mini-back { position: relative; display: grid; place-items: center; width: 108px; aspect-ratio: 580 / 821; border-radius: 9px; background: #11294a var(--card-pattern) 0 0 / 34px; box-shadow: 0 6px 0 #00000045; }
+.v3-mini-back::before { content: ""; position: absolute; inset: 5px; border: 3px solid #e6e9ee; border-radius: 6px; box-shadow: inset 0 0 0 2px #b4823a; }
+.v3-mini-back .v3-el-badge { width: 42px; height: 46px; }
+.v3-toss .v3-mini-back, .v3-mini-back.v3-toss { position: absolute; }
+/* a torn-open pack, its top strip tossed beside it */
+.v3-toss.is-pack { width: 118px; }
+.v3-pack.is-opened .v3-pack-top { transform: translate(38%, -75%) rotate(24deg); }
+/* a messy pile of cards */
+.v3-toss.is-pile { width: 130px; height: 175px; }
+/* a short stack of chips */
+.v3-toss.is-chips { width: 76px; height: 96px; }
+.v3-chip { position: absolute; left: 0; bottom: 0; display: grid; width: 76px; height: 76px; border: 3px solid var(--ink); border-radius: 50%; color: #fff; box-shadow: 0 4px 0 #00000045; }
+.v3-chip svg { width: 100%; height: 100%; }
+.v3-chip.c1 { background: #e0607a; } .v3-chip.c2 { background: #6cc3ee; } .v3-chip.c3 { background: #FDC76C; }
 .v3-toss.is-blossom { width: 40px; filter: drop-shadow(0 4px 0 #00000040); }
 @media (max-width: 1299px) { .v3-toss { display: none; } }
 
@@ -939,8 +978,6 @@ textarea.v3-in { resize: vertical; min-height: 120px; }
 /* ---------- Admin: same paper look, but calm (no petals, no flip-ins) ---------- */
 .v3-admin .flipin { animation: none; }
 .v3-admin .v3-sheet { max-width: 1240px; }
-.v3-admin .v3-mini-logo small { font-size: 0.9rem; color: #fff; -webkit-text-stroke-width: 3px; }
-.v3-admin .v3-btns button.v3-navbtn { cursor: pointer; }
 .v3-admin-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .v3-admin-top .v3-h { margin: 0; }
 .v3-admin-top .v3-ypick { margin: 0; }
@@ -1049,10 +1086,7 @@ textarea.v3-in { resize: vertical; min-height: 120px; }
 .v3-banner { background: radial-gradient(circle, #ffffff40 0 3px, #0000 4px) 0 0 / 28px 28px, linear-gradient(#ffd98f, var(--color-mango-yellow) calc(100% - 50px)); }
 .v3-petals svg { color: color-mix(in srgb, var(--color-pink) 45%, transparent); }
 /* the logo turns pink so it reads on the yellow banner */
-.v3-logo, .v3-mini-logo { color: var(--color-pink); }
-.v3-admin .v3-mini-logo small { color: #fff; }
-/* the yellow nav sticker would vanish on the yellow banner, so it becomes pink */
-.v3-navbtn.c3 { background: #ef7aa9; }
+.v3-logo { color: var(--color-pink); }
 .v3-year { background: var(--color-mango-yellow); }
 .v3-to-top > svg { color: var(--color-mango-yellow); }
 .v3-to-top span { background: var(--color-pink); }
@@ -1062,7 +1096,7 @@ textarea.v3-in { resize: vertical; min-height: 120px; }
 .v3-chip-platform.is-on { background: var(--color-sky); }
 /* white falling blossoms and a white logo with its ink outline on the yellow banner */
 .v3-petals svg { color: #ffffffb0; }
-.v3-logo, .v3-mini-logo { color: #fff; }
+.v3-logo { color: #fff; }
 /* back to top: cream centre with a dark arrow, and it keeps the same steady turn on hover */
 .v3-to-top span { background: var(--paper); color: var(--ink); }
 .v3-to-top:hover > svg, .v3-to-top:focus-visible > svg { animation-duration: 6s; }
@@ -1070,7 +1104,7 @@ textarea.v3-in { resize: vertical; min-height: 120px; }
 /* ---------- review cards: vCard-style trading cards, drawn as one svg with html text on top ---------- */
 .v3-vcard { container-type: inline-size; height: auto; width: 100%; max-width: 360px; margin-inline: auto; }
 .v3-vcard.is-lg { max-width: 380px; }
-.v3-vcard-face { position: relative; display: block; aspect-ratio: 580 / 821; overflow: hidden; border-radius: 4.8cqi; background: #11294a url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2790%27%20height%3D%2790%27%3E%3Cg%20transform%3D%27translate%2822%2024%29%20rotate%28-20%29%27%20fill%3D%27none%27%20stroke%3D%27%232b5487%27%20stroke-width%3D%272%27%3E%3Ccircle%20r%3D%2715%27%2F%3E%3Ccircle%20r%3D%2710.8%27%20stroke-width%3D%271.2%27%2F%3E%3Cpath%20d%3D%27M0%20-7.5L2.1%20-2.1%207.5%200%202.1%202.1%200%207.5%20-2.1%202.1%20-7.5%200%20-2.1%20-2.1Z%27%20fill%3D%27%232b5487%27%20stroke%3D%27none%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%2868%2068%29%20rotate%2825%29%27%20fill%3D%27none%27%20stroke%3D%27%232b5487%27%20stroke-width%3D%272%27%3E%3Ccircle%20r%3D%2715%27%2F%3E%3Ccircle%20r%3D%2710.8%27%20stroke-width%3D%271.2%27%2F%3E%3Cpath%20d%3D%27M0%20-7.5L2.1%20-2.1%207.5%200%202.1%202.1%200%207.5%20-2.1%202.1%20-7.5%200%20-2.1%20-2.1Z%27%20fill%3D%27%232b5487%27%20stroke%3D%27none%27%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%27%235f8fd0%27%20fill-opacity%3D%27.55%27%3E%3Cpath%20d%3D%27M66%2014l1.2%203.8%203.8%201.2-3.8%201.2L66%2024l-1.2-3.8-3.8-1.2%203.8-1.2z%27%2F%3E%3Cpath%20d%3D%27M20%2070l.9%202.6%202.6.9-2.6.9L20%2077l-.9-2.6-2.6-.9%202.6-.9z%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 0 0 / 30cqi; box-shadow: 0 7px 0 color-mix(in srgb, var(--ink) 40%, transparent); color: #0f2440; font-family: "Barlow", sans-serif; font-weight: 800; }
+.v3-vcard-face { position: relative; display: block; aspect-ratio: 580 / 821; overflow: hidden; border-radius: 4.8cqi; background: #11294a var(--card-pattern) 0 0 / 30cqi; box-shadow: 0 7px 0 color-mix(in srgb, var(--ink) 40%, transparent); color: #0f2440; font-family: "Barlow", sans-serif; font-weight: 800; }
 .v3-vcard-face > svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 /* the title: right-aligned in the top-right plate, level with the score, up to two balanced lines */
 .v3-vcard-title { position: absolute; display: flex; align-items: center; justify-content: flex-end; text-align: right; text-transform: uppercase; line-height: 1; font-family: "Barlow Condensed", sans-serif; font-weight: 700; letter-spacing: 0.01em; }
@@ -1219,15 +1253,6 @@ button.v3-pack-side:hover, button.v3-pack-side:focus-visible { translate: 0 -6px
 @media (max-width: 479px) { .v3-count-row { flex-wrap: wrap; } .v3-count-tools { width: 100%; justify-content: space-between; } }
 
 /* ---------- admin on every screen ---------- */
-/* the header lines up with the sheet's content column, so the whole admin sits in one centred column */
-.v3-admin .v3-sbar { max-width: 1240px; padding-inline: clamp(18px, 6vw, 90px); }
-/* the admin has no phone menu, so its buttons always show */
-.v3-admin .v3-sbar .v3-btns { display: flex; }
-@media (max-width: 759px) {
-  .v3-admin .v3-sbar { flex-direction: column; gap: 12px; }
-  .v3-admin .v3-sbar .v3-btns { justify-content: center; }
-  .v3-admin .v3-banner.is-slim { padding-bottom: 70px; }
-}
 /* sign-in and the phone message sit in the middle of the screen */
 .v3-admin > main > .v3-page { display: flex; flex-direction: column; }
 .v3-admin > main > .v3-page > .v3-sheet { width: 100%; }
@@ -1251,3 +1276,20 @@ button.v3-pack-side:hover, button.v3-pack-side:focus-visible { translate: 0 -6px
 .v3-vcard.is-loading .v3-vcard-face::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.16) 50%, transparent 65%) 0 0 / 300% 100%; animation: v3-card-sheen 1.6s ease-in-out infinite; }
 @keyframes v3-card-sheen { from { background-position: 100% 0; } to { background-position: 0 0; } }
 .v3-sheet .pc-wrap.is-loading:hover { translate: none; }
+
+/* admin: the same tabs, lined up with the wider admin sheet, with View site and Log out at the far end */
+.v3-admin .v3-tabs { width: 100%; max-width: 1240px; justify-content: flex-start; padding: 0 40px; }
+.v3-admin .v3-tab.is-action { margin-left: auto; }
+/* tablets keep the tabs (the admin has no phone menu) */
+@media (max-width: 899px) { .v3-admin .v3-tabs { display: flex; padding: 0 20px; } .v3-admin .v3-tabs + .v3-sheet { margin-top: 0; } }
+/* on the sign-in card and the phone message, the tabs and card sit together in the middle */
+.v3-admin > main > .v3-page:has(.v3-admin-narrow:not(.hidden .v3-admin-narrow)) .v3-tabs { max-width: 460px; margin-top: auto; padding: 0 12px; justify-content: center; }
+.v3-admin > main > .v3-page:has(.v3-admin-narrow:not(.hidden .v3-admin-narrow)) .v3-tabs + .v3-sheet { margin-bottom: auto; }
+.v3-admin > main > .v3-page:has(.v3-admin-narrow:not(.hidden .v3-admin-narrow)) .v3-tab { padding: 7px 8px 18px; font-size: 0.72rem; }
+.v3-admin > main > .v3-page:has(.v3-admin-narrow:not(.hidden .v3-admin-narrow)) .v3-tab.is-action { margin-left: 0; }
+
+/* reviews posted in the last week wear a foil New sticker on the card's corner, and a New pill in list rows */
+.v3-new-sticker { position: absolute; z-index: 6; top: -2.5%; left: -3%; rotate: -12deg; padding: 1.2cqi 3.4cqi 1.4cqi; border: 0.9cqi solid var(--ink); border-radius: 2.4cqi; background: linear-gradient(135deg, #ff9cc6, var(--color-pink) 45%, #c2457a); color: #fff; font-family: var(--font-display); font-size: 5.2cqi; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1; -webkit-text-stroke: 0.8cqi var(--ink); paint-order: stroke fill; box-shadow: 0 1cqi 0 var(--ink); pointer-events: none; }
+.v3-new-pill { flex: none; padding: 3px 9px 4px; border: 2px solid var(--ink); border-radius: 99px; background: var(--color-pink); color: #fff; font-family: var(--font-display); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1; -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; }
+.v3-post-head a:has(+ .v3-new-pill) { margin-right: 0; }
+.v3-post-head .v3-new-pill { margin-right: auto; }
