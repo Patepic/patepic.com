@@ -781,7 +781,11 @@ button.tab { cursor: pointer; }
 .likes .lbl { width: auto; padding-top: 6px; }
 .likes > div { display: flex; flex-wrap: wrap; gap: 8px; }
 
-/* Twitch and YouTube tiles */
+/* where to watch: a panel like Hobbies, its two rows side by side when there's room */
+.watch-panel { margin-top: 22px; }
+.watch-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); column-gap: 28px; }
+.watch-row { color: var(--ink); text-decoration: none; }
+.watch-row:hover b { color: var(--color-pink); }
 
 @media (max-width: 899px) {
   .about-intro { grid-template-columns: 1fr; justify-items: center; margin-top: 84px; }

@@ -7,8 +7,8 @@ import { CardBack, LoadingCard, ReviewCard, VCardFace } from "../components/Revi
 import { ELEMENTS, ElementBadge } from "../lib/elements";
 import { useReviews } from "../hooks/useReviews";
 import { getTier } from "../lib/tier";
-import { SectionHeading, TextBox, PageHead } from "../components/paper";
-import { WatchLinks } from "../components/WatchLinks";
+import { TextBox, PageHead } from "../components/paper";
+import { WATCH_LINKS } from "../components/WatchLinks";
 import modelImg from "../assets/model.png";
 import { usePageTitle } from "../hooks/usePageTitle";
 
@@ -32,6 +32,9 @@ const HOBBIES = [
   { Icon: Code2, title: "Coding", desc: "I tinker with small projects and tools between streams.", element: ELEMENTS.glitch },
   { Icon: Trophy, title: "Sports", desc: "I love watching baseball and hockey.", element: ELEMENTS.grass },
 ];
+
+// where to watch, in the same element badges as the hobbies
+const WATCH_ELEMENTS = { Twitch: ELEMENTS.glitch, YouTube: ELEMENTS.heart };
 
 // the hand is dealt from my best tiers only
 const HAND_TIERS = ["★", "S+", "S"];
@@ -161,9 +164,16 @@ export default function About() {
         </div>
       </section>
 
-      <section className="yig-block">
-        <SectionHeading>Where to watch</SectionHeading>
-        <WatchLinks />
+      <section className="about-panel watch-panel flipin d6">
+        <h2 className="ph logo-type">Where to watch</h2>
+        <div className="watch-rows">
+          {WATCH_LINKS.map(({ href, Icon, name, handle, body }) => (
+            <a key={href} href={href} target="_blank" rel="noopener noreferrer" className="hobby watch-row">
+              <ElementBadge element={WATCH_ELEMENTS[name]}><Icon /></ElementBadge>
+              <div><b>{name} · {handle}</b><span>{body}</span></div>
+            </a>
+          ))}
+        </div>
       </section>
     </div>
   );

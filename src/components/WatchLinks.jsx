@@ -1,7 +1,7 @@
 import { Twitch, Youtube } from "lucide-react";
 import { creator } from "../data/creator";
 
-const LINKS = [
+export const WATCH_LINKS = [
   { href: creator.twitch.url, Icon: Twitch, name: "Twitch", handle: creator.twitch.handle, body: "Long sessions and full playthroughs, live." },
   { href: creator.youtube.url, Icon: Youtube, name: "YouTube", handle: creator.youtube.handle, body: "My main channel. No new uploads for now." },
 ];
@@ -10,7 +10,7 @@ const LINKS = [
 export function WatchLinks({ className = "" }) {
   return (
     <ul className={`watch ${className}`}>
-      {LINKS.map(({ href, Icon, name, handle, body }) => (
+      {WATCH_LINKS.map(({ href, Icon, name, handle, body }) => (
         <li key={href}>
           <a href={href} target="_blank" rel="noopener noreferrer" className="link">
             <Icon aria-hidden="true" />{name} · {handle}
