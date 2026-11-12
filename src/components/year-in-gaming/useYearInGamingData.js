@@ -23,6 +23,11 @@ function byDateThenCreated(a, b) {
   return parseReviewDate(a) - parseReviewDate(b) || new Date(a.created_at || 0) - new Date(b.created_at || 0);
 }
 
+/** The review given an award by name that year, if any. */
+function withAward(reviews, name) {
+  return reviews.find((r) => normalizeAwards(r.awards).some((a) => a.name.toLowerCase() === name)) || null;
+}
+
 function getReviewMonth(review) {
   const d = parseReviewDate(review);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
@@ -73,21 +78,18 @@ export function useYearInGamingData(reviews, year = defaultYearInGamingYear()) {
     const highestScore = Math.max(...scores);
     const lowestScore = Math.min(...scores);
 
-    const highestScorers = yearReviews.filter(
-      (r) => parseFloat(r.rating) === highestScore
-    );
-    const highestRated = highestScorers.find((r) => r.isFeatured) || highestScorers[0] || null;
+    // Game of the Year: the review given that award, then the Featured review, then the tier list's #1.
+    const ranked = [...yearReviews].sort(compareReviewsByRank);
+    const goty = withAward(yearReviews, "game of the year") || yearReviews.find((r) => r.isFeatured) || ranked[0];
+
+    // Highest rated, among the games tied for the top score: Game of the Year, then the Favorite, then the newest.
+    // Only this year's reviews are in the running, so a Favorite from another year never counts.
+    const highestScorers = yearReviews.filter((r) => parseFloat(r.rating) === highestScore).sort(byDateThenCreated);
+    const highestRated = (highestScorers.includes(goty) && goty) || highestScorers.find((r) => r.isFeatured) || highestScorers.at(-1) || null;
 
     const lowestRated = yearReviews.find(
       (r) => parseFloat(r.rating) === lowestScore
     ) || null;
-
-    // Game of the Year: the review given that award, then the Featured review, then the tier list's #1.
-    const ranked = [...yearReviews].sort(compareReviewsByRank);
-    const goty =
-      yearReviews.find((r) => normalizeAwards(r.awards).some((a) => a.name.toLowerCase() === "game of the year")) ||
-      yearReviews.find((r) => r.isFeatured) ||
-      ranked[0];
 
     // Runners-up: every other 10/10 when Game of the Year is a 10 and there are others; otherwise the next three by rank.
     const others = ranked.filter((r) => r !== goty);
@@ -171,13 +173,9 @@ export function useYearInGamingData(reviews, year = defaultYearInGamingYear()) {
     const oldestGame = sortedByDate[0] || null;
     const newestGame = sortedByDate[sortedByDate.length - 1] || null;
 
-    const avgScore = averageScore;
-    const biggestSurprise = yearReviews
-      .filter((r) => parseFloat(r.rating) > avgScore + 1.5)
-      .sort((a, b) => parseFloat(b.rating) - parseFloat(a.rating))[0] || null;
-    const biggestDisappointment = yearReviews
-      .filter((r) => parseFloat(r.rating) < avgScore - 1.5 && parseFloat(r.rating) > 0)
-      .sort((a, b) => parseFloat(a.rating) - parseFloat(b.rating))[0] || null;
+    // these come from the awards of the same name; until they're handed out, the stats card leaves them off
+    const biggestSurprise = withAward(yearReviews, "biggest surprise");
+    const biggestDisappointment = withAward(yearReviews, "biggest disappointment");
 
     return {
       reviews: yearReviews,

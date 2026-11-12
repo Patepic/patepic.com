@@ -1,13 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { Navigate, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { Flag, Frown, Gamepad2, Layers, Monitor, Sparkles, Star, Trophy, Zap } from "lucide-react";
+import { Flag } from "lucide-react";
 import { useReviews } from "../hooks/useReviews";
 import { useYearInGamingData } from "../components/year-in-gaming/useYearInGamingData";
 import { ReviewCard } from "../components/ReviewCard";
-import { Blossom } from "../components/ui/decor";
-import { SectionHeading, TextBox, PaperButton, BlossomDivider } from "../components/v3/paper";
+import { SectionHeading, TextBox, PaperButton, PageHead } from "../components/v3/paper";
 import { YearPicker } from "../components/v3/YearPicker";
 import { fetchYearInGaming } from "../lib/api";
 import { getTier, getTierLabel } from "../lib/tier";
@@ -65,7 +64,7 @@ export default function YearInGaming() {
 
   return (
     <div>
-      <SectionHeading as="h1" className="v3-page-title flipin d2">Year in Gaming</SectionHeading>
+      <PageHead title="Year in Gaming" />
       <div className="flipin d3">
         <YearPicker year={year} years={years} onChange={(y) => navigate(`/year-in-gaming/${y}`, { replace: true })} label="Year" />
       </div>
@@ -87,7 +86,6 @@ export default function YearInGaming() {
         </>
       )}
 
-      {hasWriting && <BlossomDivider />}
 
       {highlights.length > 0 && (
         <section className="v3-section v3-yig-block">
@@ -121,7 +119,6 @@ export default function YearInGaming() {
         <section className="v3-section v3-yig-block">
           <SectionHeading sub={`The ${year + 1} page looks back on these.`}>My {year} goals</SectionHeading>
           <div className="v3-goal-list">
-            <Blossom detailed className="phc-blossom v3-panel-blossom text-mango-yellow" />
             <ol>{goals.map((g) => <li key={g.id || g.text}><Markdown>{g.text}</Markdown></li>)}</ol>
           </div>
         </section>
@@ -156,7 +153,6 @@ function GameOfTheYear({ data }) {
     <section className="v3-section v3-yig-block">
       <SectionHeading>Game of the Year</SectionHeading>
       <div className="v3-goty flipin d4">
-        <Blossom detailed className="phc-blossom v3-panel-blossom text-mango-yellow" />
         <div className="v3-goty-card"><ReviewCard review={goty} size="lg" /></div>
         <div className="min-w-0">
           <span className="v3-crown">★ Game of the Year {data.year}</span>
@@ -176,29 +172,34 @@ function GameOfTheYear({ data }) {
   );
 }
 
+/** The year's numbers as a stats card: the two headline numbers big at the top, the rest in rows like a card's stats bar. */
 function ByTheNumbers({ data }) {
-  const scored = (r) => (r ? { value: r.title, slug: r.slug } : null);
-  const stats = [
-    { Icon: Gamepad2, label: "Games finished", value: data.gamesFinished, color: "#6FB1E0" },
-    { Icon: Star, label: "Average score", value: data.averageScore, color: "#DE5A94" },
-    { Icon: Layers, label: "Top genre", value: data.mostPlayedGenre, color: "#A08FDD" },
-    { Icon: Monitor, label: "Top platform", value: data.favoritePlatform, color: "#6CC4A1" },
-    { Icon: Zap, label: "Highest rated", ...scored(data.highestRated), color: "#FDC76C" },
-    { Icon: Frown, label: "Lowest rated", ...scored(data.lowestRated), color: "#E46A6A" },
-    { Icon: Sparkles, label: "Biggest surprise", ...scored(data.biggestSurprise), color: "#b28ae0" },
-    { Icon: Trophy, label: "Most reviewed franchise", value: data.mostReviewedFranchise, color: "#f19a4b" },
-    { Icon: Flag, label: "Genres played", value: data.totalGenresPlayed, color: "#A9CF73" },
+  const game = (r) => (r ? <Link to={`/reviews/${r.slug}`} className="v3-link">{r.title}</Link> : null);
+  const headline = [
+    { label: "Games finished", value: data.gamesFinished },
+    { label: "Average score", value: data.averageScore },
+  ].filter((s) => s.value !== null && s.value !== undefined && s.value !== "");
+  const rows = [
+    { label: "Top genre", value: data.mostPlayedGenre },
+    { label: "Top platform", value: data.favoritePlatform },
+    { label: "Highest rated", value: game(data.highestRated) },
+    { label: "Lowest rated", value: game(data.lowestRated) },
+    { label: "Biggest surprise", value: game(data.biggestSurprise) },
+    { label: "Most reviewed franchise", value: data.mostReviewedFranchise },
+    { label: "Genres played", value: data.totalGenresPlayed },
   ].filter((s) => s.value !== null && s.value !== undefined && s.value !== "");
   return (
     <section className="v3-section v3-yig-block">
       <SectionHeading sub="My year, tallied up.">By the Numbers</SectionHeading>
-      <div className="v3-stats">
-        {stats.map(({ Icon, label, value, color }) => (
-          <div key={label} className="v3-stat" style={{ "--c": color }}>
-            <i aria-hidden="true"><Icon /></i>
-            <div className="min-w-0"><small>{label}</small><b>{value}</b></div>
-          </div>
-        ))}
+      <div className="v3-statcard">
+        <div className="v3-statcard-big">
+          {headline.map(({ label, value }) => (
+            <span key={label}><b className="logo-type">{value}</b><small>{label}</small></span>
+          ))}
+        </div>
+        <dl className="v3-statcard-rows">
+          {rows.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+        </dl>
       </div>
     </section>
   );

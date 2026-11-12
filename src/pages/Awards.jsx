@@ -2,12 +2,12 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useReviews } from "../hooks/useReviews";
 import { coverUrl } from "../components/ReviewCard";
-import { Blossom } from "../components/ui/decor";
-import { SectionHeading, TextBox } from "../components/v3/paper";
+import { TextBox, PageHead } from "../components/v3/paper";
 import { YearPicker } from "../components/v3/YearPicker";
 import { getTier, getTierColor } from "../lib/tier";
 import { awardBadge, normalizeAwards } from "../lib/awards";
-import { buildYearRange, defaultAwardsYear, getYearFromDate } from "../lib/year";
+import { CURRENT_YEAR, buildYearRange, defaultAwardsYear, getYearFromDate } from "../lib/year";
+import { AwardsCountdown } from "../components/v3/AwardsCountdown";
 import { usePageTitle } from "../hooks/usePageTitle";
 
 export default function Awards() {
@@ -35,10 +35,7 @@ export default function Awards() {
 
   return (
     <div>
-      <SectionHeading as="h1" className="v3-page-title flipin d2">Awards</SectionHeading>
-      <TextBox className="v3-intro flipin d3">
-        The honors I hand out each year, with a note on why each game earned its badge.
-      </TextBox>
+      <PageHead title="Awards">The honors I hand out each year, with a note on why each game earned its badge.</PageHead>
 
       <div className="flipin d3">
         <YearPicker year={year} years={years} onChange={setYear} label="Awards year" />
@@ -46,6 +43,9 @@ export default function Awards() {
       <p className="v3-ysub">
         {loading ? "…" : `${games.length} ${games.length === 1 ? "game" : "games"} · ${badgeCount} ${badgeCount === 1 ? "badge" : "badges"}`}
       </p>
+
+      {/* this year's page counts down to its awards from January 1 */}
+      {year === CURRENT_YEAR && <AwardsCountdown className="mt-8" />}
 
       {error ? (
         <TextBox className="v3-intro mt-8">I couldn't load the awards just now. Try refreshing in a moment.</TextBox>
@@ -69,7 +69,6 @@ function AwardPanel({ game, delay }) {
   const cover = coverUrl(game);
   return (
     <article className={`v3-award flipin d${delay}`} style={{ "--tier": getTierColor(tier) }}>
-      {game.isFeatured && <Blossom detailed className="phc-blossom v3-panel-blossom text-mango-yellow" />}
       <Link to={`/reviews/${game.slug}`} className="v3-award-head">
         <span className="v3-award-cover">{cover && <img src={cover} alt="" loading="lazy" />}</span>
         <span className="min-w-0">

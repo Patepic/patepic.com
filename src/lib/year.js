@@ -27,6 +27,9 @@ const secondSaturdayOfDecember = (year) => {
   return new Date(year, 11, 1 + ((6 - firstDay + 7) % 7) + 7);
 };
 
+/** The year's awards come out on the second Saturday of December, the same day its Year in Gaming page opens. */
+export const awardsReleaseDate = (year) => secondSaturdayOfDecember(year);
+
 /** Last year's page, until the second Saturday of December, when this year's opens. Never before the first year. */
 export function defaultYearInGamingYear(today = new Date()) {
   const year = today.getFullYear();

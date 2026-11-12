@@ -7,7 +7,7 @@ import { NO_FLAWS, getTier, getTierColor, getTierLabel } from "../lib/tier";
 import { getElement, ElementBadge } from "../lib/elements";
 import { ReviewCard, coverUrl } from "../components/ReviewCard";
 import { PlatformIcon } from "../components/PlatformIcon";
-import { SectionHeading, TextBox, Tag } from "../components/v3/paper";
+import { SectionHeading } from "../components/v3/paper";
 import { usePageTitle } from "../hooks/usePageTitle";
 
 const toList = (v) => (Array.isArray(v) ? v : v ? [v] : []).filter(Boolean);
@@ -31,8 +31,6 @@ const tableOfContents = (markdown = "") => {
   });
   return headings;
 };
-
-const readMinutes = (markdown = "") => Math.max(1, Math.ceil(markdown.split(/\s+/).filter(Boolean).length / 200));
 
 /** Highlights the section being read: the last heading scrolled past, or the final one at the bottom of the page. */
 function useActiveHeading(ids) {
@@ -86,9 +84,8 @@ export default function ReviewDetail() {
 
   if (loading || !review) {
     return (
-      <div aria-label="Loading the review">
-        <div className="v3-skel aspect-[16/7]" />
-        <div className="v3-review-column"><div className="v3-skel h-12 w-3/4 mt-8" /><div className="v3-skel h-32 mt-6" /><div className="v3-skel h-96 mt-6" /></div>
+      <div className="v3-review" aria-label="Loading the review">
+        <div className="v3-review-column"><div className="v3-skel h-40" /><div className="v3-skel aspect-[16/9] mt-4" /><div className="v3-skel h-24 mt-6" /><div className="v3-skel h-96 mt-6" /></div>
       </div>
     );
   }
@@ -96,7 +93,7 @@ export default function ReviewDetail() {
   const tier = getTier(review.rating, review);
   const tierColor = getTierColor(tier);
   const element = getElement(tier);
-  const tags = [...toList(review.genre), ...toList(review.series), review.platform].filter(Boolean).map((t) => t.toLowerCase());
+  const kinds = [...toList(review.genre), ...toList(review.series)].filter(Boolean).join(", ");
   const awards = toList(review.awards).map((a) => (typeof a === "string" ? { name: a } : a)).filter((a) => a?.name);
   // "Hard to point to any real flaws" is saved as a con; it shows as a Flawless stamp instead of a list item
   const cons = toList(review.cons).filter((con) => con !== NO_FLAWS);
@@ -109,38 +106,48 @@ export default function ReviewDetail() {
     return <Tag id={idByLine.get(node?.position?.start.line)}>{children}</Tag>;
   };
 
+  const facts = [
+    review.platform && { label: "Platform", value: <><PlatformIcon platform={review.platform} />{review.platform}</> },
+    kinds && { label: "Genre", value: kinds },
+    review.playTime && { label: "Play time", value: review.playTime },
+    review.recommended && { label: "Verdict", value: review.recommended === "no" ? "Not recommended" : "Recommended" },
+    awards.length > 0 && { label: awards.length === 1 ? "Award" : "Awards", value: awards.map((a) => <Link key={a.name} to="/awards" className="v3-link">{a.name}</Link>) },
+  ].filter(Boolean);
+  const tierName = tier === "★" ? "Favorite" : `${tier} · ${getTierLabel(tier)}`;
+
   return (
     <div style={{ "--tier": tierColor }}>
-      {/* reads like an article up top: the cover as a wide banner with the title on it */}
-      <header className="v3-review-head">
-        <figure className="v3-review-banner flipin d2">
-          <span className="v3-review-banner-img">{cover && <img src={cover} alt="" />}</span>
-          <div className="v3-review-banner-text">
-            <p className="v3-date">
-              {review.date && <>{review.date} <span aria-hidden="true">|</span> </>}{readMinutes(review.body)} min read
-            </p>
-            <h1 className="v3-review-title">{review.title} Review</h1>
-          </div>
-        </figure>
-        {review.imageCredit && (
-          <p className="v3-img-credit">
-            Image by {creditUrl ? <a href={creditUrl} target="_blank" rel="noopener noreferrer" className="v3-link">{review.imageCredit}</a> : review.imageCredit}
-          </p>
-        )}
-        <div className="v3-review-intro">
-          {tags.length > 0 && <div className="v3-review-tags flipin d3">{tags.map((t) => <Tag key={t}>{t}</Tag>)}</div>}
-          <div className="v3-facts flipin d3">
-            {review.platform && <span className="v3-fact"><b>Platform</b><PlatformIcon platform={review.platform} />{review.platform}</span>}
-            {review.playTime && <span className="v3-fact"><b>Play time</b>{review.playTime}</span>}
-            {review.recommended && <span className="v3-fact"><b>Recommend</b>{review.recommended === "no" ? "No" : "Yes"}</span>}
-            {awards.map((a) => <Link key={a.name} to="/awards" className="v3-fact is-award"><b>Award</b>{a.name}</Link>)}
-          </div>
-        </div>
-      </header>
-
       <div className="v3-review">
         <article className="v3-review-column">
-          {review.summary && <TextBox name="My verdict" className="flipin d4 v3-review-summary">{review.summary}</TextBox>}
+          {/* the review is a grading: a label like the one on a graded card's case, then the card's art under it */}
+          <header className="v3-slab flipin d2">
+            <div className="v3-slab-label">
+              <div className="v3-slab-main">
+                <p className="v3-slab-kicker">Review{review.date && ` · ${review.date}`}</p>
+                <h1 className="v3-slab-title">{review.title}</h1>
+                <dl className="v3-slab-facts">
+                  {facts.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+                </dl>
+              </div>
+              <div className="v3-slab-grade">
+                <small>Grade</small>
+                <b className="logo-type">{review.rating}</b>
+                <span>{tierName}</span>
+                <span className="v3-slab-element"><ElementBadge element={element} />{element.name}</span>
+              </div>
+            </div>
+            <figure className="v3-slab-art">
+              {cover && <img src={cover} alt="" />}
+              {review.imageCredit && (
+                <figcaption className="v3-img-credit">
+                  Image by {creditUrl ? <a href={creditUrl} target="_blank" rel="noopener noreferrer" className="v3-link">{review.imageCredit}</a> : review.imageCredit}
+                </figcaption>
+              )}
+            </figure>
+          </header>
+
+          {/* the short version opens the review, set larger, rather than boxed */}
+          {review.summary && <p className="v3-review-lede flipin d3">{review.summary}</p>}
 
           {review.body && (
             <div className="v3-prose">
@@ -148,37 +155,33 @@ export default function ReviewDetail() {
             </div>
           )}
 
-          {(review.pros?.length > 0 || review.cons?.length > 0) && (
-            <div className="v3-notes">
-              {review.pros?.length > 0 && (
-                <div className="v3-note is-pro">
-                  <h2 className="logo-type">Pros</h2>
-                  <ul>{review.pros.map((pro, i) => <li key={i}>{pro}</li>)}</ul>
-                </div>
-              )}
-              {flawless ? (
-                <div className="v3-note is-con is-flawless">
-                  <h2 className="logo-type">Cons</h2>
-                  <span className="v3-flawless-stamp">Flawless</span>
-                </div>
-              ) : cons.length > 0 && (
-                <div className="v3-note is-con">
-                  <h2 className="logo-type">Cons</h2>
-                  <ul>{cons.map((con, i) => <li key={i}>{con}</li>)}</ul>
-                </div>
-              )}
+          {/* the verdict closes the review in the same style as the label up top, with the pros and cons under it as the reasoning */}
+          <section className="v3-ledger" aria-label="The verdict">
+            <div className="v3-ledger-verdict">
+              <span className="v3-ledger-say">
+                <small>The verdict</small>
+                {review.recommended && <b>{review.recommended === "no" ? "Not recommended" : "Recommended"}</b>}
+              </span>
+              <span className="v3-ledger-grade"><b className="logo-type">{review.rating}</b><small>{tierName}</small></span>
             </div>
-          )}
-
-          <div className="v3-verdict">
-            <span className="v3-verdict-score logo-type">{review.rating}<i>/10</i></span>
-            <div>
-              <small>Final verdict</small>
-              <b>{tier === "★" ? "Favorite" : `${tier} tier · ${getTierLabel(tier)}`}</b>
-            </div>
-            {/* the element this review's card wears */}
-            <span className="v3-verdict-element"><ElementBadge element={element} />{element.name}</span>
-          </div>
+            {review.pros?.length > 0 && (
+              <div className="is-pro">
+                <h2>Pros</h2>
+                <ul>{review.pros.map((pro, i) => <li key={i}>{pro}</li>)}</ul>
+              </div>
+            )}
+            {flawless ? (
+              <div className="is-con is-flawless">
+                <h2>Cons</h2>
+                <span className="v3-flawless-stamp">Flawless</span>
+              </div>
+            ) : cons.length > 0 && (
+              <div className="is-con">
+                <h2>Cons</h2>
+                <ul>{cons.map((con, i) => <li key={i}>{con}</li>)}</ul>
+              </div>
+            )}
+          </section>
         </article>
 
         {toc.length > 1 && (
@@ -198,7 +201,7 @@ export default function ReviewDetail() {
       {related.length > 0 && (
         <section className="v3-section v3-related">
           <SectionHeading>You might also like</SectionHeading>
-          <div className="v3-card-grid">
+          <div className="v3-card-grid v3-card-row">
             {related.map((r) => <ReviewCard key={r.slug} review={r} />)}
           </div>
         </section>

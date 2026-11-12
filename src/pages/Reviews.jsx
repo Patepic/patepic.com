@@ -2,8 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
-import { Blossom } from "../components/ui/decor";
-import { SectionHeading, TextBox, PaperButton } from "../components/v3/paper";
+import { TextBox, PaperButton, PageHead } from "../components/v3/paper";
 import { PackOpener } from "../components/PackOpener";
 import { BlogPost } from "../components/v3/BlogPost";
 import { LoadingCard, ReviewCard } from "../components/ReviewCard";
@@ -152,13 +151,12 @@ export default function Reviews() {
 
   return (
     <div>
-      <SectionHeading as="h1" className="v3-page-title flipin d2">Reviews</SectionHeading>
-      <TextBox className="v3-intro flipin d3">
+      <PageHead title="Reviews">
         Every game I've finished, written up in full.
         {latestReview?.date && (
           <> The latest one is <Link to={`/reviews/${latestReview.slug}`} className="v3-link">{latestReview.title}</Link>, from {latestReview.date}.</>
         )}
-      </TextBox>
+      </PageHead>
 
       {!loading && allReviews.length > 0 && (
         <section className="v3-collection flipin d3" aria-label="My collection">
@@ -182,7 +180,6 @@ export default function Reviews() {
       )}
 
       <section className="v3-section v3-menu-panel flipin d4">
-        <Blossom detailed className="phc-blossom v3-panel-blossom text-mango-yellow" />
         <div className="v3-fields">
           <label className="v3-field v3-search">
             <Search className="w-4 h-4" aria-hidden="true" />

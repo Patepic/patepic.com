@@ -7,9 +7,9 @@ import { creator } from "../data/creator";
 import { ReviewCard } from "../components/ReviewCard";
 import { CreatorCard } from "../components/CreatorCard";
 import { PackOpener, PackWrapper } from "../components/PackOpener";
-import { PokerChip } from "../components/ui/decor";
-import { SectionHeading, TextBox, PaperButton, Tag, BlossomDivider, SocialStickers } from "../components/v3/paper";
+import { SectionHeading, TextBox, PaperButton, Tag, SocialStickers } from "../components/v3/paper";
 import { BlogPost, BlogPostSkeleton } from "../components/v3/BlogPost";
+import { AwardsCountdown } from "../components/v3/AwardsCountdown";
 
 // Flip on when streaming again.
 const SHOW_LIVE_CTA = false;
@@ -38,7 +38,6 @@ export default function Home() {
     <div className="v3-read">
       <section className="v3-section v3-hero">
         <div className="v3-hero-card">
-          <PokerChip className="v3-hero-chip" />
           <div className="flipin d2">
             <CreatorCard reviews={reviews} loading={loading} />
           </div>
@@ -52,6 +51,9 @@ export default function Home() {
           {SHOW_LIVE_CTA && <PaperButton href={creator.twitch.url} className="mt-5">Watch me live</PaperButton>}
         </div>
       </section>
+
+      {/* the home page only counts down the last two weeks; the Awards page counts down all year */}
+      <AwardsCountdown lastDays={14} link className="v3-section" />
 
       {nowPlaying && <LiveStrip game={nowPlaying} />}
 
@@ -105,18 +107,7 @@ export default function Home() {
         </>
       )}
 
-      <BlossomDivider />
 
-      <section className="v3-section v3-approach">
-        <SectionHeading>My Approach</SectionHeading>
-        <TextBox>
-          I grade every review off a full playthrough. What you read is my actual verdict, with no early calls and no crowd-pleasing scores.
-        </TextBox>
-        <div className="v3-btnrow">
-          <PaperButton to="/guidelines" alt>Read the guidelines</PaperButton>
-          <PaperButton to="/contact">Get in touch</PaperButton>
-        </div>
-      </section>
     </div>
   );
 }

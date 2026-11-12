@@ -7,8 +7,8 @@ import { CardBack, LoadingCard, ReviewCard, VCardFace } from "../components/Revi
 import { ELEMENTS, ElementBadge } from "../lib/elements";
 import { useReviews } from "../hooks/useReviews";
 import { getTier } from "../lib/tier";
-import { SectionHeading, TextBox } from "../components/v3/paper";
-import { WatchTiles } from "../components/v3/WatchTiles";
+import { SectionHeading, TextBox, PageHead } from "../components/v3/paper";
+import { WatchLinks } from "../components/v3/WatchLinks";
 import modelImg from "../assets/model.png";
 import { usePageTitle } from "../hooks/usePageTitle";
 
@@ -95,7 +95,7 @@ export default function About() {
 
   return (
     <div>
-      <SectionHeading as="h1" className="v3-page-title flipin d2" sub="The person behind the reviews.">Who is {creator.name}?</SectionHeading>
+      <PageHead title={`Who is ${creator.name}?`}>The person behind the reviews.</PageHead>
 
       <section className="v3-about-intro">
         {/* the model breaks out of a gold full art panel, with three of my best games fanned out behind like a hand */}
@@ -163,7 +163,7 @@ export default function About() {
 
       <section className="v3-yig-block">
         <SectionHeading>Where to watch</SectionHeading>
-        <WatchTiles />
+        <WatchLinks />
       </section>
     </div>
   );

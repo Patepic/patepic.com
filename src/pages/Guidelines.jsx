@@ -1,5 +1,4 @@
-import { Blossom } from "../components/ui/decor";
-import { SectionHeading, TextBox, PaperButton } from "../components/v3/paper";
+import { SectionHeading, TextBox, PaperButton, PageHead } from "../components/v3/paper";
 import { getTierColor } from "../lib/tier";
 import { getElement, ElementBadge } from "../lib/elements";
 import { usePageTitle } from "../hooks/usePageTitle";
@@ -24,17 +23,14 @@ const principles = [
   { title: "The tier is the verdict", body: "The score rates the game. The tier says whether I think you should play it, which is why a 5 can still land in F." },
 ];
 
-const NOTE_COLORS = ["var(--color-blush)", "var(--color-ice)", "#fbe7b8", "#e7dcfb", "#dff3d2", "var(--color-blush)"];
-
 export default function Guidelines() {
   usePageTitle("Guidelines");
   return (
     <div>
-      <SectionHeading as="h1" className="v3-page-title flipin d2">Guidelines</SectionHeading>
-      <TextBox className="v3-intro v3-intro-wide flipin d3">
+      <PageHead title="Guidelines">
         A score tells you how good the game is. The tier tells you whether I think you should play it. Each tier below
         carries a short note on what that ranking means to me. Spot a tier on a review and look it up here.
-      </TextBox>
+      </PageHead>
 
       <section className="v3-yig-block">
         <SectionHeading>The Tiers</SectionHeading>
@@ -43,7 +39,6 @@ export default function Guidelines() {
             const element = getElement(tier);
             return (
               <div key={tier} className={`v3-key-row flipin d${(i % 6) + 1}`} style={{ "--tier": getTierColor(tier) }}>
-                {tier === "★" && <Blossom detailed className="phc-blossom v3-panel-blossom text-mango-yellow" />}
                 <div className="v3-key-sticker"><span className="logo-type">{tier}</span></div>
                 <div className="v3-key-body">
                   <h3>
@@ -63,7 +58,7 @@ export default function Guidelines() {
         <SectionHeading>The Principles</SectionHeading>
         <ol className="v3-rules">
           {principles.map((p, i) => (
-            <li key={p.title} className={`v3-rule flipin d${(i % 6) + 1}`} style={{ "--c": NOTE_COLORS[i] }}>
+            <li key={p.title} className={`v3-rule flipin d${(i % 6) + 1}`}>
               <span className="v3-rule-num logo-type" aria-hidden="true">{i + 1}</span>
               <h3>{p.title}</h3>
               <p>{p.body}</p>

@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import { Twitch, Youtube, Mail } from "lucide-react";
 import { creator } from "../../data/creator";
-import { Blossom } from "../ui/decor";
 import { getTierLabel } from "../../lib/tier";
 
 export const SectionHeading = ({ children, sub, as: Tag = "h2", className = "" }) => (
@@ -9,6 +8,17 @@ export const SectionHeading = ({ children, sub, as: Tag = "h2", className = "" }
     <Tag className={`v3-h logo-type ${className}`}>{children}</Tag>
     {sub && <p className="v3-sub">{sub}</p>}
   </>
+);
+
+/**
+ * A page's title with its intro as plain text under it and a thin rule below. Inner pages line up on the left;
+ * `centered` is for the showcase pages.
+ */
+export const PageHead = ({ title, children, centered = false }) => (
+  <header className={`v3-pagehead flipin d2${centered ? " is-centered" : ""}`}>
+    <h1 className="v3-h v3-page-title logo-type">{title}</h1>
+    {children && <p className="v3-lede">{children}</p>}
+  </header>
 );
 
 /** TTYD dialogue box; `name` puts a straight pink name flag on its top edge. */
@@ -35,14 +45,6 @@ export const TierCorner = ({ tier }) => (
     {tier}
     <small>{getTierLabel(tier)}</small>
   </span>
-);
-
-export const BlossomDivider = () => (
-  <div className="v3-divider" aria-hidden="true">
-    <Blossom className="text-pink-dusty" stroke="var(--ink)" strokeWidth={10} />
-    <Blossom className="text-mango-yellow" stroke="var(--ink)" strokeWidth={10} />
-    <Blossom className="text-pink-dusty" stroke="var(--ink)" strokeWidth={10} />
-  </div>
 );
 
 export const socialLinks = () => [

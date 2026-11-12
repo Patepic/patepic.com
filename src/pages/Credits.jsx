@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { useReviews } from "../hooks/useReviews";
-import { SectionHeading, TextBox } from "../components/v3/paper";
+import { PageHead } from "../components/v3/paper";
 import { PlatformIcon } from "../components/PlatformIcon";
 import { PrideFlags } from "../components/PrideFlags";
 import { usePageTitle } from "../hooks/usePageTitle";
@@ -64,12 +64,11 @@ export default function Credits() {
 
   return (
     <div>
-      <SectionHeading as="h1" className="v3-page-title flipin d2">Credits</SectionHeading>
-      <TextBox className="v3-intro v3-intro-wide flipin d3">
+      <PageHead title="Credits">
         I didn't make the art on this site. Most of it is official game art or other people's work, and the only images
         that are mine are screenshots from my own gameplay. These are the artists whose work I'm using, with links to where
         you can find more of it.
-      </TextBox>
+      </PageHead>
 
       <div className="v3-bill flipin d4">
         <h2 className="v3-act">Site art</h2>

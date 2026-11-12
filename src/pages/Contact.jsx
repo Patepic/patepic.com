@@ -2,8 +2,8 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { sendContact, errorMessage } from "../lib/api";
 import { Blossom } from "../components/ui/decor";
-import { SectionHeading, TextBox, PaperButton } from "../components/v3/paper";
-import { WatchTiles } from "../components/v3/WatchTiles";
+import { TextBox, PaperButton, PageHead } from "../components/v3/paper";
+import { WatchLinks } from "../components/v3/WatchLinks";
 import { usePageTitle } from "../hooks/usePageTitle";
 
 const MAX_MESSAGE = 200;
@@ -55,10 +55,7 @@ export default function Contact() {
 
   return (
     <div>
-      <SectionHeading as="h1" className="v3-page-title flipin d2">Contact</SectionHeading>
-      <TextBox className="v3-intro flipin d3">
-        For sponsorships, review requests, collaborations and press. Use the form below or email me directly.
-      </TextBox>
+      <PageHead title="Contact">For sponsorships, review requests, collaborations and press. Use the form below or email me directly.</PageHead>
 
       <section className="v3-contact">
         {sent ? (
@@ -117,7 +114,7 @@ export default function Contact() {
               <div><dt>Best for</dt><dd>Sponsorships, review requests, collaborations</dd></div>
             </dl>
           </div>
-          <WatchTiles className="is-stacked flipin d6" />
+          <WatchLinks className="flipin d6" />
         </div>
       </section>
     </div>

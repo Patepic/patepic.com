@@ -2,8 +2,7 @@ import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useReviews } from "../hooks/useReviews";
 import { LoadingCard, ReviewCard } from "../components/ReviewCard";
-import { Blossom } from "../components/ui/decor";
-import { SectionHeading, TextBox, PaperButton } from "../components/v3/paper";
+import { PaperButton, PageHead } from "../components/v3/paper";
 import { TIERS, getTier, getTierColor, getTierLabel, compareReviewsByStanding } from "../lib/tier";
 import { usePageTitle } from "../hooks/usePageTitle";
 
@@ -20,17 +19,15 @@ export default function TierList() {
 
   return (
     <div>
-      <SectionHeading as="h1" className="v3-page-title flipin d2">Tier List</SectionHeading>
-      <TextBox className="v3-intro flipin d3">
+      <PageHead title="Tier List" centered>
         I sort by tier, not by score. A 5 can still land in F. <Link to="/guidelines" className="v3-link">Read the guidelines</Link> if that surprises you.
-      </TextBox>
+      </PageHead>
 
       <div className="v3-tiers">
         {TIERS.map((tier, i) => {
           const entries = grouped[tier] || [];
           return (
             <section key={tier} className={`v3-tier-row flipin d${(i % 6) + 1}`} style={{ "--tier": getTierColor(tier) }} aria-label={`${tier} tier, ${getTierLabel(tier)}`}>
-              {tier === "★" && <Blossom detailed className="phc-blossom v3-panel-blossom text-mango-yellow" />}
               <div className="v3-tier-label">
                 <div className="v3-tier-sticker">
                   <span className="v3-tier-letter logo-type">{tier}</span>
