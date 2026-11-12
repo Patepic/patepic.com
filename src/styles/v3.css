@@ -1281,12 +1281,15 @@ button.v3-pack-side:hover, button.v3-pack-side:focus-visible { translate: 0 -6px
 .v3-slab-grade > span { font: 700 var(--fs-md) "Barlow Condensed", sans-serif; letter-spacing: var(--ls-display); text-transform: uppercase; color: #fff; text-shadow: 0 1px 0 var(--ink); }
 .v3-slab-element { display: inline-flex; align-items: center; gap: 6px; }
 .v3-slab-element .v3-el-badge { width: 26px; height: 28px; }
+.v3-slab-notes { margin-top: 12px; padding-top: 12px; border-top: 2px dashed color-mix(in srgb, var(--ink) 22%, transparent); }
+.v3-slab-notes small { font: 700 var(--fs-xs) "Barlow Condensed", sans-serif; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--color-chestnut-brown); }
+.v3-slab-notes p { margin: 2px 0 0; font-size: var(--fs-md); font-weight: 800; line-height: 1.5; text-wrap: pretty; }
 /* the card's art, plain under the label */
 .v3-slab-art { margin: 14px 0 0; }
 .v3-slab-img { display: block; aspect-ratio: 16 / 9; border: 3px solid var(--ink); border-radius: var(--r-md); box-shadow: var(--shadow-soft); background: var(--tier); }
 
 /* the short version opens the review */
-.v3-review-lede { margin: 28px 0 0; font-size: var(--fs-xl); font-weight: 800; line-height: 1.45; text-wrap: pretty; }
+.v3-review-kicker { margin: 28px 0 0; font: 700 var(--fs-sm) "Barlow Condensed", sans-serif; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--color-chestnut-brown); }
 
 /* pros and cons as one ledger: plus lines and minus lines side by side, no boxes */
 .v3-ledger { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; margin-top: 40px; }
@@ -1315,7 +1318,6 @@ button.v3-pack-side:hover, button.v3-pack-side:focus-visible { translate: 0 -6px
   .v3-slab-grade b { font-size: 2.6rem; }
   .v3-slab-main { padding: 14px 16px 16px; }
   .v3-slab-facts { grid-template-columns: 1fr 1fr; }
-  .v3-review-lede { font-size: var(--fs-lg); }
   .v3-ledger { grid-template-columns: 1fr; gap: 22px; }
   /* the verdict's grade box stacks the number over the tier name, so long tier names stay on one line */
   .v3-ledger-say { padding: 8px 12px; }

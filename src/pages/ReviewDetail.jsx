@@ -11,6 +11,8 @@ import { PlatformIcon } from "../components/PlatformIcon";
 import { FitArt, SectionHeading } from "../components/v3/paper";
 import { usePageTitle } from "../hooks/usePageTitle";
 
+const readMinutes = (markdown = "") => Math.max(1, Math.ceil(markdown.split(/\s+/).filter(Boolean).length / 200));
+
 const toList = (v) => (Array.isArray(v) ? v : v ? [v] : []).filter(Boolean);
 
 const slugify = (text) => String(text).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "section";
@@ -128,6 +130,13 @@ export default function ReviewDetail() {
                 <dl className="v3-slab-facts">
                   {facts.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
                 </dl>
+                {/* the short version, written on the label like a grader's note on the card */}
+                {review.summary && (
+                  <div className="v3-slab-notes">
+                    <small>Grader's notes</small>
+                    <p>{review.summary}</p>
+                  </div>
+                )}
               </div>
               <div className="v3-slab-grade">
                 <small>Grade</small>
@@ -141,13 +150,14 @@ export default function ReviewDetail() {
             </figure>
           </header>
 
-          {/* the short version opens the review, set larger, rather than boxed */}
-          {review.summary && <p className="v3-review-lede flipin d3">{review.summary}</p>}
-
           {review.body && (
-            <div className="v3-prose">
-              <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ h1: heading("h2"), h2: heading("h2"), h3: heading("h3") }}>{review.body}</ReactMarkdown>
-            </div>
+            <>
+              {/* marks where the writing starts, set like the slab's kicker */}
+              <p className="v3-review-kicker">Full review · {readMinutes(review.body)} min read</p>
+              <div className="v3-prose">
+                <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ h1: heading("h2"), h2: heading("h2"), h3: heading("h3") }}>{review.body}</ReactMarkdown>
+              </div>
+            </>
           )}
 
           {/* the verdict closes the review in the same style as the label up top, with the pros and cons under it as the reasoning */}
