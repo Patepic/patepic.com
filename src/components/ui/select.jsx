@@ -4,7 +4,13 @@ import { Check, ChevronDown, ChevronUp } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-const Select = SelectPrimitive.Root;
+/**
+ * Inside a form, Radix reports an empty value when the saved one is set before the menu has ever opened (its hidden
+ * native select has no options yet), which wiped fields like Recommend on save. No option is ever "", so that's ignored.
+ */
+const Select = ({ onValueChange, ...props }) => (
+  <SelectPrimitive.Root {...props} onValueChange={onValueChange && ((value) => value !== "" && onValueChange(value))} />
+);
 
 const SelectValue = SelectPrimitive.Value;
 
