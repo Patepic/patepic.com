@@ -54,7 +54,7 @@ function ProfileCard() {
   const toggle = () => setFlipped((f) => !f);
   const shared = { element: ELEMENTS.sakura, score: "★", title: creator.name, year: new Date().getFullYear(), footer: <PrideFlags />, plate: "Creator", pills: ["Unit: Wild Card", "Handlers"] };
   return (
-    <div className="pc-wrap v3-vcard creator-card v3-profile-card">
+    <div className="pc-wrap vcard creator-card profile-card">
       <div
         className={`creator-flipper${flipped ? " is-flipped" : ""}`}
         role="button"
@@ -70,12 +70,12 @@ function ProfileCard() {
         }}
       >
         {/* face down: a trading card back with the Sakura emblem */}
-        <div className="v3-vcard-face creator-side" aria-hidden={flipped}>
+        <div className="vcard-face creator-side" aria-hidden={flipped}>
           <CardBack name={creator.name} sub="Profile card" tap="Click to turn over" />
         </div>
-        <div className="v3-vcard-face creator-side creator-back" aria-hidden={!flipped}>
+        <div className="vcard-face creator-side creator-back" aria-hidden={!flipped}>
           <VCardFace {...shared} plain stats="Profile" body={`"That's ${creator.name}! They finish every game before they judge it. Pretty fair, huh?"`} />
-          <dl className="v3-profile-list">
+          <dl className="profile-list">
             {PROFILE.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
           </dl>
         </div>
@@ -97,25 +97,25 @@ export default function About() {
     <div>
       <PageHead title={`Who is ${creator.name}?`}>The person behind the reviews.</PageHead>
 
-      <section className="v3-about-intro">
+      <section className="about-intro">
         {/* the model breaks out of a gold full art panel, with three of my best games fanned out behind like a hand */}
-        <div className="v3-spread flipin d3">
-          <div className="v3-spread-fan">
+        <div className="spread flipin d3">
+          <div className="spread-fan">
             {loading
               ? FAN_TILT.map((tilt, i) => (
-                <div key={i} className="v3-spread-card" style={{ "--tilt": `${tilt}deg` }}><LoadingCard /></div>
+                <div key={i} className="spread-card" style={{ "--tilt": `${tilt}deg` }}><LoadingCard /></div>
               ))
               : hand.map((review, i) => (
-                <div key={review.slug} className="v3-spread-card" style={{ "--tilt": `${FAN_TILT[i]}deg` }}>
+                <div key={review.slug} className="spread-card" style={{ "--tilt": `${FAN_TILT[i]}deg` }}>
                   <ReviewCard review={review} />
                 </div>
               ))}
           </div>
-          <span className="v3-spread-panel" aria-hidden="true" />
-          <img src={modelImg} alt={`${creator.name}'s VTuber model`} className="v3-spread-model" />
-          <span className="v3-flag v3-spread-plate">Reviewer · Streamer · VTuber</span>
+          <span className="spread-panel" aria-hidden="true" />
+          <img src={modelImg} alt={`${creator.name}'s VTuber model`} className="spread-model" />
+          <span className="flag spread-plate">Reviewer · Streamer · VTuber</span>
         </div>
-        <TextBox className="v3-about-text flipin d4">
+        <TextBox className="about-text flipin d4">
           <p>
             Hey, I'm {creator.name}! Every game I finish becomes a card in my collection. I started reviewing because I kept
             seeing games judged off a few hours, or off whatever the internet was saying that week, and I wanted a place that
@@ -128,40 +128,40 @@ export default function About() {
             and I want everyone who stops by to feel safe and welcome at the table.
           </p>
           <p>
-            Browse the <Link to="/reviews" className="v3-link">reviews</Link> to see the cards, the <Link to="/tier-list" className="v3-link">tier list</Link> to
-            see the whole collection ranked, and the <Link to="/guidelines" className="v3-link">guidelines</Link> for the rules of the game.
+            Browse the <Link to="/reviews" className="link">reviews</Link> to see the cards, the <Link to="/tier-list" className="link">tier list</Link> to
+            see the whole collection ranked, and the <Link to="/guidelines" className="link">guidelines</Link> for the rules of the game.
           </p>
         </TextBox>
       </section>
 
-      <section className="v3-about-two">
+      <section className="about-two">
         <div className="flipin d4">
           <ProfileCard />
         </div>
 
-        <div className="v3-about-stack">
-          <div className="v3-about-panel flipin d5">
-            <h2 className="v3-ph logo-type">Hobbies</h2>
+        <div className="about-stack">
+          <div className="about-panel flipin d5">
+            <h2 className="ph logo-type">Hobbies</h2>
             {HOBBIES.map(({ Icon, title, desc, element }) => (
-              <div key={title} className="v3-hobby">
+              <div key={title} className="hobby">
                 <ElementBadge element={element}><Icon /></ElementBadge>
                 <div><b>{title}</b><span>{desc}</span></div>
               </div>
             ))}
           </div>
-          <div className="v3-about-panel flipin d6">
-            <h2 className="v3-ph logo-type">Likes and dislikes</h2>
-            <div className="v3-likes">
-              <span className="v3-lbl">♥ Likes</span>
-              <div>{LIKES.map((l) => <span key={l} className="v3-like">{l}</span>)}</div>
-              <span className="v3-lbl">✕ Dislikes</span>
-              <div>{DISLIKES.map((d) => <span key={d} className="v3-dislike">{d}</span>)}</div>
+          <div className="about-panel flipin d6">
+            <h2 className="ph logo-type">Likes and dislikes</h2>
+            <div className="likes">
+              <span className="lbl">♥ Likes</span>
+              <div>{LIKES.map((l) => <span key={l} className="like">{l}</span>)}</div>
+              <span className="lbl">✕ Dislikes</span>
+              <div>{DISLIKES.map((d) => <span key={d} className="dislike">{d}</span>)}</div>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="v3-yig-block">
+      <section className="yig-block">
         <SectionHeading>Where to watch</SectionHeading>
         <WatchLinks />
       </section>

@@ -118,8 +118,8 @@ const hexPoints = (r) => {
 export function ElementBadge({ element, children, className = "" }) {
   const [c1, c2, c3] = element.c;
   return (
-    <span className={`v3-el-badge ${className}`} style={{ "--el-dark": c2 }} aria-hidden="true">
-      <svg className="v3-el-badge-hex" viewBox="0 0 100 100">
+    <span className={`el-badge ${className}`} style={{ "--el-dark": c2 }} aria-hidden="true">
+      <svg className="el-badge-hex" viewBox="0 0 100 100">
         <defs>
           <linearGradient id={`elb-rim-${element.name}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" /><stop offset="1" stopColor="#c8cfd9" /></linearGradient>
           <radialGradient id={`elb-orb-${element.name}`} cx=".42" cy=".38" r=".7"><stop offset="0" stopColor={c3} /><stop offset=".55" stopColor={`color-mix(in srgb, ${c3} 70%, ${c1})`} /><stop offset="1" stopColor={`color-mix(in srgb, ${c3} 35%, ${c1})`} /></radialGradient>

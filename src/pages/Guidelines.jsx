@@ -32,19 +32,19 @@ export default function Guidelines() {
         carries a short note on what that ranking means to me. Spot a tier on a review and look it up here.
       </PageHead>
 
-      <section className="v3-yig-block">
+      <section className="yig-block">
         <SectionHeading>The Tiers</SectionHeading>
-        <div className="v3-key">
+        <div className="key">
           {tiers.map(({ tier, label, desc }, i) => {
             const element = getElement(tier);
             return (
-              <div key={tier} className={`v3-key-row flipin d${(i % 6) + 1}`} style={{ "--tier": getTierColor(tier) }}>
-                <div className="v3-key-sticker"><span className="logo-type">{tier}</span></div>
-                <div className="v3-key-body">
+              <div key={tier} className={`key-row flipin d${(i % 6) + 1}`} style={{ "--tier": getTierColor(tier) }}>
+                <div className="key-sticker"><span className="logo-type">{tier}</span></div>
+                <div className="key-body">
                   <h3>
                     {label}
                     {/* the element the tier's cards wear, so a card's badge can be looked up here */}
-                    <span className="v3-key-element"><ElementBadge element={element} />{element.name}</span>
+                    <span className="key-element"><ElementBadge element={element} />{element.name}</span>
                   </h3>
                   <p>{desc}</p>
                 </div>
@@ -54,12 +54,12 @@ export default function Guidelines() {
         </div>
       </section>
 
-      <section className="v3-yig-block">
+      <section className="yig-block">
         <SectionHeading>The Principles</SectionHeading>
-        <ol className="v3-rules">
+        <ol className="rules">
           {principles.map((p, i) => (
-            <li key={p.title} className={`v3-rule flipin d${(i % 6) + 1}`}>
-              <span className="v3-rule-num logo-type" aria-hidden="true">{i + 1}</span>
+            <li key={p.title} className={`rule flipin d${(i % 6) + 1}`}>
+              <span className="rule-num logo-type" aria-hidden="true">{i + 1}</span>
               <h3>{p.title}</h3>
               <p>{p.body}</p>
             </li>
@@ -67,10 +67,10 @@ export default function Guidelines() {
         </ol>
       </section>
 
-      <TextBox className="v3-quote">
+      <TextBox className="quote">
         &ldquo;The score gets you in the door. The review tells you if you should stay.&rdquo;
       </TextBox>
-      <div className="v3-btnrow">
+      <div className="btnrow">
         <PaperButton to="/tier-list">See the tier list</PaperButton>
         <PaperButton to="/reviews" alt>Browse reviews</PaperButton>
       </div>

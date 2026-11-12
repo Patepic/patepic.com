@@ -51,65 +51,65 @@ export default function Contact() {
     }
   };
 
-  const error = (k) => errors[k] && <small className="v3-field-error">{errors[k]}</small>;
+  const error = (k) => errors[k] && <small className="field-error">{errors[k]}</small>;
 
   return (
     <div>
       <PageHead title="Contact">For sponsorships, review requests, collaborations and press. Use the form below or email me directly.</PageHead>
 
-      <section className="v3-contact">
+      <section className="contact">
         {sent ? (
-          <div className="v3-sent flipin">
-            <div className="v3-envelope" aria-hidden="true">
-              <span className="v3-envelope-flap" />
-              <Blossom className="v3-envelope-seal text-pink" stroke="var(--ink)" strokeWidth={10} />
+          <div className="sent flipin">
+            <div className="envelope" aria-hidden="true">
+              <span className="envelope-flap" />
+              <Blossom className="envelope-seal text-pink" stroke="var(--ink)" strokeWidth={10} />
             </div>
-            <h2 className="v3-h logo-type">Message sent!</h2>
-            <TextBox className="v3-sent-box">
+            <h2 className="h logo-type">Message sent!</h2>
+            <TextBox className="sent-box">
               Thanks, {form.name.trim() || "friend"}! I read every message. Replies usually go out within a week.
             </TextBox>
-            <div className="v3-btnrow">
+            <div className="btnrow">
               <PaperButton alt onClick={() => { setSent(false); setForm(EMPTY); }}>Send another</PaperButton>
             </div>
           </div>
         ) : (
-          <form onSubmit={submit} noValidate className="v3-letter flipin d4">
-            <span className="v3-letter-stamp" aria-hidden="true"><Blossom className="text-pink-dusty" stroke="var(--ink)" strokeWidth={10} /></span>
-            <h2 className="v3-letter-title logo-type">Send a message</h2>
-            <div className="v3-letter-row">
+          <form onSubmit={submit} noValidate className="letter flipin d4">
+            <span className="letter-stamp" aria-hidden="true"><Blossom className="text-pink-dusty" stroke="var(--ink)" strokeWidth={10} /></span>
+            <h2 className="letter-title logo-type">Send a message</h2>
+            <div className="letter-row">
               <label>
                 <span>Name</span>
-                <input className="v3-in" value={form.name} onChange={(e) => update("name", e.target.value)} placeholder="Your name" autoComplete="name" />
+                <input className="in" value={form.name} onChange={(e) => update("name", e.target.value)} placeholder="Your name" autoComplete="name" />
                 {error("name")}
               </label>
               <label>
                 <span>Email</span>
-                <input className="v3-in" type="email" value={form.email} onChange={(e) => update("email", e.target.value)} placeholder="you@example.com" autoComplete="email" />
+                <input className="in" type="email" value={form.email} onChange={(e) => update("email", e.target.value)} placeholder="you@example.com" autoComplete="email" />
                 {error("email")}
               </label>
             </div>
             <label>
               <span>Subject</span>
-              <input className="v3-in" value={form.subject} onChange={(e) => update("subject", e.target.value)} placeholder="Sponsorship, review request, collaboration…" />
+              <input className="in" value={form.subject} onChange={(e) => update("subject", e.target.value)} placeholder="Sponsorship, review request, collaboration…" />
               {error("subject")}
             </label>
             <label>
               <span>Message <em className={charsOver ? "is-over" : undefined}>{form.message.length} / {MAX_MESSAGE}</em></span>
-              <textarea className="v3-in" rows={6} value={form.message} onChange={(e) => update("message", e.target.value)} placeholder="What would you like to discuss?" />
+              <textarea className="in" rows={6} value={form.message} onChange={(e) => update("message", e.target.value)} placeholder="What would you like to discuss?" />
               {error("message")}
             </label>
-            <div className="v3-letter-foot">
+            <div className="letter-foot">
               <small>All fields are required.</small>
-              <button type="submit" className="v3-btn" disabled={loading || !allFilled}>{loading ? "Sending…" : "Send message ✉"}</button>
+              <button type="submit" className="btn" disabled={loading || !allFilled}>{loading ? "Sending…" : "Send message ✉"}</button>
             </div>
           </form>
         )}
 
-        <div className="v3-contact-side">
-          <div className="v3-about-panel flipin d5">
-            <h2 className="v3-ph logo-type">Direct</h2>
-            <dl className="v3-direct">
-              <div><dt>Email</dt><dd><a href={`mailto:${EMAIL}`} className="v3-link break-all">{EMAIL}</a></dd></div>
+        <div className="contact-side">
+          <div className="about-panel flipin d5">
+            <h2 className="ph logo-type">Direct</h2>
+            <dl className="direct">
+              <div><dt>Email</dt><dd><a href={`mailto:${EMAIL}`} className="link break-all">{EMAIL}</a></dd></div>
               <div><dt>Reply time</dt><dd>Usually within a week</dd></div>
               <div><dt>Best for</dt><dd>Sponsorships, review requests, collaborations</dd></div>
             </dl>

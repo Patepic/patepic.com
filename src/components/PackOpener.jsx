@@ -12,14 +12,14 @@ const TEAR_MS = 700;
 
 /** A sealed booster pack. It looks the same whether or not it's a god pack: that stays a surprise until it tears. */
 export const PackWrapper = ({ phase = "sealed" }) => (
-  <span className={`v3-pack is-${phase}`} aria-hidden="true">
-    <span className="v3-pack-top" />
-    <span className="v3-pack-seam" />
-    <span className="v3-pack-body">
-      <span className="v3-pack-name logo-type">{creator.name}</span>
-      <ElementBadge element={ELEMENTS.sakura} className="v3-pack-badge" />
-      <span className="v3-pack-label">Review Cards</span>
-      <span className="v3-pack-count">5 cards</span>
+  <span className={`pack is-${phase}`} aria-hidden="true">
+    <span className="pack-top" />
+    <span className="pack-seam" />
+    <span className="pack-body">
+      <span className="pack-name logo-type">{creator.name}</span>
+      <ElementBadge element={ELEMENTS.sakura} className="pack-badge" />
+      <span className="pack-label">Review Cards</span>
+      <span className="pack-count">5 cards</span>
     </span>
   </span>
 );
@@ -28,14 +28,14 @@ export const PackWrapper = ({ phase = "sealed" }) => (
 const PackSlot = memo(function PackSlot({ review, index, flipped, onFlip }) {
   const rare = parseFloat(review.rating) >= 9;
   return (
-    <div className={`v3-pack-slot${flipped ? " is-flipped" : ""}${rare ? " is-rare" : ""}`} style={{ "--i": index }}>
-      <div className="v3-pack-flip">
-        <button type="button" className="v3-pack-side pc-wrap v3-vcard" onClick={() => onFlip(index)} inert={flipped} aria-label={`Turn over card ${index + 1}`}>
-          <span className="v3-vcard-face">
+    <div className={`pack-slot${flipped ? " is-flipped" : ""}${rare ? " is-rare" : ""}`} style={{ "--i": index }}>
+      <div className="pack-flip">
+        <button type="button" className="pack-side pc-wrap vcard" onClick={() => onFlip(index)} inert={flipped} aria-label={`Turn over card ${index + 1}`}>
+          <span className="vcard-face">
             <CardBack name={creator.name} sub="Review card" tap="Tap to flip" />
           </span>
         </button>
-        <div className="v3-pack-side is-front" inert={!flipped}>
+        <div className="pack-side is-front" inert={!flipped}>
           <ReviewCard review={review} />
         </div>
       </div>
@@ -101,26 +101,26 @@ export function PackOpener({ reviews, children }) {
   return (
     <>
       {children(open)}
-      <dialog ref={dialog} className={`v3-pack-dialog${god ? " is-god" : ""}`} aria-label="Booster pack" onClose={() => setPack(null)}>
+      <dialog ref={dialog} className={`pack-dialog${god ? " is-god" : ""}`} aria-label="Booster pack" onClose={() => setPack(null)}>
         {pack && (
-          <div className="v3-pack-stage">
-            <button type="button" className="v3-pack-close" onClick={close} aria-label="Close the pack"><X aria-hidden="true" /></button>
+          <div className="pack-stage">
+            <button type="button" className="pack-close" onClick={close} aria-label="Close the pack"><X aria-hidden="true" /></button>
 
             {phase !== "dealt" && (
-              <button type="button" className="v3-pack-opening" onClick={() => setPhase("dealt")} aria-label="Skip to the cards">
+              <button type="button" className="pack-opening" onClick={() => setPhase("dealt")} aria-label="Skip to the cards">
                 <PackWrapper phase={phase} />
               </button>
             )}
-            {god && done && <p className="v3-pack-god logo-type">God pack!</p>}
+            {god && done && <p className="pack-god logo-type">God pack!</p>}
             {/* built out of sight while the pack opens, then dealt */}
-            <div className={`v3-pack-deal${phase === "dealt" ? " is-dealt" : ""}`} inert={phase !== "dealt"}>
+            <div className={`pack-deal${phase === "dealt" ? " is-dealt" : ""}`} inert={phase !== "dealt"}>
               {pack.cards.slice(0, built).map((review, i) => (
                 <PackSlot key={review.slug} review={review} index={i} flipped={flipped.has(i)} onFlip={flip} />
               ))}
             </div>
             {phase === "dealt" && (
               <>
-                <div className="v3-pack-actions">
+                <div className="pack-actions">
                   {done ? (
                     <>
                       <PaperButton onClick={deal}>Open another</PaperButton>
@@ -128,7 +128,7 @@ export function PackOpener({ reviews, children }) {
                     </>
                   ) : (
                     <>
-                      <span className="v3-pack-hint">Tap each card to flip it</span>
+                      <span className="pack-hint">Tap each card to flip it</span>
                       <PaperButton alt className="is-small" onClick={() => setFlipped(new Set(pack.cards.map((_, i) => i)))}>Flip all</PaperButton>
                     </>
                   )}

@@ -38,7 +38,7 @@ export function CreatorCard({ reviews = [], loading = false, className = "" }) {
   const shared = { element: ELEMENTS.sakura, score: "★", title: creator.name, cover: modelImg, coverTop: true, year, footer: <PrideFlags /> };
 
   return (
-    <div className={`pc-wrap v3-vcard creator-card ${className}`}>
+    <div className={`pc-wrap vcard creator-card ${className}`}>
       <div
         className={`creator-flipper${flipped ? " is-flipped" : ""}`}
         role="button"
@@ -54,7 +54,7 @@ export function CreatorCard({ reviews = [], loading = false, className = "" }) {
         }}
       >
         {/* front: a regular silver card with my all-time stats */}
-        <div className="v3-vcard-face creator-side" aria-hidden={flipped}>
+        <div className="vcard-face creator-side" aria-hidden={flipped}>
           <VCardFace
             {...shared}
             stats="Game reviewer · Streamer"
@@ -64,7 +64,7 @@ export function CreatorCard({ reviews = [], loading = false, className = "" }) {
           />
         </div>
         {/* back: the gold full art side with this year's numbers */}
-        <div className="v3-vcard-face creator-side creator-back" aria-hidden={!flipped}>
+        <div className="vcard-face creator-side creator-back" aria-hidden={!flipped}>
           <VCardFace
             {...shared}
             diamond

@@ -37,33 +37,33 @@ export const Banner = ({ home = false }) => {
   const close = () => setOpen(false);
 
   return (
-    <header className={`v3-banner ${home ? "is-home" : "is-slim"}`}>
-      <div className="v3-petals" aria-hidden="true">
+    <header className={`banner ${home ? "is-home" : "is-slim"}`}>
+      <div className="petals" aria-hidden="true">
         {PETALS.map((p) => (
           <Blossom key={p.left} style={{ left: p.left, width: p.size, animationDelay: p.delay }} />
         ))}
       </div>
 
-      <div className="v3-bar">
-        <Link to="/" className="v3-logo logo-type flipin d1" data-text={creator.name.toUpperCase()} aria-label={`${creator.name} home`}>
+      <div className="bar">
+        <Link to="/" className="logo logo-type flipin d1" data-text={creator.name.toUpperCase()} aria-label={`${creator.name} home`}>
           {creator.name.toUpperCase()}
           <small>Reviewer · Streamer · VTuber</small>
         </Link>
         {/* the tier elements in a gentle arc, best to worst, like the energy row on a card */}
-        <div className="v3-banner-elements flipin d2" aria-hidden="true">
+        <div className="banner-elements flipin d2" aria-hidden="true">
           {BANNER_ELEMENTS.map((key, i) => (
-            <span key={key} className="v3-banner-el" style={{ translate: `0 ${-ARC[i]}px` }}><ElementBadge element={ELEMENTS[key]} /></span>
+            <span key={key} className="banner-el" style={{ translate: `0 ${-ARC[i]}px` }}><ElementBadge element={ELEMENTS[key]} /></span>
           ))}
         </div>
-        <button type="button" className="v3-menu-toggle" aria-expanded={open} aria-controls="v3-menu" onClick={() => setOpen((o) => !o)}>
+        <button type="button" className="menu-toggle" aria-expanded={open} aria-controls="menu" onClick={() => setOpen((o) => !o)}>
           {open ? <X className="w-4 h-4" aria-hidden="true" /> : <Menu className="w-4 h-4" aria-hidden="true" />}
           Menu
         </button>
       </div>
 
-      <nav id="v3-menu" className={`v3-menu${open ? " is-open" : ""}`} aria-label="Main">
+      <nav id="menu" className={`menu${open ? " is-open" : ""}`} aria-label="Main">
         {open && NAV.map((item) => (
-          <NavLink key={item.to} to={item.to} end={item.to === "/"} onClick={close} className={navClass("v3-menu-link")}>{item.label}</NavLink>
+          <NavLink key={item.to} to={item.to} end={item.to === "/"} onClick={close} className={navClass("menu-link")}>{item.label}</NavLink>
         ))}
       </nav>
     </header>
@@ -72,9 +72,9 @@ export const Banner = ({ home = false }) => {
 
 /** The pages as binder index tabs along the top edge of the sheet; the current one is joined to it. */
 const SheetTabs = () => (
-  <nav className="v3-tabs" aria-label="Main">
+  <nav className="tabs" aria-label="Main">
     {NAV.map((item) => (
-      <NavLink key={item.to} to={item.to} end={item.to === "/"} className={navClass("v3-tab")}>{item.label}</NavLink>
+      <NavLink key={item.to} to={item.to} end={item.to === "/"} className={navClass("tab")}>{item.label}</NavLink>
     ))}
   </nav>
 );
@@ -98,30 +98,30 @@ const TABLE_REPEAT = [
 const SCENE_HEIGHT = 1500;
 const TOSS_BAND = 1500;
 
-const CardBackMini = ({ className = "", style }) => <span className={`v3-mini-back ${className}`} style={style}><ElementBadge element={ELEMENTS.sakura} /></span>;
+const CardBackMini = ({ className = "", style }) => <span className={`mini-back ${className}`} style={style}><ElementBadge element={ELEMENTS.sakura} /></span>;
 
 const TossedPiece = ({ piece, top, flip }) => {
   const tilt = (piece.r ?? 0) * (flip ? -1 : 1);
   const style = { [piece.side]: `calc(50% - ${piece.x}px)`, top, rotate: `${tilt}deg` };
   if (piece.kind === "blossom") {
-    return <Blossom className={`v3-toss is-blossom ${piece.color}`} stroke="var(--ink)" strokeWidth={10} style={{ ...style, width: piece.size }} />;
+    return <Blossom className={`toss is-blossom ${piece.color}`} stroke="var(--ink)" strokeWidth={10} style={{ ...style, width: piece.size }} />;
   }
-  if (piece.kind === "pack") return <span className="v3-toss is-pack" style={style}><PackWrapper phase="opened" /></span>;
+  if (piece.kind === "pack") return <span className="toss is-pack" style={style}><PackWrapper phase="opened" /></span>;
   if (piece.kind === "pile") {
     return (
-      <span className="v3-toss is-pile" style={style}>
+      <span className="toss is-pile" style={style}>
         {[-9, 5, 14].map((r, i) => <CardBackMini key={r} style={{ rotate: `${r}deg`, translate: `${i * 10}px ${i * -6}px` }} />)}
       </span>
     );
   }
   if (piece.kind === "chips") {
     return (
-      <span className="v3-toss is-chips" style={style}>
-        {["c1", "c3", "c2"].map((c, i) => <span key={c} className={`v3-chip ${c}`} style={{ translate: `${i * 4}px ${i * -9}px` }}><PokerChip /></span>)}
+      <span className="toss is-chips" style={style}>
+        {["c1", "c3", "c2"].map((c, i) => <span key={c} className={`chip ${c}`} style={{ translate: `${i * 4}px ${i * -9}px` }}><PokerChip /></span>)}
       </span>
     );
   }
-  return <CardBackMini className="v3-toss" style={style} />;
+  return <CardBackMini className="toss" style={style} />;
 };
 
 // how much slower than the page the tossed pieces scroll, so the sheet seems to float above them
@@ -178,15 +178,15 @@ export const TossedCards = () => {
       pieces.push(<TossedPiece key={`${band}-${i}`} piece={placed} top={top} flip={flip} />);
     });
   }
-  return <div ref={ref} className="v3-toss-layer" aria-hidden="true">{pieces}</div>;
+  return <div ref={ref} className="toss-layer" aria-hidden="true">{pieces}</div>;
 };
 
 /** Brown stage with spotlights and tossed cards, holding the wide rounded cream sheet. */
 export const PageBody = ({ children }) => (
-  <div className="v3-page">
+  <div className="page">
     <TossedCards />
     <SheetTabs />
-    <div className="v3-sheet">{children}</div>
+    <div className="sheet">{children}</div>
   </div>
 );
 
@@ -204,24 +204,24 @@ const FOOTER_LINKS = [
 const scrollTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
 
 export const Footer = () => (
-  <footer className="v3-footer">
-    <div className="v3-fgrid">
+  <footer className="footer">
+    <div className="fgrid">
       <div>
-        <h2 className="v3-fh logo-type">Socials</h2>
+        <h2 className="fh logo-type">Socials</h2>
         <SocialStickers className="justify-center" />
       </div>
       <div>
-        <h2 className="v3-fh logo-type">Links</h2>
-        <nav className="v3-flinks" aria-label="Footer">
+        <h2 className="fh logo-type">Links</h2>
+        <nav className="flinks" aria-label="Footer">
           {FOOTER_LINKS.map((l) => <Link key={l.to} to={l.to}>{l.label}</Link>)}
         </nav>
       </div>
-      <button type="button" className="v3-gameover logo-type" onClick={scrollTop} title="Back to top">
+      <button type="button" className="gameover logo-type" onClick={scrollTop} title="Back to top">
         GAME OVER.<br />CONTINUE?
       </button>
     </div>
-    <div className="v3-bigname logo-type">{creator.name.toUpperCase()}</div>
-    <p className="v3-copy">copyright © {new Date().getFullYear()} {creator.name} · contact@patepic.com</p>
+    <div className="bigname logo-type">{creator.name.toUpperCase()}</div>
+    <p className="copy">copyright © {new Date().getFullYear()} {creator.name} · contact@patepic.com</p>
   </footer>
 );
 
@@ -235,7 +235,7 @@ export const BackToTopChip = () => {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
   return (
-    <button type="button" onClick={scrollTop} aria-label="Back to top" tabIndex={visible ? 0 : -1} className={`v3-to-top${visible ? " is-visible" : ""}`}>
+    <button type="button" onClick={scrollTop} aria-label="Back to top" tabIndex={visible ? 0 : -1} className={`to-top${visible ? " is-visible" : ""}`}>
       <PokerChip />
       <span aria-hidden="true"><ArrowUp className="w-6 h-6" strokeWidth={3} /></span>
     </button>

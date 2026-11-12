@@ -12,7 +12,7 @@ function MissingCard() {
   const [flipped, setFlipped] = useState(false);
   const toggle = () => setFlipped((f) => !f);
   return (
-    <div className="pc-wrap v3-vcard creator-card v3-missing-card flipin d2">
+    <div className="pc-wrap vcard creator-card missing-card flipin d2">
       <div
         className={`creator-flipper${flipped ? " is-flipped" : ""}`}
         role="button"
@@ -27,10 +27,10 @@ function MissingCard() {
           }
         }}
       >
-        <div className="v3-vcard-face creator-side" aria-hidden={flipped}>
+        <div className="vcard-face creator-side" aria-hidden={flipped}>
           <CardBack name={creator.name} sub="Missing card" tap="Click to turn over" />
         </div>
-        <div className="v3-vcard-face creator-side creator-back" aria-hidden={!flipped}>
+        <div className="vcard-face creator-side creator-back" aria-hidden={!flipped}>
           <VCardFace
             element={ELEMENTS.glitch}
             score="?"
@@ -41,7 +41,7 @@ function MissingCard() {
             year={new Date().getFullYear()}
             plate="404 · Not found"
           />
-          <span className="v3-missing-art logo-type" aria-hidden="true">404</span>
+          <span className="missing-art logo-type" aria-hidden="true">404</span>
         </div>
       </div>
     </div>
@@ -52,13 +52,13 @@ export default function NotFound() {
   usePageTitle("Page not found");
   const { reviews, loading } = useReviews();
   return (
-    <div className="v3-notfound">
+    <div className="notfound">
       <MissingCard />
-      <SectionHeading as="h1" className="v3-notfound-title flipin d3">Page not found</SectionHeading>
-      <TextBox className="v3-notfound-box flipin d4">
+      <SectionHeading as="h1" className="notfound-title flipin d3">Page not found</SectionHeading>
+      <TextBox className="notfound-box flipin d4">
         Hmm, this card isn't in the deck. The page doesn't exist or it moved.
       </TextBox>
-      <div className="v3-btnrow flipin d5">
+      <div className="btnrow flipin d5">
         <PaperButton to="/">Back to home</PaperButton>
         <PackOpener reviews={reviews}>
           {(open) => <PaperButton alt onClick={open} disabled={loading}>Open a pack</PaperButton>}

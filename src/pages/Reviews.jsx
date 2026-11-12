@@ -154,21 +154,21 @@ export default function Reviews() {
       <PageHead title="Reviews">
         Every game I've finished, written up in full.
         {latestReview?.date && (
-          <> The latest one is <Link to={`/reviews/${latestReview.slug}`} className="v3-link">{latestReview.title}</Link>, from {latestReview.date}.</>
+          <> The latest one is <Link to={`/reviews/${latestReview.slug}`} className="link">{latestReview.title}</Link>, from {latestReview.date}.</>
         )}
       </PageHead>
 
       {!loading && allReviews.length > 0 && (
-        <section className="v3-collection flipin d3" aria-label="My collection">
-          <p className="v3-collection-total"><b className="logo-type">{allReviews.length}</b> cards in my collection</p>
-          <div className="v3-collection-els">
+        <section className="collection flipin d3" aria-label="My collection">
+          <p className="collection-total"><b className="logo-type">{allReviews.length}</b> cards in my collection</p>
+          <div className="collection-els">
             {collection.map(({ tier, count }) => {
               const element = getElement(tier);
               const on = tierFiltered && selectedTiers.includes(tier);
               return (
                 <button key={tier} type="button" onClick={() => toggleTier(tier)} aria-pressed={on}
                   title={`${count} ${element.name} ${count === 1 ? "card" : "cards"} (${getTierLabel(tier)})`}
-                  className={`v3-collection-el${on ? " is-on" : ""}${count === 0 ? " is-empty" : ""}`}>
+                  className={`collection-el${on ? " is-on" : ""}${count === 0 ? " is-empty" : ""}`}>
                   <ElementBadge element={element} />
                   <b>{count}</b>
                   <small>{element.name}</small>
@@ -179,30 +179,30 @@ export default function Reviews() {
         </section>
       )}
 
-      <section className="v3-section v3-menu-panel flipin d4">
-        <div className="v3-fields">
-          <label className="v3-field v3-search">
+      <section className="section menu-panel flipin d4">
+        <div className="fields">
+          <label className="field search">
             <Search className="w-4 h-4" aria-hidden="true" />
             <input placeholder="Search reviews…" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search reviews" />
           </label>
           <Select value={verdict} onValueChange={setVerdict}>
-            <SelectTrigger aria-label="Verdict" className="v3-field v3-select"><SelectValue /></SelectTrigger>
-            <SelectContent className="v3-select-menu">
+            <SelectTrigger aria-label="Verdict" className="field select"><SelectValue /></SelectTrigger>
+            <SelectContent className="select-menu">
               <SelectItem value="all">All verdicts</SelectItem>
               <SelectItem value="recommended">✓ Recommended</SelectItem>
               <SelectItem value="avoid">✕ Avoid</SelectItem>
             </SelectContent>
           </Select>
           <Select value={selectedGenres[0] ?? "all"} onValueChange={(v) => setSelectedGenres(v === "all" ? [] : [v])}>
-            <SelectTrigger aria-label="Genre" className="v3-field v3-select"><SelectValue placeholder="All genres" /></SelectTrigger>
-            <SelectContent className="v3-select-menu">
+            <SelectTrigger aria-label="Genre" className="field select"><SelectValue placeholder="All genres" /></SelectTrigger>
+            <SelectContent className="select-menu">
               <SelectItem value="all">All genres</SelectItem>
               {GENRES.map((g) => <SelectItem key={g} value={g}>{g}</SelectItem>)}
             </SelectContent>
           </Select>
           <Select value={sort} onValueChange={setSort}>
-            <SelectTrigger aria-label="Sort order" className="v3-field v3-select"><SelectValue /></SelectTrigger>
-            <SelectContent className="v3-select-menu">
+            <SelectTrigger aria-label="Sort order" className="field select"><SelectValue /></SelectTrigger>
+            <SelectContent className="select-menu">
               <SelectItem value="recent">Newest first</SelectItem>
               <SelectItem value="oldest">Oldest first</SelectItem>
               <SelectItem value="standing">Best ranked</SelectItem>
@@ -211,50 +211,50 @@ export default function Reviews() {
               <SelectItem value="a-z">A → Z</SelectItem>
             </SelectContent>
           </Select>
-          <button type="button" onClick={() => setMobileFilters(!mobileFilters)} className="v3-field v3-filters-toggle" aria-expanded={mobileFilters}>
+          <button type="button" onClick={() => setMobileFilters(!mobileFilters)} className="field filters-toggle" aria-expanded={mobileFilters}>
             <SlidersHorizontal className="w-4 h-4" aria-hidden="true" /> Filters
-            {activeCount > 0 && <span className="v3-count-badge">{activeCount}</span>}
+            {activeCount > 0 && <span className="count-badge">{activeCount}</span>}
           </button>
         </div>
 
-        <div className={`v3-filter-rows${mobileFilters ? " is-open" : ""}`}>
-          <div className="v3-chips" role="group" aria-label="Filter by tier">
-            <span className="v3-lbl">Tier</span>
+        <div className={`filter-rows${mobileFilters ? " is-open" : ""}`}>
+          <div className="chips" role="group" aria-label="Filter by tier">
+            <span className="lbl">Tier</span>
             {TIERS.map((tier) => {
               const on = tierFiltered && selectedTiers.includes(tier);
               return (
                 <button key={tier} type="button" onClick={() => toggleTier(tier)} aria-pressed={on} aria-label={getTierLabel(tier)} title={getTierLabel(tier)}
-                  style={{ "--c": getTierColor(tier) }} className={`v3-chip-tier${on ? " is-on" : ""}`}>
+                  style={{ "--c": getTierColor(tier) }} className={`chip-tier${on ? " is-on" : ""}`}>
                   {tier}
                 </button>
               );
             })}
           </div>
-          <div className="v3-chips" role="group" aria-label="Filter by platform">
-            <span className="v3-lbl">Platform</span>
+          <div className="chips" role="group" aria-label="Filter by platform">
+            <span className="lbl">Platform</span>
             {PLATFORMS.map((platform) => {
               const on = platformFiltered && pickedPlatforms.includes(platform);
               return (
-                <button key={platform} type="button" onClick={() => togglePlatform(platform)} aria-pressed={on} className={`v3-chip-platform${on ? " is-on" : ""}`}>
+                <button key={platform} type="button" onClick={() => togglePlatform(platform)} aria-pressed={on} className={`chip-platform${on ? " is-on" : ""}`}>
                   <PlatformIcon platform={platform} />
                   {platform}
                 </button>
               );
             })}
             {(activeCount > 0 || sort !== "recent") && (
-              <button type="button" onClick={clearAll} className="v3-clear">Clear all <X className="w-3.5 h-3.5" aria-hidden="true" /></button>
+              <button type="button" onClick={clearAll} className="clear">Clear all <X className="w-3.5 h-3.5" aria-hidden="true" /></button>
             )}
           </div>
         </div>
       </section>
 
-      <div className="v3-count-row">
+      <div className="count-row">
         <span>{loading ? "Loading reviews…" : <><b>{filtered.length}</b> {filtered.length === 1 ? "review" : "reviews"}</>}</span>
-        <span className="v3-count-tools">
+        <span className="count-tools">
           <PackOpener reviews={allReviews}>
             {(open) => <PaperButton className="is-small" onClick={open} disabled={loading}>Open a pack</PaperButton>}
           </PackOpener>
-          <span className="v3-toggle" role="group" aria-label="View">
+          <span className="toggle" role="group" aria-label="View">
             {["cards", "list"].map((v) => (
               <button key={v} type="button" aria-pressed={view === v} className={view === v ? "is-on" : undefined} onClick={() => chooseView(v)}>
                 {v === "cards" ? "Cards" : "List"}
@@ -265,40 +265,40 @@ export default function Reviews() {
       </div>
 
       {loading ? (
-        <div className="v3-card-grid" aria-label="Loading reviews">
+        <div className="card-grid" aria-label="Loading reviews">
           {Array.from({ length: 8 }, (_, i) => <LoadingCard key={i} />)}
         </div>
       ) : loadFailed ? (
-        <TextBox className="v3-intro">I couldn't load the reviews just now. Try refreshing in a moment.</TextBox>
+        <TextBox className="intro">I couldn't load the reviews just now. Try refreshing in a moment.</TextBox>
       ) : filtered.length === 0 ? (
-        <TextBox className="v3-intro">
-          No reviews match those filters. Try changing or <button type="button" onClick={clearAll} className="v3-link">clearing them</button>.
+        <TextBox className="intro">
+          No reviews match those filters. Try changing or <button type="button" onClick={clearAll} className="link">clearing them</button>.
         </TextBox>
       ) : (
         <>
           {view === "cards" ? (
-            <div className="v3-card-grid">
+            <div className="card-grid">
               {paginated.map((r, i) => (
                 <div key={r.slug} className={`flipin d${(i % 6) + 1}`}><ReviewCard review={r} /></div>
               ))}
             </div>
           ) : (
-            <div className="v3-read">
+            <div className="read">
               {paginated.map((r) => <BlogPost key={r.slug} review={r} />)}
             </div>
           )}
 
           {totalPages > 1 && (
-            <nav className="v3-pager" aria-label="Pages">
-              <button type="button" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1} className="v3-pg is-arrow" aria-label="Previous page">◀</button>
+            <nav className="pager" aria-label="Pages">
+              <button type="button" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1} className="pg is-arrow" aria-label="Previous page">◀</button>
               {Array.from({ length: totalPages }, (_, i) => i + 1).filter((p) => p === 1 || p === totalPages || Math.abs(p - page) <= 1)
                 .reduce((acc, p, idx, arr) => { if (idx > 0 && p - arr[idx - 1] > 1) acc.push("…"); acc.push(p); return acc; }, [])
                 .map((p, i) => p === "…" ? (
-                  <span key={`e-${i}`} className="v3-pg-gap">…</span>
+                  <span key={`e-${i}`} className="pg-gap">…</span>
                 ) : (
-                  <button key={p} type="button" onClick={() => setPage(p)} aria-current={page === p ? "page" : undefined} className={`v3-pg${page === p ? " is-on" : ""}`}>{p}</button>
+                  <button key={p} type="button" onClick={() => setPage(p)} aria-current={page === p ? "page" : undefined} className={`pg${page === p ? " is-on" : ""}`}>{p}</button>
                 ))}
-              <button type="button" onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page === totalPages} className="v3-pg is-arrow" aria-label="Next page">▶</button>
+              <button type="button" onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page === totalPages} className="pg is-arrow" aria-label="Next page">▶</button>
             </nav>
           )}
         </>

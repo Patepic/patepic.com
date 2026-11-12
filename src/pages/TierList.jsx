@@ -20,26 +20,26 @@ export default function TierList() {
   return (
     <div>
       <PageHead title="Tier List" centered>
-        I sort by tier, not by score. A 5 can still land in F. <Link to="/guidelines" className="v3-link">Read the guidelines</Link> if that surprises you.
+        I sort by tier, not by score. A 5 can still land in F. <Link to="/guidelines" className="link">Read the guidelines</Link> if that surprises you.
       </PageHead>
 
-      <div className="v3-tiers">
+      <div className="tiers">
         {TIERS.map((tier, i) => {
           const entries = grouped[tier] || [];
           return (
-            <section key={tier} className={`v3-tier-row flipin d${(i % 6) + 1}`} style={{ "--tier": getTierColor(tier) }} aria-label={`${tier} tier, ${getTierLabel(tier)}`}>
-              <div className="v3-tier-label">
-                <div className="v3-tier-sticker">
-                  <span className="v3-tier-letter logo-type">{tier}</span>
+            <section key={tier} className={`tier-row flipin d${(i % 6) + 1}`} style={{ "--tier": getTierColor(tier) }} aria-label={`${tier} tier, ${getTierLabel(tier)}`}>
+              <div className="tier-label">
+                <div className="tier-sticker">
+                  <span className="tier-letter logo-type">{tier}</span>
                   <small>{getTierLabel(tier)}</small>
-                  <span className="v3-tier-count">{loading ? "…" : `${entries.length} ${entries.length === 1 ? "title" : "titles"}`}</span>
+                  <span className="tier-count">{loading ? "…" : `${entries.length} ${entries.length === 1 ? "title" : "titles"}`}</span>
                 </div>
               </div>
-              <div className="v3-tier-cards">
+              <div className="tier-cards">
                 {loading ? (
                   Array.from({ length: 3 }, (_, j) => <LoadingCard key={j} />)
                 ) : entries.length === 0 ? (
-                  <span className="v3-tier-empty">Nothing here yet.</span>
+                  <span className="tier-empty">Nothing here yet.</span>
                 ) : (
                   entries.map((review) => <ReviewCard key={review.slug} review={review} />)
                 )}
@@ -49,7 +49,7 @@ export default function TierList() {
         })}
       </div>
 
-      <div className="v3-btnrow mt-7">
+      <div className="btnrow mt-7">
         <PaperButton to="/reviews" alt>Browse reviews</PaperButton>
       </div>
     </div>

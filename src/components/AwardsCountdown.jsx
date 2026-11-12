@@ -59,13 +59,13 @@ export function AwardsCountdown({ lastDays, link = false, className = "" }) {
   ];
   const day = release.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
   return (
-    <section className={`v3-countdown ${className}`} aria-label={`The ${release.getFullYear()} awards come out ${day}`}>
-      <Trophy className="v3-countdown-icon" aria-hidden="true" />
-      <h2 className="v3-countdown-title logo-type">The {release.getFullYear()} Awards</h2>
-      <p className="v3-countdown-date">Out {day}</p>
-      <div className="v3-countdown-tiles" role="timer" aria-hidden="true">
+    <section className={`countdown ${className}`} aria-label={`The ${release.getFullYear()} awards come out ${day}`}>
+      <Trophy className="countdown-icon" aria-hidden="true" />
+      <h2 className="countdown-title logo-type">The {release.getFullYear()} Awards</h2>
+      <p className="countdown-date">Out {day}</p>
+      <div className="countdown-tiles" role="timer" aria-hidden="true">
         {parts.map(([label, n]) => (
-          <span key={label} className="v3-count-tile">
+          <span key={label} className="count-tile">
             <b>{String(n).padStart(2, "0")}</b>
             <small>{label}</small>
           </span>

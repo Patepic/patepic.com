@@ -9,10 +9,10 @@ const LINKS = [
 /** Where to watch: Twitch and YouTube as plain links with a line on each. Used on About and Contact. */
 export function WatchLinks({ className = "" }) {
   return (
-    <ul className={`v3-watch ${className}`}>
+    <ul className={`watch ${className}`}>
       {LINKS.map(({ href, Icon, name, handle, body }) => (
         <li key={href}>
-          <a href={href} target="_blank" rel="noopener noreferrer" className="v3-link">
+          <a href={href} target="_blank" rel="noopener noreferrer" className="link">
             <Icon aria-hidden="true" />{name} · {handle}
           </a>
           <span>{body}</span>

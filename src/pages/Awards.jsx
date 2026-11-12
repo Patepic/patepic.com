@@ -40,7 +40,7 @@ export default function Awards() {
       <div className="flipin d3">
         <YearPicker year={year} years={years} onChange={setYear} label="Awards year" />
       </div>
-      <p className="v3-ysub">
+      <p className="ysub">
         {loading ? "…" : `${games.length} ${games.length === 1 ? "game" : "games"} · ${badgeCount} ${badgeCount === 1 ? "badge" : "badges"}`}
       </p>
 
@@ -48,15 +48,15 @@ export default function Awards() {
       {year === CURRENT_YEAR && <AwardsCountdown className="mt-8" />}
 
       {error ? (
-        <TextBox className="v3-intro mt-8">I couldn't load the awards just now. Try refreshing in a moment.</TextBox>
+        <TextBox className="intro mt-8">I couldn't load the awards just now. Try refreshing in a moment.</TextBox>
       ) : loading ? (
-        <div className="v3-award-grid" aria-label="Loading awards">
-          {Array.from({ length: 2 }, (_, i) => <div key={i} className="v3-skel h-56" />)}
+        <div className="award-grid" aria-label="Loading awards">
+          {Array.from({ length: 2 }, (_, i) => <div key={i} className="skel h-56" />)}
         </div>
       ) : games.length === 0 ? (
-        <TextBox className="v3-intro mt-10">I hand out awards once the year's reviews are in.</TextBox>
+        <TextBox className="intro mt-10">I hand out awards once the year's reviews are in.</TextBox>
       ) : (
-        <div className="v3-award-grid">
+        <div className="award-grid">
           {games.map((game, i) => <AwardPanel key={game.slug} game={game} delay={(i % 3) + 4} />)}
         </div>
       )}
@@ -68,20 +68,20 @@ function AwardPanel({ game, delay }) {
   const tier = getTier(game.rating, game);
   const cover = cardArt(game, "cover_small_2x");
   return (
-    <article className={`v3-award flipin d${delay}`} style={{ "--tier": getTierColor(tier) }}>
-      <Link to={`/reviews/${game.slug}`} className="v3-award-head">
-        <span className="v3-award-cover">{cover && <img src={cover} alt="" loading="lazy" />}</span>
+    <article className={`award flipin d${delay}`} style={{ "--tier": getTierColor(tier) }}>
+      <Link to={`/reviews/${game.slug}`} className="award-head">
+        <span className="award-cover">{cover && <img src={cover} alt="" loading="lazy" />}</span>
         <span className="min-w-0">
-          {game.date && <span className="v3-award-date">{game.date}</span>}
-          <span className="v3-award-title">{game.title}</span>
+          {game.date && <span className="award-date">{game.date}</span>}
+          <span className="award-title">{game.title}</span>
         </span>
       </Link>
-      <ul className="v3-badges">
+      <ul className="badges">
         {game.awards.map((award, i) => {
           const { Icon, color } = awardBadge(award.name);
           return (
-            <li key={`${award.name}-${i}`} className="v3-badge-row">
-              <span className="v3-badge" style={{ "--b": color }} aria-hidden="true"><Icon /></span>
+            <li key={`${award.name}-${i}`} className="badge-row">
+              <span className="badge" style={{ "--b": color }} aria-hidden="true"><Icon /></span>
               <div>
                 <h3>{award.name}</h3>
                 {award.explanation && <p>{award.explanation}</p>}

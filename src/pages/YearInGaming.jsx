@@ -39,7 +39,7 @@ function useYearWriting(year) {
 }
 
 const Markdown = ({ children }) => (
-  <div className="v3-md"><ReactMarkdown remarkPlugins={[remarkGfm]}>{children}</ReactMarkdown></div>
+  <div className="md"><ReactMarkdown remarkPlugins={[remarkGfm]}>{children}</ReactMarkdown></div>
 );
 
 export default function YearInGaming() {
@@ -68,14 +68,14 @@ export default function YearInGaming() {
       <div className="flipin d3">
         <YearPicker year={year} years={years} onChange={(y) => navigate(`/year-in-gaming/${y}`, { replace: true })} label="Year" />
       </div>
-      <p className="v3-ysub">{years.length > 1 ? `${Math.min(...years)} – ${Math.max(...years)}` : years[0]}</p>
+      <p className="ysub">{years.length > 1 ? `${Math.min(...years)} – ${Math.max(...years)}` : years[0]}</p>
 
       {error ? (
-        <TextBox className="v3-intro mt-10">I couldn't load the reviews just now. Try refreshing in a moment.</TextBox>
+        <TextBox className="intro mt-10">I couldn't load the reviews just now. Try refreshing in a moment.</TextBox>
       ) : loading ? (
-        <div className="v3-skel h-80 mt-10" aria-label="Loading the year" />
+        <div className="skel h-80 mt-10" aria-label="Loading the year" />
       ) : !data.hasData ? (
-        <TextBox className="v3-intro mt-10">
+        <TextBox className="intro mt-10">
           Nothing dated {year} is up yet. Reviews from {year} show up here as I publish them.
         </TextBox>
       ) : (
@@ -88,11 +88,11 @@ export default function YearInGaming() {
 
 
       {highlights.length > 0 && (
-        <section className="v3-section v3-yig-block">
+        <section className="section yig-block">
           <SectionHeading sub="Highlights from my year.">My year in gaming</SectionHeading>
-          <div className="v3-talk">
+          <div className="talk">
             {highlights.map((h) => (
-              <TextBox key={h.key} name={h.title} className="v3-say" style={{ background: h.color }}>
+              <TextBox key={h.key} name={h.title} className="say" style={{ background: h.color }}>
                 <Markdown>{h.text}</Markdown>
               </TextBox>
             ))}
@@ -101,34 +101,34 @@ export default function YearInGaming() {
       )}
 
       {lastYearGoals.length > 0 && (
-        <section className="v3-section v3-yig-block">
+        <section className="section yig-block">
           <SectionHeading sub="The goals from last year's page, and how they went.">Did I hit my {year - 1} goals?</SectionHeading>
           {lastYearGoals.map((g) => (
-            <div key={g.id || g.text} className="v3-goal">
+            <div key={g.id || g.text} className="goal">
               <div>
                 <h3><Markdown>{g.text}</Markdown></h3>
                 {filled(g.note) && <Markdown>{g.note}</Markdown>}
               </div>
-              {STAMPS[g.status] && <span className={`v3-stamp is-${g.status}`}>{STAMPS[g.status]}</span>}
+              {STAMPS[g.status] && <span className={`stamp is-${g.status}`}>{STAMPS[g.status]}</span>}
             </div>
           ))}
         </section>
       )}
 
       {goals.length > 0 && (
-        <section className="v3-section v3-yig-block">
+        <section className="section yig-block">
           <SectionHeading sub={`The ${year + 1} page looks back on these.`}>My {year} goals</SectionHeading>
-          <div className="v3-goal-list">
+          <div className="goal-list">
             <ol>{goals.map((g) => <li key={g.id || g.text}><Markdown>{g.text}</Markdown></li>)}</ol>
           </div>
         </section>
       )}
 
       {hasWriting && (
-        <section className="v3-section v3-closing">
+        <section className="section closing">
           <SectionHeading>That was {year}</SectionHeading>
-          <p className="v3-sub">I played every game on this page to the end this year. Thanks for reading.</p>
-          <div className="v3-btnrow">
+          <p className="sub">I played every game on this page to the end this year. Thanks for reading.</p>
+          <div className="btnrow">
             <PaperButton to="/guidelines" alt>Read the guidelines</PaperButton>
             <PaperButton to="/contact">Get in touch</PaperButton>
           </div>
@@ -150,20 +150,20 @@ function GameOfTheYear({ data }) {
     goty.date && { label: "Reviewed", value: goty.date },
   ].filter(Boolean);
   return (
-    <section className="v3-section v3-yig-block">
+    <section className="section yig-block">
       <SectionHeading>Game of the Year</SectionHeading>
-      <div className="v3-goty flipin d4">
-        <div className="v3-goty-card"><ReviewCard review={goty} size="lg" /></div>
+      <div className="goty flipin d4">
+        <div className="goty-card"><ReviewCard review={goty} size="lg" /></div>
         <div className="min-w-0">
-          <span className="v3-crown">★ Game of the Year {data.year}</span>
+          <span className="crown">★ Game of the Year {data.year}</span>
           <h3>{goty.title}</h3>
-          <dl className="v3-goty-facts">
+          <dl className="goty-facts">
             {facts.map((f) => <div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
           </dl>
           {data.runnersUp.length > 0 && (
-            <div className="v3-runners">
+            <div className="runners">
               <span>Runners-up:</span>
-              {data.runnersUp.map((r) => <PaperButton key={r.slug} to={`/reviews/${r.slug}`} alt className="v3-runner">{r.title}</PaperButton>)}
+              {data.runnersUp.map((r) => <PaperButton key={r.slug} to={`/reviews/${r.slug}`} alt className="runner">{r.title}</PaperButton>)}
             </div>
           )}
         </div>
@@ -174,7 +174,7 @@ function GameOfTheYear({ data }) {
 
 /** The year's numbers as a stats card: the two headline numbers big at the top, the rest in rows like a card's stats bar. */
 function ByTheNumbers({ data }) {
-  const game = (r) => (r ? <Link to={`/reviews/${r.slug}`} className="v3-link">{r.title}</Link> : null);
+  const game = (r) => (r ? <Link to={`/reviews/${r.slug}`} className="link">{r.title}</Link> : null);
   const headline = [
     { label: "Games finished", value: data.gamesFinished },
     { label: "Average score", value: data.averageScore },
@@ -189,15 +189,15 @@ function ByTheNumbers({ data }) {
     { label: "Genres played", value: data.totalGenresPlayed },
   ].filter((s) => s.value !== null && s.value !== undefined && s.value !== "");
   return (
-    <section className="v3-section v3-yig-block">
+    <section className="section yig-block">
       <SectionHeading sub="My year, tallied up.">By the Numbers</SectionHeading>
-      <div className="v3-statcard">
-        <div className="v3-statcard-big">
+      <div className="statcard">
+        <div className="statcard-big">
           {headline.map(({ label, value }) => (
             <span key={label}><b className="logo-type">{value}</b><small>{label}</small></span>
           ))}
         </div>
-        <dl className="v3-statcard-rows">
+        <dl className="statcard-rows">
           {rows.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
         </dl>
       </div>
@@ -209,25 +209,25 @@ function TheJourney({ data }) {
   const months = Object.entries(data.monthlyGames || {}).sort(([a], [b]) => a.localeCompare(b)).filter(([, m]) => m.games?.length);
   if (!months.length) return null;
   return (
-    <section className="v3-section v3-yig-block">
+    <section className="section yig-block">
       <SectionHeading>The Journey</SectionHeading>
       {data.seriesMarathons.map(({ series, count, games }) => (
-        <div key={series} className="v3-marathon">
+        <div key={series} className="marathon">
           <h3>
             <Flag className="w-5 h-5" aria-hidden="true" />
             {series} marathon
-            <span className="v3-count-badge">{count} games</span>
+            <span className="count-badge">{count} games</span>
           </h3>
-          <div className="v3-marathon-cards">
+          <div className="marathon-cards">
             {games.map((g) => <ReviewCard key={g.slug} review={g} />)}
           </div>
         </div>
       ))}
-      <ol className="v3-path">
+      <ol className="path">
         {months.map(([key, m]) => (
-          <li key={key} className="v3-month">
+          <li key={key} className="month">
             <h3>{m.monthName} <span>· {m.games.length} {m.games.length === 1 ? "game" : "games"}</span></h3>
-            <div className="v3-month-cards">
+            <div className="month-cards">
               {m.games.map((g) => <ReviewCard key={g.slug} review={g} />)}
             </div>
           </li>

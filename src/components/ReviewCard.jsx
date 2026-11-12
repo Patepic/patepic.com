@@ -198,18 +198,18 @@ export function VCardFace({ element: el, score, diamond = false, full = false, p
           </g>
         </svg>
 
-        <span ref={titleRef} className="v3-vcard-title" style={box(336, 27, 194, 50)}><span>{title}</span></span>
+        <span ref={titleRef} className="vcard-title" style={box(336, 27, 194, 50)}><span>{title}</span></span>
         {full ? (
-          <span className="v3-vcard-fa-text" style={box(58, 560, 440, 138)}>
+          <span className="vcard-fa-text" style={box(58, 560, 440, 138)}>
             {stats && <small>{stats}</small>}
-            {body && <span className="v3-vcard-sum">{body}</span>}
+            {body && <span className="vcard-sum">{body}</span>}
           </span>
         ) : (
-          <span className="v3-vcard-box" style={box(52, 624, 450, 78)}>
-            {body && <span className="v3-vcard-sum">{body}</span>}
+          <span className="vcard-box" style={box(52, 624, 450, 78)}>
+            {body && <span className="vcard-sum">{body}</span>}
           </span>
         )}
-        {footer && <span className="v3-vcard-footer" style={box(year ? 190 : 48, 756, 200, 21)}>{footer}</span>}
+        {footer && <span className="vcard-footer" style={box(year ? 190 : 48, 756, 200, 21)}>{footer}</span>}
     </>
   );
 }
@@ -256,25 +256,25 @@ export function useCardTilt() {
   return { onPointerMove, onPointerLeave };
 }
 
-/** The back every card shares: the Sakura emblem with a name, a label and a hint to turn it over. Goes inside a .v3-vcard-face. */
+/** The back every card shares: the Sakura emblem with a name, a label and a hint to turn it over. Goes inside a .vcard-face. */
 export const CardBack = ({ name, sub, tap }) => (
-  <span className="v3-cardback-frame">
-    <ElementBadge element={ELEMENTS.sakura} className="v3-cardback-badge" />
-    <span className="v3-cardback-name logo-type">{name}</span>
-    <span className="v3-cardback-sub">{sub}</span>
-    {tap && <span className="v3-cardback-tap">{tap}</span>}
+  <span className="cardback-frame">
+    <ElementBadge element={ELEMENTS.sakura} className="cardback-badge" />
+    <span className="cardback-name logo-type">{name}</span>
+    <span className="cardback-sub">{sub}</span>
+    {tap && <span className="cardback-tap">{tap}</span>}
   </span>
 );
 
 /** A face-down card standing in for a review while the list loads. */
 export const LoadingCard = () => (
-  <div className="pc-wrap v3-vcard is-loading" aria-hidden="true">
-    <span className="v3-vcard-face"><CardBack name={creator.name} sub="Review card" /></span>
+  <div className="pc-wrap vcard is-loading" aria-hidden="true">
+    <span className="vcard-face"><CardBack name={creator.name} sub="Review card" /></span>
   </div>
 );
 
 /** Rainbow foil that lights up on A tier and better cards while you hover them: the art window on regular cards, the whole card on full art. */
-export const CardShine = ({ holo }) => (holo ? <span className="v3-vcard-holo" aria-hidden="true" /> : null);
+export const CardShine = ({ holo }) => (holo ? <span className="vcard-holo" aria-hidden="true" /> : null);
 
 /** A review as a vCard-style trading card. Its tier sets the element colours; 9s and 10s get the full art gold frame. */
 export function ReviewCard({ review, size = "sm" }) {
@@ -291,8 +291,8 @@ export function ReviewCard({ review, size = "sm" }) {
   const fresh = isNewReview(review);
 
   return (
-    <div className={`pc-wrap v3-vcard${full ? " is-full" : ""}${size === "lg" ? " is-lg" : ""}`} data-tier={tier} style={{ "--el-ink": el.ink }}>
-      <Link to={`/reviews/${review.slug}`} className="v3-vcard-face" data-testid={`review-card-${review.slug}`} aria-label={`${review.title}, ${review.rating} out of 10${fresh ? ", new" : ""}`} {...tilt}>
+    <div className={`pc-wrap vcard${full ? " is-full" : ""}${size === "lg" ? " is-lg" : ""}`} data-tier={tier} style={{ "--el-ink": el.ink }}>
+      <Link to={`/reviews/${review.slug}`} className="vcard-face" data-testid={`review-card-${review.slug}`} aria-label={`${review.title}, ${review.rating} out of 10${fresh ? ", new" : ""}`} {...tilt}>
         <VCardFace
           element={el}
           score={review.rating}
@@ -308,7 +308,7 @@ export function ReviewCard({ review, size = "sm" }) {
         />
         <CardShine holo={holo} />
       </Link>
-      {fresh && <span className="v3-new-sticker" aria-hidden="true">New</span>}
+      {fresh && <span className="new-sticker" aria-hidden="true">New</span>}
     </div>
   );
 }

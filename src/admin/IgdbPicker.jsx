@@ -51,9 +51,9 @@ export function IgdbPicker({ title, igdbId, cardImage, heroImage, onChange }) {
   const hero = igdbImage(heroImage, "720p") || card;
 
   return (
-    <div className="v3-igdb">
+    <div className="igdb">
       <div className="flex gap-2">
-        <label className="v3-field v3-search flex-1">
+        <label className="field search flex-1">
           <Search className="w-4 h-4" aria-hidden="true" />
           <input
             placeholder="Search IGDB…"
@@ -65,16 +65,16 @@ export function IgdbPicker({ title, igdbId, cardImage, heroImage, onChange }) {
             data-testid="admin-igdb-search"
           />
         </label>
-        <button type="button" className="v3-btn is-small" onClick={search} disabled={searching}>{searching ? "Searching…" : "Search"}</button>
+        <button type="button" className="btn is-small" onClick={search} disabled={searching}>{searching ? "Searching…" : "Search"}</button>
       </div>
 
       {results && (
-        results.length === 0 ? <p className="v3-empty-note">Nothing on IGDB by that name.</p> : (
-          <ul className="v3-igdb-hits">
+        results.length === 0 ? <p className="empty-note">Nothing on IGDB by that name.</p> : (
+          <ul className="igdb-hits">
             {results.map((hit) => (
               <li key={hit.id}>
-                <button type="button" className="v3-igdb-hit" onClick={() => pick(hit)}>
-                  <span className="v3-igdb-thumb">{hit.cover ? <img src={igdbImage(hit.cover, "cover_small")} alt="" loading="lazy" /> : <ImageIcon className="w-4 h-4" aria-hidden="true" />}</span>
+                <button type="button" className="igdb-hit" onClick={() => pick(hit)}>
+                  <span className="igdb-thumb">{hit.cover ? <img src={igdbImage(hit.cover, "cover_small")} alt="" loading="lazy" /> : <ImageIcon className="w-4 h-4" aria-hidden="true" />}</span>
                   <span className="min-w-0">
                     <b>{hit.name}</b>
                     <small>{[hit.year, hit.platforms.join(", ")].filter(Boolean).join(" · ")}</small>
@@ -86,22 +86,22 @@ export function IgdbPicker({ title, igdbId, cardImage, heroImage, onChange }) {
         )
       )}
 
-      <div className="v3-igdb-picked">
+      <div className="igdb-picked">
         <figure>
-          <span className="v3-igdb-card">{card ? <img src={card} alt="" /> : <ImageIcon className="w-6 h-6" aria-hidden="true" />}</span>
+          <span className="igdb-card">{card ? <img src={card} alt="" /> : <ImageIcon className="w-6 h-6" aria-hidden="true" />}</span>
           <figcaption>Card</figcaption>
         </figure>
         <figure>
-          <span className="v3-cover-pick">{hero ? <img src={hero} alt="" /> : <ImageIcon className="w-6 h-6" aria-hidden="true" />}</span>
+          <span className="cover-pick">{hero ? <img src={hero} alt="" /> : <ImageIcon className="w-6 h-6" aria-hidden="true" />}</span>
           <figcaption>Review page{heroImage ? "" : card ? " (box art, no wide art picked)" : ""}</figcaption>
         </figure>
       </div>
 
       {game && (
-        wide.length === 0 ? <p className="v3-empty-note">IGDB has no artworks or screenshots for {game.name}, so the review page uses the box art.</p> : (
+        wide.length === 0 ? <p className="empty-note">IGDB has no artworks or screenshots for {game.name}, so the review page uses the box art.</p> : (
           <>
-            <span className="v3-alabel">Review page image · {game.name}</span>
-            <ul className="v3-igdb-strip">
+            <span className="alabel">Review page image · {game.name}</span>
+            <ul className="igdb-strip">
               {wide.map(({ id, kind }) => (
                 <li key={id}>
                   <button type="button" onClick={() => onChange({ hero_image: id })} aria-pressed={id === heroImage} aria-label={`Use this ${kind.toLowerCase()}`} title={kind}>

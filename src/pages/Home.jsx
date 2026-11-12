@@ -35,15 +35,15 @@ export default function Home() {
   );
 
   return (
-    <div className="v3-read">
-      <section className="v3-section v3-hero">
-        <div className="v3-hero-card">
+    <div className="read">
+      <section className="section hero">
+        <div className="hero-card">
           <div className="flipin d2">
             <CreatorCard reviews={reviews} loading={loading} />
           </div>
         </div>
-        <div className="v3-hero-text">
-          <h1 className="v3-hero-title logo-type flipin d3">Hi! I'm {creator.name}!</h1>
+        <div className="hero-text">
+          <h1 className="hero-title logo-type flipin d3">Hi! I'm {creator.name}!</h1>
           <TextBox className="flipin d4">
             I review every game off a full playthrough, no early calls. Pull up a chair and pick a card.
           </TextBox>
@@ -53,20 +53,20 @@ export default function Home() {
       </section>
 
       {/* the home page only counts down the last two weeks; the Awards page counts down all year */}
-      <AwardsCountdown lastDays={14} link className="v3-section" />
+      <AwardsCountdown lastDays={14} link className="section" />
 
       {nowPlaying && <LiveStrip game={nowPlaying} />}
 
       {error ? (
-        <section className="v3-section">
+        <section className="section">
           <TextBox>I couldn't load the reviews just now. Try refreshing in a moment.</TextBox>
         </section>
       ) : (
         <>
-          <section className="v3-section" data-testid="featured-review">
+          <section className="section" data-testid="featured-review">
             <SectionHeading sub="My top pick right now.">Featured</SectionHeading>
             {loading ? (
-              <div className="v3-skel h-[380px]" aria-label="Loading the featured review" />
+              <div className="skel h-[380px]" aria-label="Loading the featured review" />
             ) : featured ? (
               <FeaturedReview review={featured} />
             ) : (
@@ -74,29 +74,29 @@ export default function Home() {
             )}
           </section>
 
-          <section className="v3-section">
+          <section className="section">
             <SectionHeading>Latest Reviews</SectionHeading>
             {loading
               ? Array.from({ length: 3 }, (_, i) => <BlogPostSkeleton key={i} />)
               : latest.map((r) => <BlogPost key={r.slug} review={r} />)}
-            <div className="v3-btnrow">
+            <div className="btnrow">
               <PaperButton to="/reviews" alt>All reviews</PaperButton>
             </div>
           </section>
 
-          <section className="v3-section">
+          <section className="section">
             <SectionHeading sub="Five random review cards, and the last one's always the rarest.">Open a Pack</SectionHeading>
             <PackOpener reviews={reviews}>
               {(open) => (
-                <div className="v3-pack-promo">
-                  <button type="button" className="v3-pack-promo-art" onClick={open} disabled={loading} aria-label="Open a pack">
+                <div className="pack-promo">
+                  <button type="button" className="pack-promo-art" onClick={open} disabled={loading} aria-label="Open a pack">
                     <PackWrapper />
                   </button>
                   <div>
                     <TextBox>
                       Every pack deals five of my reviews as cards. Flip them over one by one, then click any card to read the review. Pull a 9 or 10 and it comes out in gold.
                     </TextBox>
-                    <div className="v3-btnrow justify-start">
+                    <div className="btnrow justify-start">
                       <PaperButton onClick={open} disabled={loading}>Open a pack</PaperButton>
                     </div>
                   </div>
@@ -115,11 +115,11 @@ export default function Home() {
 function LiveStrip({ game }) {
   const cover = coverSrc(game.cover_url);
   return (
-    <section className="v3-section" data-testid="now-playing-strip">
-      <div className="v3-live flipin d4">
-        <div className="v3-live-cover">
+    <section className="section" data-testid="now-playing-strip">
+      <div className="live flipin d4">
+        <div className="live-cover">
           {cover && <img src={cover} alt="" loading="lazy" />}
-          <span className="v3-sticker"><span className="v3-dot" aria-hidden="true" />LIVE NOW</span>
+          <span className="sticker"><span className="dot" aria-hidden="true" />LIVE NOW</span>
         </div>
         <div className="min-w-0">
           <h3>{game.title}</h3>
@@ -134,18 +134,18 @@ function LiveStrip({ game }) {
 function FeaturedReview({ review }) {
   const tags = reviewTags(review);
   return (
-    <div className="v3-featured">
+    <div className="featured">
       <div className="flipin d4">
         <ReviewCard review={review} size="lg" />
       </div>
       <div>
-        <div className="v3-meta">
+        <div className="meta">
           {review.date && <span>{review.date}</span>}
           {tags.map((t) => <Tag key={t}>{t}</Tag>)}
         </div>
-        <h3 className="v3-ftitle"><Link to={`/reviews/${review.slug}`}>{review.title}</Link></h3>
+        <h3 className="ftitle"><Link to={`/reviews/${review.slug}`}>{review.title}</Link></h3>
         {review.summary && <TextBox name="My verdict">{review.summary}</TextBox>}
-        <div className="v3-btnrow justify-start">
+        <div className="btnrow justify-start">
           <PaperButton to={`/reviews/${review.slug}`}>Read the review</PaperButton>
         </div>
       </div>

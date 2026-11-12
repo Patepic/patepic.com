@@ -87,8 +87,8 @@ export default function ReviewDetail() {
 
   if (loading || !review) {
     return (
-      <div className="v3-review" aria-label="Loading the review">
-        <div className="v3-review-column"><div className="v3-skel h-40" /><div className="v3-skel aspect-[16/9] mt-4" /><div className="v3-skel h-24 mt-6" /><div className="v3-skel h-96 mt-6" /></div>
+      <div className="review" aria-label="Loading the review">
+        <div className="review-column"><div className="skel h-40" /><div className="skel aspect-[16/9] mt-4" /><div className="skel h-24 mt-6" /><div className="skel h-96 mt-6" /></div>
       </div>
     );
   }
@@ -113,61 +113,61 @@ export default function ReviewDetail() {
     genres && { label: toList(review.genre).length === 1 ? "Genre" : "Genres", value: genres },
     review.playTime && { label: "Play time", value: review.playTime },
     review.recommended && { label: "Verdict", value: review.recommended === "no" ? "Not recommended" : "Recommended" },
-    awards.length > 0 && { label: awards.length === 1 ? "Award" : "Awards", value: awards.map((a) => <Link key={a.name} to="/awards" className="v3-link">{a.name}</Link>) },
+    awards.length > 0 && { label: awards.length === 1 ? "Award" : "Awards", value: awards.map((a) => <Link key={a.name} to="/awards" className="link">{a.name}</Link>) },
   ].filter(Boolean);
   const tierName = tier === "★" ? "Favorite" : `${tier} · ${getTierLabel(tier)}`;
 
   return (
     <div style={{ "--tier": tierColor }}>
-      <div className="v3-review">
-        <article className="v3-review-column">
+      <div className="review">
+        <article className="review-column">
           {/* the review is a grading: a label like the one on a graded card's case, then the card's art under it */}
-          <header className="v3-slab flipin d2">
-            <div className="v3-slab-label">
-              <div className="v3-slab-main">
-                <p className="v3-slab-kicker">Review{review.date && ` · ${review.date}`}</p>
-                <h1 className="v3-slab-title">{review.title}</h1>
-                <dl className="v3-slab-facts">
+          <header className="slab flipin d2">
+            <div className="slab-label">
+              <div className="slab-main">
+                <p className="slab-kicker">Review{review.date && ` · ${review.date}`}</p>
+                <h1 className="slab-title">{review.title}</h1>
+                <dl className="slab-facts">
                   {facts.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
                 </dl>
                 {/* the short version, written on the label like a grader's note on the card */}
                 {review.summary && (
-                  <div className="v3-slab-notes">
+                  <div className="slab-notes">
                     <small>Grader's notes</small>
                     <p>{review.summary}</p>
                   </div>
                 )}
               </div>
-              <div className="v3-slab-grade">
+              <div className="slab-grade">
                 <small>Grade</small>
                 <b className="logo-type">{review.rating}</b>
                 <span>{tierName}</span>
-                <span className="v3-slab-element"><ElementBadge element={element} />{element.name}</span>
+                <span className="slab-element"><ElementBadge element={element} />{element.name}</span>
               </div>
             </div>
-            <figure className="v3-slab-art">
-              <FitArt src={cover} className="v3-slab-img" />
+            <figure className="slab-art">
+              <FitArt src={cover} className="slab-img" />
             </figure>
           </header>
 
           {review.body && (
             <>
               {/* marks where the writing starts, set like the slab's kicker */}
-              <p className="v3-review-kicker">Full review · {readMinutes(review.body)} min read</p>
-              <div className="v3-prose">
+              <p className="review-kicker">Full review · {readMinutes(review.body)} min read</p>
+              <div className="prose">
                 <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ h1: heading("h2"), h2: heading("h2"), h3: heading("h3") }}>{review.body}</ReactMarkdown>
               </div>
             </>
           )}
 
           {/* the verdict closes the review in the same style as the label up top, with the pros and cons under it as the reasoning */}
-          <section className="v3-ledger" aria-label="The verdict">
-            <div className="v3-ledger-verdict">
-              <span className="v3-ledger-say">
+          <section className="ledger" aria-label="The verdict">
+            <div className="ledger-verdict">
+              <span className="ledger-say">
                 <small>The verdict</small>
                 {review.recommended && <b>{review.recommended === "no" ? "Not recommended" : "Recommended"}</b>}
               </span>
-              <span className="v3-ledger-grade"><b className="logo-type">{review.rating}</b><small>{tierName}</small></span>
+              <span className="ledger-grade"><b className="logo-type">{review.rating}</b><small>{tierName}</small></span>
             </div>
             {review.pros?.length > 0 && (
               <div className="is-pro">
@@ -178,7 +178,7 @@ export default function ReviewDetail() {
             {flawless ? (
               <div className="is-con is-flawless">
                 <h2>Cons</h2>
-                <span className="v3-flawless-stamp">Flawless</span>
+                <span className="flawless-stamp">Flawless</span>
               </div>
             ) : cons.length > 0 && (
               <div className="is-con">
@@ -190,8 +190,8 @@ export default function ReviewDetail() {
         </article>
 
         {toc.length > 1 && (
-          <aside className="v3-review-margin">
-            <nav className="v3-toc" aria-label="On this page">
+          <aside className="review-margin">
+            <nav className="toc" aria-label="On this page">
               <b>On this page</b>
               {toc.map((h) => (
                 <a key={h.id} href={`#${h.id}`} className={`${h.level === 3 ? "is-sub " : ""}${activeId === h.id ? "is-on" : ""}`} aria-current={activeId === h.id ? "location" : undefined}>
@@ -204,9 +204,9 @@ export default function ReviewDetail() {
       </div>
 
       {related.length > 0 && (
-        <section className="v3-section v3-related">
+        <section className="section related">
           <SectionHeading>You might also like</SectionHeading>
-          <div className="v3-card-grid v3-card-row">
+          <div className="card-grid card-row">
             {related.map((r) => <ReviewCard key={r.slug} review={r} />)}
           </div>
         </section>
