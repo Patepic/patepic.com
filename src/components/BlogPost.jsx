@@ -1,9 +1,9 @@
 import { Link } from "react-router-dom";
-import { getTier, getTierColor } from "../../lib/tier";
-import { isNewReview } from "../ReviewCard";
-import { heroArt } from "../../lib/igdb";
+import { getTier, getTierColor } from "../lib/tier";
+import { isNewReview } from "./ReviewCard";
+import { heroArt } from "../lib/igdb";
 import { FitArt, TierCorner } from "./paper";
-import { getElement, ElementBadge } from "../../lib/elements";
+import { getElement, ElementBadge } from "../lib/elements";
 
 /** First lines of a Markdown review body as plain text. */
 export const excerpt = (markdown = "", length = 260) => {

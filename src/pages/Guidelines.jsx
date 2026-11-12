@@ -1,4 +1,4 @@
-import { SectionHeading, TextBox, PaperButton, PageHead } from "../components/v3/paper";
+import { SectionHeading, TextBox, PaperButton, PageHead } from "../components/paper";
 import { getTierColor } from "../lib/tier";
 import { getElement, ElementBadge } from "../lib/elements";
 import { usePageTitle } from "../hooks/usePageTitle";

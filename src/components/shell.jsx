@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { ArrowUp, Menu, X } from "lucide-react";
-import { creator } from "../../data/creator";
-import { Blossom, PokerChip } from "../ui/decor";
-import { PackWrapper } from "../PackOpener";
+import { creator } from "../data/creator";
+import { Blossom, PokerChip } from "./ui/decor";
+import { PackWrapper } from "./PackOpener";
 import { SocialStickers } from "./paper";
-import { ELEMENTS, ElementBadge } from "../../lib/elements";
+import { ELEMENTS, ElementBadge } from "../lib/elements";
 
 const NAV = [
   { to: "/", label: "Home" },

@@ -1,5 +1,5 @@
 import { Twitch, Youtube } from "lucide-react";
-import { creator } from "../../data/creator";
+import { creator } from "../data/creator";
 
 const LINKS = [
   { href: creator.twitch.url, Icon: Twitch, name: "Twitch", handle: creator.twitch.handle, body: "Long sessions and full playthroughs, live." },

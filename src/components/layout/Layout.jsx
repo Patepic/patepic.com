@@ -1,6 +1,6 @@
 import { Outlet, useLocation } from "react-router-dom";
 import { Suspense, useEffect } from "react";
-import { Banner, PageBody, Footer, BackToTopChip } from "../v3/shell";
+import { Banner, PageBody, Footer, BackToTopChip } from "../shell";
 import { RouteSkeleton } from "../ui/skeleton";
 import { PageErrorBoundary } from "../PageErrorBoundary";
 

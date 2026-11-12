@@ -2,12 +2,12 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useReviews } from "../hooks/useReviews";
 import { cardArt } from "../lib/igdb";
-import { TextBox, PageHead } from "../components/v3/paper";
-import { YearPicker } from "../components/v3/YearPicker";
+import { TextBox, PageHead } from "../components/paper";
+import { YearPicker } from "../components/YearPicker";
 import { getTier, getTierColor } from "../lib/tier";
 import { awardBadge, normalizeAwards } from "../lib/awards";
 import { CURRENT_YEAR, buildYearRange, defaultAwardsYear, getYearFromDate } from "../lib/year";
-import { AwardsCountdown } from "../components/v3/AwardsCountdown";
+import { AwardsCountdown } from "../components/AwardsCountdown";
 import { usePageTitle } from "../hooks/usePageTitle";
 
 export default function Awards() {

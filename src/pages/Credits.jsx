@@ -1,5 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
-import { PageHead } from "../components/v3/paper";
+import { PageHead } from "../components/paper";
 import { PlatformIcon } from "../components/PlatformIcon";
 import { PrideFlags } from "../components/PrideFlags";
 import { usePageTitle } from "../hooks/usePageTitle";

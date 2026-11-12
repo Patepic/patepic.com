@@ -3,7 +3,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { toast } from "sonner";
 import { Plus, X as XIcon } from "lucide-react";
-import { YearPicker } from "@/components/v3/YearPicker";
+import { YearPicker } from "@/components/YearPicker";
 import { AWARDS_START_YEAR, buildYearRange, defaultYearInGamingYear } from "@/lib/year";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useUnsavedWarning } from "./useUnsavedWarning";

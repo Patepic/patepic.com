@@ -4,7 +4,7 @@ import { creator } from "../data/creator";
 import { ELEMENTS, ElementBadge } from "../lib/elements";
 import { openPack } from "../lib/pack";
 import { CardBack, ReviewCard } from "./ReviewCard";
-import { PaperButton } from "./v3/paper";
+import { PaperButton } from "./paper";
 
 // how long the pack shakes, then how long it takes to tear before the cards come out
 const SHAKE_MS = 650;

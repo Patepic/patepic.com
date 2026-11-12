@@ -7,8 +7,8 @@ import { CardBack, LoadingCard, ReviewCard, VCardFace } from "../components/Revi
 import { ELEMENTS, ElementBadge } from "../lib/elements";
 import { useReviews } from "../hooks/useReviews";
 import { getTier } from "../lib/tier";
-import { SectionHeading, TextBox, PageHead } from "../components/v3/paper";
-import { WatchLinks } from "../components/v3/WatchLinks";
+import { SectionHeading, TextBox, PageHead } from "../components/paper";
+import { WatchLinks } from "../components/WatchLinks";
 import modelImg from "../assets/model.png";
 import { usePageTitle } from "../hooks/usePageTitle";
 

@@ -1,7 +1,7 @@
 import { Outlet, NavLink, Link } from "react-router-dom";
 import { useAuth } from "./AuthContext";
 import { DesktopOnly } from "./DesktopOnly";
-import { Footer } from "../components/v3/shell";
+import { Footer } from "../components/shell";
 
 const tab = ({ isActive }) => `v3-tab${isActive ? " is-on" : ""}`;
 

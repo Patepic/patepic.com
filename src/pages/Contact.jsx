@@ -2,8 +2,8 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { sendContact, errorMessage } from "../lib/api";
 import { Blossom } from "../components/ui/decor";
-import { TextBox, PaperButton, PageHead } from "../components/v3/paper";
-import { WatchLinks } from "../components/v3/WatchLinks";
+import { TextBox, PaperButton, PageHead } from "../components/paper";
+import { WatchLinks } from "../components/WatchLinks";
 import { usePageTitle } from "../hooks/usePageTitle";
 
 const MAX_MESSAGE = 200;

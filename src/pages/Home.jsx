@@ -7,9 +7,9 @@ import { creator } from "../data/creator";
 import { ReviewCard } from "../components/ReviewCard";
 import { CreatorCard } from "../components/CreatorCard";
 import { PackOpener, PackWrapper } from "../components/PackOpener";
-import { SectionHeading, TextBox, PaperButton, Tag, SocialStickers } from "../components/v3/paper";
-import { BlogPost, BlogPostSkeleton } from "../components/v3/BlogPost";
-import { AwardsCountdown } from "../components/v3/AwardsCountdown";
+import { SectionHeading, TextBox, PaperButton, Tag, SocialStickers } from "../components/paper";
+import { BlogPost, BlogPostSkeleton } from "../components/BlogPost";
+import { AwardsCountdown } from "../components/AwardsCountdown";
 
 // Flip on when streaming again.
 const SHOW_LIVE_CTA = false;

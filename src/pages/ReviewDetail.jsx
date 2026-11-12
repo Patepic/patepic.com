@@ -8,7 +8,7 @@ import { getElement, ElementBadge } from "../lib/elements";
 import { ReviewCard } from "../components/ReviewCard";
 import { heroArt } from "../lib/igdb";
 import { PlatformIcon } from "../components/PlatformIcon";
-import { FitArt, SectionHeading } from "../components/v3/paper";
+import { FitArt, SectionHeading } from "../components/paper";
 import { usePageTitle } from "../hooks/usePageTitle";
 
 const readMinutes = (markdown = "") => Math.max(1, Math.ceil(markdown.split(/\s+/).filter(Boolean).length / 200));

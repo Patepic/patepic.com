@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Trophy } from "lucide-react";
-import { awardsReleaseDate } from "../../lib/year";
+import { awardsReleaseDate } from "../lib/year";
 import { PaperButton } from "./paper";
 
 const SECOND = 1000;

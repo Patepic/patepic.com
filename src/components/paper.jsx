@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Twitch, Youtube, Mail } from "lucide-react";
-import { creator } from "../../data/creator";
-import { getTierLabel } from "../../lib/tier";
+import { creator } from "../data/creator";
+import { getTierLabel } from "../lib/tier";
 
 export const SectionHeading = ({ children, sub, as: Tag = "h2", className = "" }) => (
   <>

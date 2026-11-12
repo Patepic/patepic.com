@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useReviews } from "../hooks/useReviews";
 import { LoadingCard, ReviewCard } from "../components/ReviewCard";
-import { PaperButton, PageHead } from "../components/v3/paper";
+import { PaperButton, PageHead } from "../components/paper";
 import { TIERS, getTier, getTierColor, getTierLabel, compareReviewsByStanding } from "../lib/tier";
 import { usePageTitle } from "../hooks/usePageTitle";
 
