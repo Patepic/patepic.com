@@ -50,6 +50,9 @@ async function saved(env, key, load) {
 
 const getReviews = (env) => saved(env, "reviews", loadReviews);
 
+/** A review by its slug, or by a slug it had before it was renamed. */
+const findReview = (reviews, slug) => reviews.find((r) => r.slug === slug) || reviews.find((r) => r.old_slugs?.includes(slug));
+
 /** Share images are saved too, tagged with the review's last edit so an edited review gets a new one. */
 async function saveShareImage(env, slug, version) {
   const res = await fromApi(`/og/${encodeURIComponent(slug)}.png`);
@@ -110,7 +113,7 @@ async function reviewList(env) {
 
 async function reviewDetail(env, slug) {
   try {
-    const review = (await getReviews(env)).find((r) => r.slug === slug);
+    const review = findReview(await getReviews(env), slug);
     return review ? json(review) : json({ detail: "Review not found" }, { status: 404 });
   } catch {
     return json({ detail: "Couldn't load the review" }, { status: 502, maxAge: 0 });
@@ -127,8 +130,9 @@ async function yearInGaming(env, year) {
 }
 
 async function shareImage(env, slug) {
-  const review = (await getReviews(env).catch(() => [])).find((r) => r.slug === slug);
+  const review = findReview(await getReviews(env).catch(() => []), slug);
   if (!review) return new Response("Not found", { status: 404 });
+  slug = review.slug;
   const version = review.updated_at || "";
   const { value, metadata } = await env.SNAPSHOT.getWithMetadata(`og:${slug}`, "arrayBuffer");
   let png = value && metadata?.v === version ? value : null;
@@ -210,10 +214,12 @@ async function withReviewMeta(request, env, slug) {
   const page = await env.ASSETS.fetch(request);
   if (!page.ok || !(page.headers.get("content-type") || "").includes("text/html")) return page;
 
-  const review = (await getReviews(env).catch(() => [])).find((r) => r.slug === slug);
+  const review = findReview(await getReviews(env).catch(() => []), slug);
   if (!review) return page;
 
   const url = `${SITE}/reviews/${review.slug}`;
+  // a link from before the review was renamed goes on to its new address
+  if (review.slug !== slug) return Response.redirect(url, 301);
   const title = `${review.title} review${review.rating ? ` · ${review.rating}/10` : ""} | Patepic`;
   const description = review.summary || `Patepic's review of ${review.title}.`;
   const image = `${SITE}/api/og/${encodeURIComponent(review.slug)}.png?v=${encodeURIComponent(review.updated_at || "")}`;

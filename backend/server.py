@@ -9,7 +9,6 @@ import html
 import json
 import hashlib
 import time
-import asyncio
 import logging
 import uuid
 import email.utils
@@ -18,7 +17,7 @@ from datetime import datetime, timezone
 from typing import List, Optional
 
 import resend
-from fastapi import FastAPI, APIRouter, HTTPException, Depends, File, UploadFile, Query, Response, Request
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, Query, Response, Request
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 from pydantic import BaseModel, EmailStr, Field, ConfigDict
@@ -29,10 +28,8 @@ from auth import (
     create_access_token,
     require_admin,
 )
-from storage import upload_image, delete_image_by_url
-from twitch import get_live_status, get_playing_game
+from twitch import get_playing_game
 from igdb import search_games, get_game_images
-from youtube import get_recent_videos, start_video_refresher, stop_video_refresher
 from og import render_share_image
 
 logging.basicConfig(
@@ -237,33 +234,20 @@ def serialize_review(doc: dict) -> dict:
 
 
 async def unique_slug(base: str, exclude_slug: Optional[str] = None) -> str:
+    """A free slug, avoiding ones other reviews had before a rename too, so their old links keep working."""
     candidate = base
     suffix = 2
     while True:
-        existing = await db.reviews.find_one({"slug": candidate}, {"_id": 1})
-        if not existing or candidate == exclude_slug:
+        existing = await db.reviews.find_one({"$or": [{"slug": candidate}, {"old_slugs": candidate}]}, {"_id": 0, "slug": 1})
+        if not existing or existing["slug"] == exclude_slug:
             return candidate
         candidate = f"{base}-{suffix}"
         suffix += 1
 
 
-def url_variants(url: str) -> list[str]:
-    bare = (url or "").strip().split("://", 1)[-1]
-    return [bare, f"https://{bare}", f"http://{bare}"]
-
-
-def full_url(url: str) -> str:
-    url = (url or "").strip()
-    return url if not url or url.startswith("http") else f"https://{url}"
-
-
-async def delete_image_if_unused(url: Optional[str]) -> bool:
-    if not url:
-        return False
-    variants = url_variants(url)
-    if await db.reviews.find_one({"cover_url": {"$in": variants}}, {"_id": 1}):
-        return False
-    return await asyncio.to_thread(delete_image_by_url, full_url(url))
+async def find_review(slug: str) -> Optional[dict]:
+    """A review by its slug, or by a slug it had before it was renamed."""
+    return await db.reviews.find_one({"slug": slug}, {"_id": 0}) or await db.reviews.find_one({"old_slugs": slug}, {"_id": 0})
 
 
 async def clear_other_featured(slug: str) -> None:
@@ -289,12 +273,43 @@ async def health():
         "status": "ok",
         "db": db_ok,
         "resend_configured": bool(RESEND_API_KEY) and not RESEND_API_KEY.startswith("re_placeholder"),
-        "r2_configured": bool(os.environ.get("R2_ACCOUNT_ID")),
     }
 
 
+def client_ip(request: Request) -> str:
+    """
+    The visitor's address. Behind Cloudflare and Render every request comes from a proxy, so the address they pass on
+    is used; without it, everyone would share one limit and a few bad logins would lock out the admin too.
+    """
+    forwarded = request.headers.get("cf-connecting-ip") or request.headers.get("x-forwarded-for", "").split(",")[0]
+    return forwarded.strip() or (request.client.host if request.client else "unknown")
+
+
+class RateLimit:
+    """At most `limit` hits per `window` seconds for each key, kept in memory."""
+
+    def __init__(self, limit: int, window: int, message: str):
+        self.limit, self.window, self.message = limit, window, message
+        self.hits: dict[str, list[float]] = defaultdict(list)
+
+    def check(self, key: str) -> None:
+        now = time.time()
+        hits = self.hits[key]
+        hits[:] = [t for t in hits if now - t < self.window]
+        if len(hits) >= self.limit:
+            raise HTTPException(status_code=429, detail=self.message)
+        hits.append(now)
+
+
+# a few messages per visitor an hour, and a ceiling for the whole site a day so a bot can't drain the email quota
+contact_per_visitor = RateLimit(3, 3600, "You've sent a few messages already. Try again in an hour.")
+contact_per_day = RateLimit(30, 86400, "The contact form is busy right now. Try again tomorrow, or email me directly.")
+
+
 @api_router.post("/contact")
-async def send_contact(req: ContactRequest):
+async def send_contact(request: Request, req: ContactRequest):
+    contact_per_visitor.check(client_ip(request))
+    contact_per_day.check("all")
     safe_name = html.escape(req.name)
     safe_email = html.escape(req.email)
     safe_subject = html.escape(req.subject)
@@ -333,46 +348,15 @@ async def send_contact(req: ContactRequest):
         raise HTTPException(status_code=500, detail=f"Failed to send email: {e}")
 
 
-@app.post("/contact")
-async def send_contact_root(req: ContactRequest):
-    return await send_contact(req)
-
-
 @api_router.get("/reviews")
-async def list_reviews(
-    response: Response,
-    q: Optional[str] = Query(None),
-    platform: Optional[str] = Query(None),
-    genre: Optional[str] = Query(None),
-    sort: str = Query("recent"),
-):
+async def list_reviews(response: Response):
     response.headers["Cache-Control"] = "public, max-age=60"
-    query = {}
-    if platform:
-        query["platform"] = platform
-    if genre:
-        query["genre"] = genre
-    if q:
-        query["$or"] = [
-            {"title": {"$regex": re.escape(q), "$options": "i"}},
-            {"studio": {"$regex": re.escape(q), "$options": "i"}},
-            {"genre": {"$regex": re.escape(q), "$options": "i"}},
-        ]
-
-    sort_map = {
-        "recent": [("year", -1), ("created_at", -1)],
-        "score-desc": [("score", -1)],
-        "score-asc": [("score", 1)],
-        "a-z": [("title", 1)],
-    }
-    cursor = db.reviews.find(query, {"_id": 0}).sort(sort_map.get(sort, sort_map["recent"]))
-    docs = await cursor.to_list(length=500)
-    return docs
+    return await db.reviews.find({}, {"_id": 0}).sort("created_at", -1).to_list(length=500)
 
 
 @api_router.get("/reviews/{slug}")
 async def get_review(slug: str, response: Response):
-    doc = await db.reviews.find_one({"slug": slug}, {"_id": 0})
+    doc = await find_review(slug)
     if not doc:
         raise HTTPException(status_code=404, detail="Review not found")
     response.headers["Cache-Control"] = "public, max-age=60"
@@ -471,7 +455,7 @@ async def admin_save_year_in_gaming(year: int, payload: YearInGamingIn, admin=De
 
 @api_router.get("/og/{slug}.png")
 async def share_image(slug: str):
-    doc = await db.reviews.find_one({"slug": slug}, {"_id": 0})
+    doc = await find_review(slug)
     if not doc:
         raise HTTPException(status_code=404, detail="Review not found")
     png = await render_share_image(doc)
@@ -490,39 +474,12 @@ async def now_playing(request: Request):
     return Response(content=body, media_type="application/json", headers=headers)
 
 
-@api_router.get("/twitch/live")
-async def twitch_live(handle: str = Query(...)):
-    return await get_live_status(handle)
-
-
-@api_router.get("/youtube/recent")
-async def youtube_recent(request: Request):
-    data = await get_recent_videos()
-    body = json.dumps(data, separators=(",", ":"), sort_keys=True)
-    etag = '"' + hashlib.sha1(body.encode()).hexdigest() + '"'
-    headers = {"Cache-Control": "no-cache", "ETag": etag}
-    if request.headers.get("if-none-match") == etag:
-        return Response(status_code=304, headers=headers)
-    return Response(content=body, media_type="application/json", headers=headers)
-
-
-LOGIN_MAX_ATTEMPTS = 5
-LOGIN_WINDOW_SECONDS = 900
-_login_attempts: dict[str, list[float]] = defaultdict(list)
-
-
-def _check_login_rate_limit(ip: str) -> None:
-    now = time.time()
-    attempts = _login_attempts[ip]
-    attempts[:] = [t for t in attempts if now - t < LOGIN_WINDOW_SECONDS]
-    if len(attempts) >= LOGIN_MAX_ATTEMPTS:
-        raise HTTPException(status_code=429, detail="Too many login attempts. Try again later.")
-    attempts.append(now)
+login_attempts = RateLimit(5, 900, "Too many login attempts. Try again later.")
 
 
 @api_router.post("/auth/login")
 async def login(request: Request, payload: LoginIn):
-    _check_login_rate_limit(request.client.host if request.client else "unknown")
+    login_attempts.check(client_ip(request))
     email = payload.email.lower().strip()
     user = await db.users.find_one({"email": email})
     if not user or not verify_password(payload.password, user.get("password_hash", "")):
@@ -538,27 +495,6 @@ async def login(request: Request, payload: LoginIn):
 @api_router.get("/auth/me")
 async def me(admin=Depends(require_admin)):
     return {"id": admin.get("sub"), "email": admin.get("email"), "role": "admin"}
-
-
-MAX_UPLOAD_BYTES = 5 * 1024 * 1024
-
-
-@api_router.post("/admin/upload")
-async def admin_upload(
-    admin=Depends(require_admin),
-    file: UploadFile = File(...),
-):
-    data = await file.read()
-    if len(data) > MAX_UPLOAD_BYTES:
-        raise HTTPException(status_code=413, detail="File too large (max 5 MB)")
-    try:
-        url = await asyncio.to_thread(upload_image, data, file.filename, file.content_type)
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
-    except Exception as e:
-        logger.error(f"R2 upload failed: {e}")
-        raise HTTPException(status_code=500, detail=f"Upload failed: {e}")
-    return {"url": url, "filename": file.filename, "size": len(data)}
 
 
 @api_router.get("/admin/igdb/search")
@@ -611,7 +547,6 @@ async def update_review(slug: str, payload: ReviewUpdate, admin=Depends(require_
         raise HTTPException(status_code=404, detail="Review not found")
 
     updates = payload.model_dump(exclude_unset=True)
-    old_cover = existing.get("cover_url") or ""
 
     date = updates.get("date", existing.get("date"))
     awards = updates.get("awards", existing.get("awards") or [])
@@ -632,15 +567,15 @@ async def update_review(slug: str, payload: ReviewUpdate, admin=Depends(require_
     updates["slug"] = new_slug
     updates["updated_at"] = now_iso()
 
-    await db.reviews.update_one(
-        {"slug": slug},
-        {"$set": updates}
-    )
+    change = {"$set": updates}
+    # a renamed review remembers its old slug, so links to it still find it
+    if new_slug != slug:
+        change["$addToSet"] = {"old_slugs": slug}
+    await db.reviews.update_one({"slug": slug}, change)
+    if new_slug != slug:
+        await db.reviews.update_one({"slug": new_slug}, {"$pull": {"old_slugs": new_slug}})
 
-    doc = await db.reviews.find_one({"slug": new_slug}, {"_id": 0})
-    if "cover_url" in updates and old_cover and url_variants(old_cover)[0] != url_variants(updates["cover_url"] or "")[0]:
-        await delete_image_if_unused(old_cover)
-    return doc
+    return await db.reviews.find_one({"slug": new_slug}, {"_id": 0})
 
 
 @api_router.delete("/admin/reviews/{slug}")
@@ -649,7 +584,6 @@ async def delete_review(slug: str, admin=Depends(require_admin)):
     if not existing:
         raise HTTPException(status_code=404, detail="Review not found")
     await db.reviews.delete_one({"slug": slug})
-    await delete_image_if_unused(existing.get("cover_url"))
     return {"deleted": True, "slug": slug}
 
 
@@ -665,10 +599,10 @@ app.add_middleware(
 
 @app.on_event("startup")
 async def startup():
-    start_video_refresher()
     try:
         await db.users.create_index("email", unique=True)
         await db.reviews.create_index("slug", unique=True)
+        await db.reviews.create_index("old_slugs")
     except Exception as e:
         logger.warning(f"Index creation: {e}")
 
@@ -698,5 +632,4 @@ async def startup():
 
 @app.on_event("shutdown")
 async def shutdown():
-    stop_video_refresher()
     mongo_client.close()

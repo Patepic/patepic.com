@@ -29,7 +29,7 @@ Honest game reviews covering everything from indie gems to AAA blockbusters. No 
 | Markup | HTML |
 | Backend | Python |
 | Database | MongoDB |
-| Storage | Cloudflare R2 |
+| Game images | IGDB |
 | Hosting | Cloudflare Pages |
 | Backend Hosting | Render |
 

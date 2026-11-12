@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useParams, Link, Navigate } from "react-router-dom";
+import { useParams, useNavigate, Link, Navigate } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { fetchReview, fetchReviews } from "../lib/api";
@@ -56,6 +56,7 @@ function useActiveHeading(ids) {
 
 export default function ReviewDetail() {
   const { slug } = useParams();
+  const navigate = useNavigate();
   const [review, setReview] = useState(null);
   const [related, setRelated] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -64,6 +65,11 @@ export default function ReviewDetail() {
   useEffect(() => {
     setLoading(true); setNotFound(false);
     fetchReview(slug).then(async (fetched) => {
+      // a link from before the review was renamed: move to its new address
+      if (fetched.slug !== slug) {
+        navigate(`/reviews/${fetched.slug}`, { replace: true });
+        return;
+      }
       setReview(fetched);
       const all = await fetchReviews();
       const genreList = toList(fetched.genre);
