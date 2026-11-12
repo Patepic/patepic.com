@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useReviews } from "../hooks/useReviews";
-import { coverUrl } from "../components/ReviewCard";
+import { cardArt } from "../lib/igdb";
 import { TextBox, PageHead } from "../components/v3/paper";
 import { YearPicker } from "../components/v3/YearPicker";
 import { getTier, getTierColor } from "../lib/tier";
@@ -66,7 +66,7 @@ export default function Awards() {
 
 function AwardPanel({ game, delay }) {
   const tier = getTier(game.rating, game);
-  const cover = coverUrl(game);
+  const cover = cardArt(game, "cover_small_2x");
   return (
     <article className={`v3-award flipin d${delay}`} style={{ "--tier": getTierColor(tier) }}>
       <Link to={`/reviews/${game.slug}`} className="v3-award-head">

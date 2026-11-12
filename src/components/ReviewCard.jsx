@@ -4,11 +4,7 @@ import { NO_FLAWS, getTier, getTierLabel } from "../lib/tier";
 import { ELEMENTS, ElementBadge, getElement } from "../lib/elements";
 import { getYearFromDate } from "../lib/year";
 import { creator } from "../data/creator";
-
-export const coverUrl = (review) => {
-  if (!review?.cover_url) return null;
-  return review.cover_url.startsWith("http") ? review.cover_url : `https://${review.cover_url}`;
-};
+import { cardArt } from "../lib/igdb";
 
 const cardYear = (review) => {
   const fromDate = getYearFromDate(review?.date);
@@ -303,7 +299,7 @@ export function ReviewCard({ review, size = "sm" }) {
           diamond={full}
           full={full}
           title={review.title}
-          cover={coverUrl(review)}
+          cover={cardArt(review)}
           stats={[review.platform, genres.join(", "), year, review.playTime].filter(Boolean).join(" · ")}
           body={review.summary}
           pills={[`Pros: ${pros > 0 ? `+${pros}` : 0}`, `Cons: ${cons > 0 ? `−${cons}` : 0}`]}

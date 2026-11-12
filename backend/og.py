@@ -166,10 +166,12 @@ def _star(cx: float, cy: float, r: float) -> list[tuple[float, float]]:
 
 
 def _cover_url(review: dict) -> Optional[str]:
-    url = (review.get("cover_url") or "").strip()
-    if not url:
-        return None
-    return url if url.startswith("http") else f"https://{url}"
+    """The review page's wide IGDB art, else the card's cover; same choice as src/lib/igdb.js."""
+    if review.get("hero_image"):
+        return f"https://images.igdb.com/igdb/image/upload/t_720p/{review['hero_image']}.jpg"
+    if review.get("card_image"):
+        return f"https://images.igdb.com/igdb/image/upload/t_cover_big_2x/{review['card_image']}.jpg"
+    return None
 
 
 async def _fetch_cover(review: dict) -> Optional[Image.Image]:

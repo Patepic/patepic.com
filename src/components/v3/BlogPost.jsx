@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
 import { getTier, getTierColor } from "../../lib/tier";
-import { coverUrl, isNewReview } from "../ReviewCard";
-import { TierCorner } from "./paper";
+import { isNewReview } from "../ReviewCard";
+import { heroArt } from "../../lib/igdb";
+import { FitArt, TierCorner } from "./paper";
 import { getElement, ElementBadge } from "../../lib/elements";
 
 /** First lines of a Markdown review body as plain text. */
@@ -20,7 +21,7 @@ export const excerpt = (markdown = "", length = 260) => {
 /** A review as a blog post: tier-coloured title bar with the element and score, the cover, meta line and the opening lines. */
 export function BlogPost({ review }) {
   const tier = getTier(review.rating, review);
-  const cover = coverUrl(review);
+  const cover = heroArt(review, "720p");
   const href = `/reviews/${review.slug}`;
   const details = [review.platform, review.playTime].filter(Boolean).join(" · ");
   const opening = excerpt(review.body) || review.summary;
@@ -36,7 +37,7 @@ export function BlogPost({ review }) {
       </h3>
       <div className="v3-post-body">
         <Link to={href} className="v3-photo" tabIndex={-1} aria-hidden="true">
-          <span className="v3-photo-img">{cover && <img src={cover} alt="" loading="lazy" />}</span>
+          <FitArt src={cover} className="v3-photo-img" lazy />
         </Link>
         <div>
           <div className="v3-meta">

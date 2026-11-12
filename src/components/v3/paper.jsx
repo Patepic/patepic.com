@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Twitch, Youtube, Mail } from "lucide-react";
 import { creator } from "../../data/creator";
@@ -36,6 +37,25 @@ export const PaperButton = ({ to, href, alt = false, className = "", children, .
   if (href) return <a href={href} className={cls} target="_blank" rel="noopener noreferrer" {...props}>{children}</a>;
   return <button type="button" className={cls} {...props}>{children}</button>;
 };
+
+/**
+ * Art shown whole, never cropped. Art the frame's shape (16:9 in a 16:9 frame) fills it; wider art spans the width
+ * and taller art the height, with a blurred copy of itself filling the rest and a line where the two meet.
+ */
+export function FitArt({ src, className = "", lazy = false }) {
+  const [shape, setShape] = useState("tall");
+  const measure = (e) => {
+    const img = e.currentTarget;
+    const frame = img.parentElement.getBoundingClientRect();
+    const ratio = img.naturalWidth / img.naturalHeight / (frame.width / frame.height);
+    setShape(Math.abs(ratio - 1) < 0.04 ? "filled" : ratio > 1 ? "wide" : "tall");
+  };
+  return (
+    <span className={`v3-fit is-${shape} ${className}`} style={src ? { "--art": `url("${src}")` } : undefined}>
+      {src && <img src={src} alt="" loading={lazy ? "lazy" : undefined} onLoad={measure} />}
+    </span>
+  );
+}
 
 export const Tag = ({ children }) => <span className="v3-tag">{children}</span>;
 

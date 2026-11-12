@@ -2,16 +2,18 @@ import { useEffect, useState, useRef, useMemo } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { toast } from "sonner";
-import { ArrowUpRight, Image as ImageIcon, Pencil, Plus, Search, Trash2, Upload, X as XIcon } from "lucide-react";
+import { ArrowUpRight, Image as ImageIcon, Pencil, Plus, Search, Trash2, X as XIcon } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { fetchReviews, adminCreateReview, adminUpdateReview, adminDeleteReview, adminUploadImage, errorMessage } from "./api";
+import { fetchReviews, adminCreateReview, adminUpdateReview, adminDeleteReview, errorMessage } from "./api";
+import { IgdbPicker } from "./IgdbPicker";
 import { AWARDS_START_YEAR, getYearFromDate } from "@/lib/year";
 import { getTier, getTierColor } from "@/lib/tier";
 import { AWARD_NAMES, awardBadge, normalizeAwards } from "@/lib/awards";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { heroArt } from "@/lib/igdb";
 import { useUnsavedWarning } from "./useUnsavedWarning";
 
 const blank = {
@@ -23,20 +25,19 @@ const blank = {
   date: "",
   summary: "",
   body: "",
-  cover_url: "",
+  igdb_id: null,
+  card_image: "",
+  hero_image: "",
   recommended: null,
   contentType: null,
   pros: [""],
   cons: [""],
   isFeatured: false,
   playTime: "",
-  imageCredit: "",
-  imageCreditUrl: "",
   awards: [],
 };
 
 const PAGE_SIZE = 10;
-const coverSrc = (url) => (!url ? null : url.startsWith("http") ? url : `https://${url}`);
 
 export default function Admin() {
   usePageTitle("Admin");
@@ -135,7 +136,7 @@ export default function Admin() {
         ) : (
           paginated.map((r) => {
             const tier = getTier(r.rating, r);
-            const cover = coverSrc(r.cover_url);
+            const cover = heroArt(r, "logo_med");
             return (
               <div key={r.slug} className="v3-tr" role="row" data-testid={`admin-row-${r.slug}`}>
                 <span className="v3-tr-title">
@@ -186,14 +187,8 @@ function ReviewEditor({ review, allReviews, onClose, onSaved }) {
   const isEdit = !!review.slug;
   const [form, setForm] = useState(blank);
   const [saving, setSaving] = useState(false);
-  const [uploading, setUploading] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState(0);
   const [showCloseConfirm, setShowCloseConfirm] = useState(false);
   const [showCreateConfirm, setShowCreateConfirm] = useState(false);
-  const [pendingFile, setPendingFile] = useState(null);
-  const [previewUrl, setPreviewUrl] = useState(null);
-  const fileInput = useRef(null);
-  const previewUrlRef = useRef(null);
   const initialSnapshot = useRef("");
 
   useEffect(() => {
@@ -209,10 +204,9 @@ function ReviewEditor({ review, allReviews, onClose, onSaved }) {
     };
     setForm(hydrated);
     initialSnapshot.current = JSON.stringify(hydrated);
-    return () => { if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current); };
   }, [review]);
 
-  const isDirty = () => JSON.stringify(form) !== initialSnapshot.current || !!pendingFile;
+  const isDirty = () => JSON.stringify(form) !== initialSnapshot.current;
   useUnsavedWarning(!saving && isDirty());
   const requestClose = () => (isDirty() ? setShowCloseConfirm(true) : onClose());
 
@@ -248,27 +242,6 @@ function ReviewEditor({ review, allReviews, onClose, onSaved }) {
     form.cons.some((c) => c.trim())
   );
 
-  const handleUpload = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
-    const url = URL.createObjectURL(file);
-    previewUrlRef.current = url;
-    setPreviewUrl(url);
-    setPendingFile(file);
-    if (fileInput.current) fileInput.current.value = "";
-  };
-
-  const removeImage = () => {
-    if (previewUrlRef.current) {
-      URL.revokeObjectURL(previewUrlRef.current);
-      previewUrlRef.current = null;
-    }
-    setPendingFile(null);
-    setPreviewUrl(null);
-    set("cover_url", "");
-  };
-
   const doSave = async () => {
     setShowCreateConfirm(false);
     setSaving(true);
@@ -278,21 +251,8 @@ function ReviewEditor({ review, allReviews, onClose, onSaved }) {
         toast.error(`Game Awards are only available for reviews dated ${AWARDS_START_YEAR} or later.`);
         return;
       }
-      let coverUrlToSave = form.cover_url;
-      if (pendingFile) {
-        setUploading(true);
-        setUploadProgress(0);
-        try {
-          const res = await adminUploadImage(pendingFile, setUploadProgress);
-          coverUrlToSave = res.url;
-        } finally {
-          setUploading(false);
-          setUploadProgress(0);
-        }
-      }
       const payload = {
         ...form,
-        cover_url: coverUrlToSave,
         genre: form.genre.map((s) => s.trim()).filter(Boolean),
         series: (form.series || []).map((s) => s.trim()).filter(Boolean),
         pros: form.pros.map((s) => s.trim()).filter(Boolean),
@@ -300,8 +260,6 @@ function ReviewEditor({ review, allReviews, onClose, onSaved }) {
         recommended: form.recommended || null,
         contentType: form.contentType || null,
         playTime: (form.playTime || "").trim(),
-        imageCredit: (form.imageCredit || "").trim(),
-        imageCreditUrl: (form.imageCreditUrl || "").trim(),
         awards: safeAwards,
       };
       if (isEdit) {
@@ -328,8 +286,6 @@ function ReviewEditor({ review, allReviews, onClose, onSaved }) {
     doSave();
   };
 
-  const cover = previewUrl || coverSrc(form.cover_url);
-
   return (
     <form onSubmit={submit} data-testid="admin-editor">
       <div className="v3-admin-top">
@@ -337,7 +293,7 @@ function ReviewEditor({ review, allReviews, onClose, onSaved }) {
         <span className="flex gap-3">
           <button type="button" className="v3-btn is-alt" onClick={requestClose}>Cancel</button>
           <button type="submit" className="v3-btn" disabled={saving || !canSubmit} data-testid="admin-save-review">
-            {saving ? (uploading ? `Uploading ${uploadProgress}%` : "Saving…") : isEdit ? "Save" : "Create review"}
+            {saving ? "Saving…" : isEdit ? "Save" : "Create review"}
           </button>
         </span>
       </div>
@@ -379,20 +335,14 @@ function ReviewEditor({ review, allReviews, onClose, onSaved }) {
         </section>
 
         <section className="v3-admin-panel">
-          <h2 className="v3-aph">Cover</h2>
-          <div className="v3-cover-pick">{cover ? <img src={cover} alt="" /> : <ImageIcon className="w-6 h-6" aria-hidden="true" />}</div>
-          <div className="flex gap-2 mt-3">
-            <button type="button" className="v3-btn is-small" onClick={() => fileInput.current?.click()} disabled={uploading}>
-              <Upload className="w-4 h-4" aria-hidden="true" /> {previewUrl ? "Replace image" : "Upload image"}
-            </button>
-            {cover && <button type="button" className="v3-btn is-alt is-small" onClick={removeImage} disabled={uploading}><XIcon className="w-4 h-4" aria-hidden="true" /> Remove</button>}
-          </div>
-          <input ref={fileInput} type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={handleUpload} className="hidden" />
-          <Field label="Or an image URL" value={form.cover_url} onChange={(v) => set("cover_url", v)} placeholder="https://…" />
-          <div className="v3-f2">
-            <Field label="Image credit" value={form.imageCredit} onChange={(v) => set("imageCredit", v)} testId="admin-field-image-credit" />
-            <Field label="Artist link" value={form.imageCreditUrl} onChange={(v) => set("imageCreditUrl", v)} testId="admin-field-image-credit-url" placeholder="https://…" />
-          </div>
+          <h2 className="v3-aph">Images</h2>
+          <IgdbPicker
+            title={form.title}
+            igdbId={form.igdb_id}
+            cardImage={form.card_image}
+            heroImage={form.hero_image}
+            onChange={(patch) => setForm((f) => ({ ...f, ...patch }))}
+          />
         </section>
       </div>
 

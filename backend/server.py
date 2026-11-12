@@ -31,6 +31,7 @@ from auth import (
 )
 from storage import upload_image, delete_image_by_url
 from twitch import get_live_status, get_playing_game
+from igdb import search_games, get_game_images
 from youtube import get_recent_videos, start_video_refresher, stop_video_refresher
 from og import render_share_image
 
@@ -96,15 +97,15 @@ class ReviewIn(BaseModel):
     date: str = Field("", max_length=50)
     summary: str = Field("", max_length=400)
     body: str = Field("", max_length=20000)
-    cover_url: str = Field("", max_length=1024)
+    igdb_id: Optional[int] = None
+    card_image: str = Field("", max_length=64)
+    hero_image: str = Field("", max_length=64)
     recommended: Optional[str] = None
     contentType: Optional[str] = None
     pros: List[str] = Field(default_factory=list)
     cons: List[str] = Field(default_factory=list)
     isFeatured: bool = False
     playTime: str = Field("", max_length=60)
-    imageCredit: str = Field("", max_length=120)
-    imageCreditUrl: str = Field("", max_length=1024)
     awards: List[AwardIn] = Field(default_factory=list)
 
 class ReviewOut(ReviewIn):
@@ -125,15 +126,15 @@ class ReviewUpdate(BaseModel):
     date: Optional[str] = None
     summary: Optional[str] = None
     body: Optional[str] = None
-    cover_url: Optional[str] = None
+    igdb_id: Optional[int] = None
+    card_image: Optional[str] = Field(None, max_length=64)
+    hero_image: Optional[str] = Field(None, max_length=64)
     recommended: Optional[str] = None
     contentType: Optional[str] = None
     pros: Optional[List[str]] = None
     cons: Optional[List[str]] = None
     isFeatured: Optional[bool] = None
     playTime: Optional[str] = None
-    imageCredit: Optional[str] = None
-    imageCreditUrl: Optional[str] = None
     awards: Optional[List[AwardIn]] = None
 
 class LoginIn(BaseModel):
@@ -558,6 +559,27 @@ async def admin_upload(
         logger.error(f"R2 upload failed: {e}")
         raise HTTPException(status_code=500, detail=f"Upload failed: {e}")
     return {"url": url, "filename": file.filename, "size": len(data)}
+
+
+@api_router.get("/admin/igdb/search")
+async def admin_igdb_search(q: str = Query(..., min_length=1, max_length=100), admin=Depends(require_admin)):
+    try:
+        return await search_games(q)
+    except Exception as e:
+        logger.error(f"IGDB search failed: {e}")
+        raise HTTPException(status_code=502, detail=f"IGDB search failed: {e}")
+
+
+@api_router.get("/admin/igdb/games/{game_id}")
+async def admin_igdb_game(game_id: int, admin=Depends(require_admin)):
+    try:
+        game = await get_game_images(game_id)
+    except Exception as e:
+        logger.error(f"IGDB lookup failed: {e}")
+        raise HTTPException(status_code=502, detail=f"IGDB lookup failed: {e}")
+    if not game:
+        raise HTTPException(status_code=404, detail="Game not found on IGDB")
+    return game
 
 
 @api_router.post("/admin/reviews")

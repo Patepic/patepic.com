@@ -5,9 +5,10 @@ import remarkGfm from "remark-gfm";
 import { fetchReview, fetchReviews } from "../lib/api";
 import { NO_FLAWS, getTier, getTierColor, getTierLabel } from "../lib/tier";
 import { getElement, ElementBadge } from "../lib/elements";
-import { ReviewCard, coverUrl } from "../components/ReviewCard";
+import { ReviewCard } from "../components/ReviewCard";
+import { heroArt } from "../lib/igdb";
 import { PlatformIcon } from "../components/PlatformIcon";
-import { SectionHeading } from "../components/v3/paper";
+import { FitArt, SectionHeading } from "../components/v3/paper";
 import { usePageTitle } from "../hooks/usePageTitle";
 
 const toList = (v) => (Array.isArray(v) ? v : v ? [v] : []).filter(Boolean);
@@ -98,8 +99,7 @@ export default function ReviewDetail() {
   // "Hard to point to any real flaws" is saved as a con; it shows as a Flawless stamp instead of a list item
   const cons = toList(review.cons).filter((con) => con !== NO_FLAWS);
   const flawless = cons.length === 0 && toList(review.cons).includes(NO_FLAWS);
-  const cover = coverUrl(review);
-  const creditUrl = /^https?:\/\//i.test(review.imageCreditUrl || "") ? review.imageCreditUrl : null;
+  const cover = heroArt(review);
 
   const idByLine = new Map(toc.map((h) => [h.line, h.id]));
   const heading = (Tag) => function Heading({ node, children }) {
@@ -137,12 +137,7 @@ export default function ReviewDetail() {
               </div>
             </div>
             <figure className="v3-slab-art">
-              {cover && <img src={cover} alt="" />}
-              {review.imageCredit && (
-                <figcaption className="v3-img-credit">
-                  Image by {creditUrl ? <a href={creditUrl} target="_blank" rel="noopener noreferrer" className="v3-link">{review.imageCredit}</a> : review.imageCredit}
-                </figcaption>
-              )}
+              <FitArt src={cover} className="v3-slab-img" />
             </figure>
           </header>
 

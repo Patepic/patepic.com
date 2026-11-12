@@ -63,16 +63,13 @@ export const adminDeleteReview = async (slug) => {
   return data;
 };
 
-export const adminUploadImage = async (file, onProgress) => {
-  const fd = new FormData();
-  fd.append("file", file);
-  const { data } = await api.post("/admin/upload", fd, {
-    headers: { "Content-Type": "multipart/form-data" },
-    onUploadProgress: (e) => {
-      if (onProgress && e.total)
-        onProgress(Math.round((e.loaded / e.total) * 100));
-    },
-  });
+export const adminSearchIgdb = async (q) => {
+  const { data } = await api.get("/admin/igdb/search", { params: { q } });
+  return data;
+};
+
+export const adminFetchIgdbGame = async (id) => {
+  const { data } = await api.get(`/admin/igdb/games/${id}`);
   return data;
 };
 
