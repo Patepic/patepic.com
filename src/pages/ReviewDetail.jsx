@@ -96,7 +96,7 @@ export default function ReviewDetail() {
   const tier = getTier(review.rating, review);
   const tierColor = getTierColor(tier);
   const element = getElement(tier);
-  const kinds = [...toList(review.genre), ...toList(review.series)].filter(Boolean).join(", ");
+  const genres = toList(review.genre).join(", ");
   const awards = toList(review.awards).map((a) => (typeof a === "string" ? { name: a } : a)).filter((a) => a?.name);
   // "Hard to point to any real flaws" is saved as a con; it shows as a Flawless stamp instead of a list item
   const cons = toList(review.cons).filter((con) => con !== NO_FLAWS);
@@ -110,7 +110,7 @@ export default function ReviewDetail() {
 
   const facts = [
     review.platform && { label: "Platform", value: <><PlatformIcon platform={review.platform} />{review.platform}</> },
-    kinds && { label: "Genre", value: kinds },
+    genres && { label: toList(review.genre).length === 1 ? "Genre" : "Genres", value: genres },
     review.playTime && { label: "Play time", value: review.playTime },
     review.recommended && { label: "Verdict", value: review.recommended === "no" ? "Not recommended" : "Recommended" },
     awards.length > 0 && { label: awards.length === 1 ? "Award" : "Awards", value: awards.map((a) => <Link key={a.name} to="/awards" className="v3-link">{a.name}</Link>) },
