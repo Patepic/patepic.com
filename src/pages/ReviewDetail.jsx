@@ -7,6 +7,7 @@ import { NO_FLAWS, getTier, getTierColor, getTierLabel } from "../lib/tier";
 import { getElement, ElementBadge } from "../lib/elements";
 import { ReviewCard } from "../components/ReviewCard";
 import { heroArt } from "../lib/igdb";
+import { CONTENT_TYPES } from "../lib/contentType";
 import { PlatformIcon } from "../components/PlatformIcon";
 import { FitArt, SectionHeading } from "../components/paper";
 import { usePageTitle } from "../hooks/usePageTitle";
@@ -117,6 +118,7 @@ export default function ReviewDetail() {
   const facts = [
     review.platform && { label: "Platform", value: <><PlatformIcon platform={review.platform} />{review.platform}</> },
     genres && { label: toList(review.genre).length === 1 ? "Genre" : "Genres", value: genres },
+    CONTENT_TYPES[review.contentType] && { label: "Type", value: CONTENT_TYPES[review.contentType] },
     review.playTime && { label: "Play time", value: review.playTime },
     review.recommended && { label: "Verdict", value: review.recommended === "no" ? "Not recommended" : "Recommended" },
     awards.length > 0 && { label: awards.length === 1 ? "Award" : "Awards", value: awards.map((a) => <Link key={a.name} to="/awards" className="link">{a.name}</Link>) },

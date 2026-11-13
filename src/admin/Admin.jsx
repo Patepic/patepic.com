@@ -14,6 +14,7 @@ import { getTier, getTierColor } from "@/lib/tier";
 import { AWARD_NAMES, awardBadge, normalizeAwards } from "@/lib/awards";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { heroArt } from "@/lib/igdb";
+import { CONTENT_TYPES } from "@/lib/contentType";
 import { useUnsavedWarning } from "./useUnsavedWarning";
 
 const blank = {
@@ -325,7 +326,7 @@ function ReviewEditor({ review, allReviews, onClose, onSaved }) {
           </div>
           <div className="f2">
             <ChoiceField label="Recommend" value={form.recommended} onChange={(v) => set("recommended", v)} options={[["yes", "Yes"], ["no", "No"]]} testId="admin-field-recommended" />
-            <ChoiceField label="Content type" value={form.contentType} onChange={(v) => set("contentType", v)} options={[["remake", "Remake"], ["remaster", "Remaster"], ["show", "Enhanced"], ["dlc", "DLC"]]} testId="admin-field-contentType" />
+            <ChoiceField label="Content type" value={form.contentType} onChange={(v) => set("contentType", v)} options={Object.entries(CONTENT_TYPES)} testId="admin-field-contentType" />
           </div>
           <label className="tick">
             <input type="checkbox" checked={form.isFeatured} onChange={(e) => set("isFeatured", e.target.checked)} data-testid="admin-field-isFeatured" />

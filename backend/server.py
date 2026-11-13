@@ -350,7 +350,8 @@ async def send_contact(request: Request, req: ContactRequest):
 
 @api_router.get("/reviews")
 async def list_reviews(response: Response):
-    response.headers["Cache-Control"] = "public, max-age=60"
+    # checked on every load, so a save in the admin shows straight away; visitors on patepic.com get the worker's saved copy
+    response.headers["Cache-Control"] = "no-cache"
     return await db.reviews.find({}, {"_id": 0}).sort("created_at", -1).to_list(length=500)
 
 
@@ -359,7 +360,7 @@ async def get_review(slug: str, response: Response):
     doc = await find_review(slug)
     if not doc:
         raise HTTPException(status_code=404, detail="Review not found")
-    response.headers["Cache-Control"] = "public, max-age=60"
+    response.headers["Cache-Control"] = "no-cache"
     return doc
 
 
@@ -386,7 +387,7 @@ async def get_year_in_gaming(year: int, response: Response):
     check_year_in_gaming_year(year)
     this_year = await db.year_in_gaming.find_one({"_id": year})
     last_year = await db.year_in_gaming.find_one({"_id": year - 1}) if year > FIRST_AWARD_YEAR else None
-    response.headers["Cache-Control"] = "public, max-age=60"
+    response.headers["Cache-Control"] = "no-cache"
     return {"year": year, **year_in_gaming_view(this_year), "previousGoals": year_in_gaming_view(last_year)["goals"]}
 
 
