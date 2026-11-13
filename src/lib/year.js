@@ -36,3 +36,11 @@ export function defaultYearInGamingYear(today = new Date()) {
   const showThisYear = today >= secondSaturdayOfDecember(year);
   return Math.max(AWARDS_START_YEAR, showThisYear ? year : year - 1);
 }
+
+const reviewTime = (review) => {
+  const d = new Date(review?.date || 0);
+  return isNaN(d.getTime()) ? 0 : d.getTime();
+};
+
+/** Oldest first by review date; reviews from the same day keep the order they were created in. */
+export const byReviewDate = (a, b) => reviewTime(a) - reviewTime(b) || new Date(a.created_at || 0) - new Date(b.created_at || 0);

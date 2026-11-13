@@ -32,19 +32,19 @@ export default function AdminLogin() {
   };
 
   return (
-    <form onSubmit={submit} className="admin-panel admin-narrow" data-testid="admin-login-page">
+    <form onSubmit={submit} className="admin-panel admin-narrow">
       <Blossom detailed className="phc-blossom panel-blossom text-mango-yellow" />
       <h1 className="h logo-type">Admin</h1>
       <p className="sub">Sign in to manage reviews.</p>
       <label className="alabel">
         Email
-        <input className="in" type="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} data-testid="admin-email-input" />
+        <input className="in" type="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />
       </label>
       <label className="alabel">
         Password
-        <input className="in" type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} data-testid="admin-password-input" />
+        <input className="in" type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
       </label>
-      <button type="submit" className="btn btn-wide" disabled={submitting} data-testid="admin-login-submit">
+      <button type="submit" className="btn btn-wide" disabled={submitting}>
         {submitting ? "Signing in…" : "Sign in"}
       </button>
     </form>

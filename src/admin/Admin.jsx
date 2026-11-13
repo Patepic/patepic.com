@@ -15,6 +15,7 @@ import { AWARD_NAMES, awardBadge, normalizeAwards } from "@/lib/awards";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { heroArt } from "@/lib/igdb";
 import { CONTENT_TYPES } from "@/lib/contentType";
+import { readMinutes } from "@/lib/utils";
 import { useUnsavedWarning } from "./useUnsavedWarning";
 
 const blank = {
@@ -29,6 +30,7 @@ const blank = {
   igdb_id: null,
   card_image: "",
   hero_image: "",
+  gallery: [],
   recommended: null,
   contentType: null,
   pros: [""],
@@ -103,18 +105,18 @@ export default function Admin() {
   }
 
   return (
-    <div data-testid="admin-page">
+    <div>
       <div className="admin-top">
         <div>
           <h1 className="h logo-type text-left">Reviews</h1>
           <p className="sub text-left !mb-0">{loading ? "Loading…" : `${reviews.length} reviews in the database.`}</p>
         </div>
-        <button type="button" className="btn" onClick={() => setEditing({ ...blank })} data-testid="admin-new-review">+ New review</button>
+        <button type="button" className="btn" onClick={() => setEditing({ ...blank })}>+ New review</button>
       </div>
 
       <label className="field search w-full mt-4">
         <Search className="w-4 h-4" aria-hidden="true" />
-        <input placeholder="Filter by title…" value={query} onChange={(e) => { setQuery(e.target.value); setPage(1); }} data-testid="admin-filter-input" aria-label="Filter by title" />
+        <input placeholder="Filter by title…" value={query} onChange={(e) => { setQuery(e.target.value); setPage(1); }} aria-label="Filter by title" />
       </label>
 
       <div className="review-table" role="table">
@@ -139,7 +141,7 @@ export default function Admin() {
             const tier = getTier(r.rating, r);
             const cover = heroArt(r, "logo_med");
             return (
-              <div key={r.slug} className="tr" role="row" data-testid={`admin-row-${r.slug}`}>
+              <div key={r.slug} className="tr" role="row">
                 <span className="tr-title">
                   <span className="tr-thumb">{cover ? <img src={cover} alt="" /> : <ImageIcon className="w-4 h-4" aria-hidden="true" />}</span>
                   <b>{r.title}</b>
@@ -151,8 +153,8 @@ export default function Admin() {
                 <span>{r.date}</span>
                 <span className="tr-acts">
                   <a href={`/reviews/${r.slug}`} target="_blank" rel="noopener noreferrer" title="View review" aria-label={`View ${r.title}`}><ArrowUpRight className="w-4 h-4" /></a>
-                  <button type="button" onClick={() => setEditing(r)} title="Edit review" aria-label={`Edit ${r.title}`} data-testid={`admin-edit-${r.slug}`}><Pencil className="w-4 h-4" /></button>
-                  <button type="button" onClick={() => setDeleting(r)} title="Delete review" aria-label={`Delete ${r.title}`} data-testid={`admin-delete-${r.slug}`}><Trash2 className="w-4 h-4" /></button>
+                  <button type="button" onClick={() => setEditing(r)} title="Edit review" aria-label={`Edit ${r.title}`}><Pencil className="w-4 h-4" /></button>
+                  <button type="button" onClick={() => setDeleting(r)} title="Delete review" aria-label={`Delete ${r.title}`}><Trash2 className="w-4 h-4" /></button>
                 </span>
               </div>
             );
@@ -175,8 +177,8 @@ export default function Admin() {
             <AlertDialogDescription>"{deleting?.title}" will be permanently removed. This can't be undone.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="btn is-alt" data-testid="admin-delete-cancel">Cancel</AlertDialogCancel>
-            <AlertDialogAction className="btn" onClick={handleDelete} data-testid="admin-delete-confirm">Delete</AlertDialogAction>
+            <AlertDialogCancel className="btn is-alt">Cancel</AlertDialogCancel>
+            <AlertDialogAction className="btn" onClick={handleDelete}>Delete</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -288,12 +290,12 @@ function ReviewEditor({ review, allReviews, onClose, onSaved }) {
   };
 
   return (
-    <form onSubmit={submit} data-testid="admin-editor">
+    <form onSubmit={submit}>
       <div className="admin-top">
         <h1 className="h logo-type text-left">{isEdit ? "Edit review" : "New review"}</h1>
         <span className="flex gap-3">
           <button type="button" className="btn is-alt" onClick={requestClose}>Cancel</button>
-          <button type="submit" className="btn" disabled={saving || !canSubmit} data-testid="admin-save-review">
+          <button type="submit" className="btn" disabled={saving || !canSubmit}>
             {saving ? "Saving…" : isEdit ? "Save" : "Create review"}
           </button>
         </span>
@@ -303,11 +305,11 @@ function ReviewEditor({ review, allReviews, onClose, onSaved }) {
         <section className="admin-panel">
           <h2 className="aph">Basics</h2>
           <div className="f2">
-            <Field label="Title *" value={form.title} onChange={(v) => set("title", v)} testId="admin-field-title" />
-            <Field label="Platform *" value={form.platform} onChange={(v) => set("platform", v)} testId="admin-field-platform" />
+            <Field label="Title *" value={form.title} onChange={(v) => set("title", v)} />
+            <Field label="Platform *" value={form.platform} onChange={(v) => set("platform", v)} />
           </div>
           <div className="f3">
-            <Field label="Score *" value={form.rating} onChange={(v) => set("rating", v)} testId="admin-field-rating" />
+            <Field label="Score *" value={form.rating} onChange={(v) => set("rating", v)} />
             <Field
               label="Date *"
               value={form.date}
@@ -316,20 +318,19 @@ function ReviewEditor({ review, allReviews, onClose, onSaved }) {
                 const y = getYearFromDate(v);
                 if (y === null || y < AWARDS_START_YEAR) set("awards", []);
               }}
-              testId="admin-field-date"
             />
-            <Field label="Play time" value={form.playTime} onChange={(v) => set("playTime", v)} testId="admin-field-playtime" />
+            <Field label="Play time" value={form.playTime} onChange={(v) => set("playTime", v)} />
           </div>
           <div className="f2">
-            <ListEditor label="Genres *" items={form.genre} onChange={(i, v) => setListItem("genre", i, v)} onAdd={() => addListItem("genre")} onRemove={(i) => removeListItem("genre", i)} testId="admin-genre" />
-            <ListEditor label="Series *" items={form.series} onChange={(i, v) => setListItem("series", i, v)} onAdd={() => addListItem("series")} onRemove={(i) => removeListItem("series", i)} testId="admin-series" />
+            <ListEditor label="Genres *" items={form.genre} onChange={(i, v) => setListItem("genre", i, v)} onAdd={() => addListItem("genre")} onRemove={(i) => removeListItem("genre", i)} />
+            <ListEditor label="Series *" items={form.series} onChange={(i, v) => setListItem("series", i, v)} onAdd={() => addListItem("series")} onRemove={(i) => removeListItem("series", i)} />
           </div>
           <div className="f2">
-            <ChoiceField label="Recommend" value={form.recommended} onChange={(v) => set("recommended", v)} options={[["yes", "Yes"], ["no", "No"]]} testId="admin-field-recommended" />
-            <ChoiceField label="Content type" value={form.contentType} onChange={(v) => set("contentType", v)} options={Object.entries(CONTENT_TYPES)} testId="admin-field-contentType" />
+            <ChoiceField label="Recommend" value={form.recommended} onChange={(v) => set("recommended", v)} options={[["yes", "Yes"], ["no", "No"]]} />
+            <ChoiceField label="Content type" value={form.contentType} onChange={(v) => set("contentType", v)} options={Object.entries(CONTENT_TYPES)} />
           </div>
           <label className="tick">
-            <input type="checkbox" checked={form.isFeatured} onChange={(e) => set("isFeatured", e.target.checked)} data-testid="admin-field-isFeatured" />
+            <input type="checkbox" checked={form.isFeatured} onChange={(e) => set("isFeatured", e.target.checked)} />
             <span className="tick-box" aria-hidden="true">✓</span>
             Featured (★ Favorite, shown on the home page)
           </label>
@@ -342,6 +343,8 @@ function ReviewEditor({ review, allReviews, onClose, onSaved }) {
             igdbId={form.igdb_id}
             cardImage={form.card_image}
             heroImage={form.hero_image}
+            gallery={form.gallery || []}
+            autoGallery={readMinutes(form.body) >= 5}
             onChange={(patch) => setForm((f) => ({ ...f, ...patch }))}
           />
         </section>
@@ -349,11 +352,11 @@ function ReviewEditor({ review, allReviews, onClose, onSaved }) {
 
       <section className="admin-panel mt-4">
         <h2 className="aph">Summary and review</h2>
-        <Field label="Summary * (shown in the My verdict text box)" value={form.summary} onChange={(v) => set("summary", v)} testId="admin-field-summary" />
+        <Field label="Summary * (shown in the My verdict text box)" value={form.summary} onChange={(v) => set("summary", v)} />
         <div className="md-split">
           <label className="alabel">
             Review body (Markdown) *
-            <textarea className="in code" rows={18} value={form.body} onChange={(e) => set("body", e.target.value)} data-testid="admin-field-body" placeholder="Write your review here." />
+            <textarea className="in code" rows={18} value={form.body} onChange={(e) => set("body", e.target.value)} placeholder="Write your review here." />
           </label>
           <div>
             <span className="alabel">Preview</span>
@@ -366,14 +369,14 @@ function ReviewEditor({ review, allReviews, onClose, onSaved }) {
 
       <div className="f2 mt-4">
         <section className="admin-panel">
-          <ListEditor label="Pros *" items={form.pros} onChange={(i, v) => setListItem("pros", i, v)} onAdd={() => addListItem("pros")} onRemove={(i) => removeListItem("pros", i)} testId="admin-pros" addLabel="Add pro" />
+          <ListEditor label="Pros *" items={form.pros} onChange={(i, v) => setListItem("pros", i, v)} onAdd={() => addListItem("pros")} onRemove={(i) => removeListItem("pros", i)} addLabel="Add pro" />
         </section>
         <section className="admin-panel">
-          <ListEditor label="Cons *" items={form.cons} onChange={(i, v) => setListItem("cons", i, v)} onAdd={() => addListItem("cons")} onRemove={(i) => removeListItem("cons", i)} testId="admin-cons" addLabel="Add con" />
+          <ListEditor label="Cons *" items={form.cons} onChange={(i, v) => setListItem("cons", i, v)} onAdd={() => addListItem("cons")} onRemove={(i) => removeListItem("cons", i)} addLabel="Add con" />
         </section>
       </div>
 
-      <section className="admin-panel mt-4" data-testid="admin-awards">
+      <section className="admin-panel mt-4">
         <h2 className="aph">Awards</h2>
         {!awardsAllowed ? (
           <p className="empty-note">Awards are only available for reviews dated {AWARDS_START_YEAR} or later.</p>
@@ -390,7 +393,7 @@ function ReviewEditor({ review, allReviews, onClose, onSaved }) {
                   <label className="alabel">
                     Award
                     <Select value={award.name} onValueChange={(v) => update({ name: v })}>
-                      <SelectTrigger className="field select w-full" data-testid={`admin-awards-select-${i}`}><SelectValue placeholder="Pick an award…" /></SelectTrigger>
+                      <SelectTrigger className="field select w-full"><SelectValue placeholder="Pick an award…" /></SelectTrigger>
                       <SelectContent className="select-menu">
                         {AWARD_NAMES.filter((name) => name === award.name || !usedHere.has(name)).map((name) => {
                           const owner = takenBy.get(name);
@@ -405,14 +408,14 @@ function ReviewEditor({ review, allReviews, onClose, onSaved }) {
                   </label>
                   <label className="alabel">
                     Why it won
-                    <textarea className="in" rows={2} value={award.explanation} onChange={(e) => update({ explanation: e.target.value })} data-testid={`admin-awards-explain-${i}`} />
+                    <textarea className="in" rows={2} value={award.explanation} onChange={(e) => update({ explanation: e.target.value })} />
                   </label>
                   <button type="button" className="icon-btn" onClick={() => removeListItem("awards", i)} aria-label="Remove award"><XIcon className="w-4 h-4" /></button>
                 </div>
               );
             })}
             {form.awards.length < AWARD_NAMES.length && (
-              <button type="button" className="add" onClick={() => addListItem("awards", { name: "", explanation: "" })} data-testid="admin-awards-add"><Plus className="w-3.5 h-3.5" /> Add award</button>
+              <button type="button" className="add" onClick={() => addListItem("awards", { name: "", explanation: "" })}><Plus className="w-3.5 h-3.5" /> Add award</button>
             )}
           </>
         )}
@@ -447,19 +450,19 @@ function ReviewEditor({ review, allReviews, onClose, onSaved }) {
   );
 }
 
-const Field = ({ label, value, onChange, testId, placeholder }) => (
+const Field = ({ label, value, onChange, placeholder }) => (
   <label className="alabel">
     {label}
-    <input className="in" value={value || ""} onChange={(e) => onChange(e.target.value)} data-testid={testId} placeholder={placeholder} />
+    <input className="in" value={value || ""} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} />
   </label>
 );
 
-const ChoiceField = ({ label, value, onChange, options, testId }) => (
+const ChoiceField = ({ label, value, onChange, options }) => (
   <label className="alabel">
     {label}
     <span className="flex items-center gap-2">
       <Select value={value ?? ""} onValueChange={onChange}>
-        <SelectTrigger className="field select w-full" data-testid={testId}><SelectValue placeholder="Not set" /></SelectTrigger>
+        <SelectTrigger className="field select w-full"><SelectValue placeholder="Not set" /></SelectTrigger>
         <SelectContent className="select-menu">
           {options.map(([v, text]) => <SelectItem key={v} value={v}>{text}</SelectItem>)}
         </SelectContent>
@@ -469,8 +472,8 @@ const ChoiceField = ({ label, value, onChange, options, testId }) => (
   </label>
 );
 
-const ListEditor = ({ label, items, onChange, onAdd, onRemove, testId, addLabel = "Add" }) => (
-  <div data-testid={testId} className="alabel">
+const ListEditor = ({ label, items, onChange, onAdd, onRemove, addLabel = "Add" }) => (
+  <div className="alabel">
     {label}
     {items.map((it, i) => (
       <span key={i} className="flex items-center gap-2">

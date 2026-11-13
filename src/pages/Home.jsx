@@ -63,7 +63,7 @@ export default function Home() {
         </section>
       ) : (
         <>
-          <section className="section" data-testid="featured-review">
+          <section className="section">
             <SectionHeading>Featured</SectionHeading>
             {loading ? (
               <div className="skel h-[380px]" aria-label="Loading the featured review" />
@@ -115,7 +115,7 @@ export default function Home() {
 function LiveStrip({ game }) {
   const cover = coverSrc(game.cover_url);
   return (
-    <section className="section" data-testid="now-playing-strip">
+    <section className="section">
       <div className="live flipin d4">
         <div className="live-cover">
           {cover && <img src={cover} alt="" loading="lazy" />}

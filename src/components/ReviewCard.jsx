@@ -293,7 +293,7 @@ export function ReviewCard({ review, size = "sm" }) {
 
   return (
     <div className={`pc-wrap vcard${full ? " is-full" : ""}${size === "lg" ? " is-lg" : ""}`} data-tier={tier} style={{ "--el-ink": el.ink }}>
-      <Link to={`/reviews/${review.slug}`} className="vcard-face" data-testid={`review-card-${review.slug}`} aria-label={`${review.title}, ${review.rating} out of 10${fresh ? ", new" : ""}`} {...tilt}>
+      <Link to={`/reviews/${review.slug}`} className="vcard-face" aria-label={`${review.title}, ${review.rating} out of 10${fresh ? ", new" : ""}`} {...tilt}>
         <VCardFace
           element={el}
           score={review.rating}

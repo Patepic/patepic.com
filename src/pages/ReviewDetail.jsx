@@ -1,18 +1,20 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useNavigate, Link, Navigate } from "react-router-dom";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { fetchReview, fetchReviews } from "../lib/api";
 import { NO_FLAWS, getTier, getTierColor, getTierLabel } from "../lib/tier";
 import { getElement, ElementBadge } from "../lib/elements";
 import { ReviewCard } from "../components/ReviewCard";
-import { heroArt } from "../lib/igdb";
+import { heroArt, igdbImage } from "../lib/igdb";
+import { awardBadge } from "../lib/awards";
+import { byReviewDate } from "../lib/year";
 import { CONTENT_TYPES } from "../lib/contentType";
 import { PlatformIcon } from "../components/PlatformIcon";
 import { FitArt, SectionHeading } from "../components/paper";
 import { usePageTitle } from "../hooks/usePageTitle";
-
-const readMinutes = (markdown = "") => Math.max(1, Math.ceil(markdown.split(/\s+/).filter(Boolean).length / 200));
+import { readMinutes } from "../lib/utils";
 
 const toList = (v) => (Array.isArray(v) ? v : v ? [v] : []).filter(Boolean);
 
@@ -34,6 +36,26 @@ const tableOfContents = (markdown = "") => {
     headings.push({ id: n ? `${base}-${n}` : base, text, level: Math.max(2, match[1].length), line: i + 1 });
   });
   return headings;
+};
+
+/**
+ * Where the screenshots go: the starting lines of the paragraphs they follow, about a third and two thirds of the way
+ * through the writing (or halfway with one shot), never in the closing Verdict section.
+ */
+const shotPlacements = (markdown = "", shots = []) => {
+  const starts = [];
+  let inFence = false;
+  let prevBlank = true;
+  for (const [i, line] of markdown.split("\n").entries()) {
+    if (/^\s*```/.test(line)) inFence = !inFence;
+    if (!inFence && /^#{1,3}\s*verd?ict\s*$/i.test(line)) break;
+    const blank = !line.trim();
+    if (!inFence && !blank && prevBlank && !/^\s*(#|[-*+]\s|\d+\.\s|>|\||```)/.test(line)) starts.push(i + 1);
+    prevBlank = blank;
+  }
+  const n = starts.length;
+  const after = shots.length > 1 && n >= 7 ? [Math.floor(n / 3), Math.floor((2 * n) / 3)] : n >= 4 ? [Math.floor(n / 2)] : [];
+  return new Map(after.map((p, k) => [starts[p - 1], shots[k]]).filter(([, id]) => id));
 };
 
 /** Highlights the section being read: the last heading scrolled past, or the final one at the bottom of the page. */
@@ -60,6 +82,7 @@ export default function ReviewDetail() {
   const navigate = useNavigate();
   const [review, setReview] = useState(null);
   const [related, setRelated] = useState([]);
+  const [neighbors, setNeighbors] = useState({});
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
 
@@ -73,6 +96,9 @@ export default function ReviewDetail() {
       }
       setReview(fetched);
       const all = await fetchReviews();
+      const byDate = [...all].sort(byReviewDate);
+      const at = byDate.findIndex((r) => r.slug === fetched.slug);
+      setNeighbors({ older: byDate[at - 1], newer: at >= 0 ? byDate[at + 1] : undefined });
       const genreList = toList(fetched.genre);
       const shared = (other) => toList(other.genre).filter((g) => genreList.includes(g)).length;
       setRelated(all
@@ -86,7 +112,9 @@ export default function ReviewDetail() {
 
   usePageTitle(review ? `${review.title} review${review.rating ? ` · ${review.rating}/10` : ""}` : "Review");
 
-  const toc = useMemo(() => tableOfContents(review?.body), [review?.body]);
+  const body = review?.body;
+  const toc = useMemo(() => tableOfContents(body), [body]);
+  const shots = useMemo(() => shotPlacements(body, toList(review?.gallery)), [body, review?.gallery]);
   const tocIds = useMemo(() => (loading ? [] : toc.map((h) => h.id)), [toc, loading]);
   const activeId = useActiveHeading(tocIds);
 
@@ -105,18 +133,26 @@ export default function ReviewDetail() {
   const element = getElement(tier);
   const genres = toList(review.genre).join(", ");
   const awards = toList(review.awards).map((a) => (typeof a === "string" ? { name: a } : a)).filter((a) => a?.name);
-  // "Hard to point to any real flaws" is saved as a con; it shows as a Flawless stamp instead of a list item
-  const cons = toList(review.cons).filter((con) => con !== NO_FLAWS);
-  const flawless = cons.length === 0 && toList(review.cons).includes(NO_FLAWS);
+  const cons = toList(review.cons);
   const cover = heroArt(review);
 
   const idByLine = new Map(toc.map((h) => [h.line, h.id]));
   const heading = (Tag) => function Heading({ node, children }) {
     return <Tag id={idByLine.get(node?.position?.start.line)}>{children}</Tag>;
   };
+  // a paragraph a screenshot follows gets it right after, framed like the art up top
+  const paragraph = ({ node, children }) => {
+    const shot = shots.get(node?.position?.start.line);
+    return (
+      <>
+        <p>{children}</p>
+        {shot && <figure className="review-shot"><FitArt src={igdbImage(shot, "720p")} className="shot-img" lazy /></figure>}
+      </>
+    );
+  };
 
   const facts = [
-    review.platform && { label: "Platform", value: <><PlatformIcon platform={review.platform} />{review.platform}</> },
+    review.platform && { label: "Played on", value: <><PlatformIcon platform={review.platform} />{review.platform}</> },
     genres && { label: toList(review.genre).length === 1 ? "Genre" : "Genres", value: genres },
     CONTENT_TYPES[review.contentType] && { label: "Type", value: CONTENT_TYPES[review.contentType] },
     review.playTime && { label: "Play time", value: review.playTime },
@@ -129,11 +165,13 @@ export default function ReviewDetail() {
     <div style={{ "--tier": tierColor }}>
       <div className="review">
         <article className="review-column">
+          <Link to="/reviews" className="back-link"><ArrowLeft aria-hidden="true" />All reviews</Link>
+
           {/* the review is a grading: a label like the one on a graded card's case, then the card's art under it */}
           <header className="slab flipin d2">
             <div className="slab-label">
               <div className="slab-main">
-                <p className="slab-kicker">Review{review.date && ` · ${review.date}`}</p>
+                {review.date && <p className="slab-kicker">{review.date}</p>}
                 <h1 className="slab-title">{review.title}</h1>
                 <dl className="slab-facts">
                   {facts.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
@@ -158,43 +196,62 @@ export default function ReviewDetail() {
             </figure>
           </header>
 
-          {review.body && (
+          {body && (
             <>
               {/* marks where the writing starts, set like the slab's kicker */}
-              <p className="review-kicker">Full review · {readMinutes(review.body)} min read</p>
+              <p className="review-kicker">{readMinutes(body)} min read</p>
               <div className="prose">
-                <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ h1: heading("h2"), h2: heading("h2"), h3: heading("h3") }}>{review.body}</ReactMarkdown>
+                <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ h1: heading("h2"), h2: heading("h2"), h3: heading("h3"), p: paragraph }}>{body}</ReactMarkdown>
               </div>
             </>
           )}
 
-          {/* the verdict closes the review in the same style as the label up top, with the pros and cons under it as the reasoning */}
-          <section className="ledger" aria-label="The verdict">
-            <div className="ledger-verdict">
-              <span className="ledger-say">
-                <small>The verdict</small>
-                {review.recommended && <b>{review.recommended === "no" ? "Not recommended" : "Recommended"}</b>}
-              </span>
-              <span className="ledger-grade"><b className="logo-type">{review.rating}</b><small>{tierName}</small></span>
-            </div>
+          {/* the pros and cons, then the review signs off with the big score, the tier, whether I'd recommend it and any awards */}
+          <section className="ledger" aria-label="Pros, cons and score">
             {review.pros?.length > 0 && (
               <div className="is-pro">
                 <h2>Pros</h2>
                 <ul>{review.pros.map((pro, i) => <li key={i}>{pro}</li>)}</ul>
               </div>
             )}
-            {flawless ? (
-              <div className="is-con is-flawless">
-                <h2>Cons</h2>
-                <span className="flawless-stamp">Flawless</span>
-              </div>
-            ) : cons.length > 0 && (
+            {cons.length > 0 && (
               <div className="is-con">
                 <h2>Cons</h2>
-                <ul>{cons.map((con, i) => <li key={i}>{con}</li>)}</ul>
+                {/* "Hard to point to any real flaws" is saved as a con; it shows as a Flawless label in the same holo foil as the best cards */}
+                <ul>{cons.map((con, i) => (con === NO_FLAWS ? <li key={i} className="is-flawless"><span className="foil-label">Flawless</span></li> : <li key={i}>{con}</li>))}</ul>
               </div>
             )}
+            <div className="signoff">
+              <b className="logo-type">{review.rating}</b>
+              <div>
+                <span className="signoff-tier">{tierName}</span>
+                {review.recommended && <p>{review.recommended === "no" ? "I wouldn't recommend it." : "I'd recommend it."}</p>}
+              </div>
+              {awards.length > 0 && (
+                <ul className="signoff-awards" aria-label="Awards">
+                  {awards.map((a) => {
+                    const { Icon, color } = awardBadge(a.name);
+                    return (
+                      <li key={a.name}>
+                        <Link to="/awards"><span className="badge" style={{ "--b": color }} aria-hidden="true"><Icon /></span>{a.name}</Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
           </section>
+
+          {(neighbors.older || neighbors.newer) && (
+            <nav className="review-nav" aria-label="More reviews">
+              {neighbors.older && (
+                <Link to={`/reviews/${neighbors.older.slug}`} className="is-older"><small><ArrowLeft aria-hidden="true" />Older review</small><b>{neighbors.older.title}</b></Link>
+              )}
+              {neighbors.newer && (
+                <Link to={`/reviews/${neighbors.newer.slug}`} className="is-newer"><small>Newer review<ArrowRight aria-hidden="true" /></small><b>{neighbors.newer.title}</b></Link>
+              )}
+            </nav>
+          )}
         </article>
 
         {toc.length > 1 && (

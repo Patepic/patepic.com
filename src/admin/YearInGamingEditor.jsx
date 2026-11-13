@@ -106,7 +106,7 @@ export default function YearInGamingEditor() {
   };
 
   return (
-    <div data-testid="admin-yig">
+    <div>
       <div className="admin-top">
         <h1 className="h logo-type text-left">Year in Gaming</h1>
         <YearPicker year={year} years={years} onChange={changeYear} label="Year to edit" />

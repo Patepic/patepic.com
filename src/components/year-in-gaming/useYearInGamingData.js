@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { getYearFromDate, defaultYearInGamingYear } from "../../lib/year";
+import { byReviewDate, getYearFromDate, defaultYearInGamingYear } from "../../lib/year";
 import { compareReviewsByRank } from "../../lib/tier";
 import { normalizeAwards } from "../../lib/awards";
 
@@ -18,10 +18,6 @@ function parseReviewDate(review) {
   return isNaN(d.getTime()) ? new Date(0) : d;
 }
 
-/** Oldest first by review date; reviews from the same day keep the order they were created in. */
-function byDateThenCreated(a, b) {
-  return parseReviewDate(a) - parseReviewDate(b) || new Date(a.created_at || 0) - new Date(b.created_at || 0);
-}
 
 /** The review given an award by name that year, if any. */
 function withAward(reviews, name) {
@@ -84,7 +80,7 @@ export function useYearInGamingData(reviews, year = defaultYearInGamingYear()) {
 
     // Highest rated, among the games tied for the top score: Game of the Year, then the Favorite, then the newest.
     // Only this year's reviews are in the running, so a Favorite from another year never counts.
-    const highestScorers = yearReviews.filter((r) => parseFloat(r.rating) === highestScore).sort(byDateThenCreated);
+    const highestScorers = yearReviews.filter((r) => parseFloat(r.rating) === highestScore).sort(byReviewDate);
     const highestRated = (highestScorers.includes(goty) && goty) || highestScorers.find((r) => r.isFeatured) || highestScorers.at(-1) || null;
 
     const lowestRated = yearReviews.find(
@@ -136,7 +132,7 @@ export function useYearInGamingData(reviews, year = defaultYearInGamingYear()) {
       .filter(([, games]) => games.length >= 5)
       .map(([series, games]) => ({
         series,
-        games: games.sort(byDateThenCreated),
+        games: games.sort(byReviewDate),
         count: games.length,
       }))
       .sort((a, b) => b.count - a.count);
@@ -161,7 +157,7 @@ export function useYearInGamingData(reviews, year = defaultYearInGamingYear()) {
         monthName,
         year: parseInt(year),
         monthNum: parseInt(monthNum),
-        games: monthlyGroups[month].sort(byDateThenCreated),
+        games: monthlyGroups[month].sort(byReviewDate),
       };
     });
 
@@ -169,7 +165,7 @@ export function useYearInGamingData(reviews, year = defaultYearInGamingYear()) {
       ? Math.round((gamesFinished / totalReviews) * 100)
       : 0;
 
-    const sortedByDate = [...yearReviews].sort(byDateThenCreated);
+    const sortedByDate = [...yearReviews].sort(byReviewDate);
     const oldestGame = sortedByDate[0] || null;
     const newestGame = sortedByDate[sortedByDate.length - 1] || null;
 

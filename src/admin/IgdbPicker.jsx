@@ -8,7 +8,7 @@ import { igdbImage } from "@/lib/igdb";
  * Finds the game on IGDB and picks its two images: the box art for the cards and a wide artwork or screenshot for
  * the review page. Saves IGDB ids only; the site builds the image URLs at the size each place needs.
  */
-export function IgdbPicker({ title, igdbId, cardImage, heroImage, onChange }) {
+export function IgdbPicker({ title, igdbId, cardImage, heroImage, gallery, autoGallery, onChange }) {
   // starts as the review's title and follows it until edited
   const [query, setQuery] = useState(null);
   const [results, setResults] = useState(null);
@@ -40,13 +40,16 @@ export function IgdbPicker({ title, igdbId, cardImage, heroImage, onChange }) {
       const picked = await adminFetchIgdbGame(hit.id);
       setGame(picked);
       // the API's pick: wide key art, else an in-game shot; the box art itself is the last resort
-      onChange({ igdb_id: picked.id, card_image: picked.cover, hero_image: picked.hero });
+      // reviews of 5 minutes or more get two shots picked for them; shorter ones only get the ones chosen here
+      onChange({ igdb_id: picked.id, card_image: picked.cover, hero_image: picked.hero, gallery: autoGallery ? picked.gallery : [] });
     } catch (e) {
       toast.error(errorMessage(e));
     }
   };
 
   const wide = game ? [...game.artworks.map((id) => ({ id, kind: "Artwork" })), ...game.screenshots.map((id) => ({ id, kind: "Screenshot" }))] : [];
+  // up to two shots go in the review text; picking a third drops the first
+  const toggleShot = (id) => onChange({ gallery: gallery.includes(id) ? gallery.filter((g) => g !== id) : [...gallery, id].slice(-2) });
   const card = igdbImage(cardImage, "cover_big");
   const hero = igdbImage(heroImage, "720p") || card;
 
@@ -62,7 +65,6 @@ export function IgdbPicker({ title, igdbId, cardImage, heroImage, onChange }) {
             // Enter searches rather than submitting the review
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); search(); } }}
             aria-label="Search IGDB"
-            data-testid="admin-igdb-search"
           />
         </label>
         <button type="button" className="btn is-small" onClick={search} disabled={searching}>{searching ? "Searching…" : "Search"}</button>
@@ -106,6 +108,18 @@ export function IgdbPicker({ title, igdbId, cardImage, heroImage, onChange }) {
                 <li key={id}>
                   <button type="button" onClick={() => onChange({ hero_image: id })} aria-pressed={id === heroImage} aria-label={`Use this ${kind.toLowerCase()}`} title={kind}>
                     <img src={igdbImage(id, "logo_med")} alt="" loading="lazy" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <span className="alabel">Screenshots in the review text · up to 2, in the order you pick them</span>
+            <ul className="igdb-strip">
+              {wide.map(({ id, kind }) => (
+                <li key={id}>
+                  <button type="button" onClick={() => toggleShot(id)} aria-pressed={gallery.includes(id)} aria-label={`${gallery.includes(id) ? "Remove" : "Add"} this ${kind.toLowerCase()}`} title={kind}>
+                    <img src={igdbImage(id, "logo_med")} alt="" loading="lazy" />
+                    {/* the order they go in the review: the first pick comes first */}
+                    {gallery.includes(id) && <span className="igdb-order">{gallery.indexOf(id) + 1}</span>}
                   </button>
                 </li>
               ))}

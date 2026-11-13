@@ -105,8 +105,9 @@ def _ratio(image: dict) -> float:
 
 async def get_game_images(game_id: int) -> Optional[dict]:
     """
-    A game's cover plus every artwork and screenshot, as IGDB image ids. Artworks come widest first, and `hero` is the
-    pick for the review page: a wide artwork, else a screenshot, else whatever artwork there is.
+    A game's cover plus every artwork and screenshot, as IGDB image ids. Artworks come widest first, `hero` is the
+    pick for the top of the review page (a wide artwork, else a screenshot, else whatever artwork there is), and
+    `gallery` is two in-game shots to break up the review text.
     """
     games = await _query(
         "games",
@@ -118,11 +119,13 @@ async def get_game_images(game_id: int) -> Optional[dict]:
     artworks = sorted((a for a in g.get("artworks") or [] if a.get("image_id")), key=lambda a: abs(_ratio(a) - WIDE))
     screenshots = [s["image_id"] for s in g.get("screenshots") or [] if s.get("image_id")]
     wide = [a["image_id"] for a in artworks if _ratio(a) >= 1.5]
+    hero = (wide or screenshots or [a["image_id"] for a in artworks] or [""])[0]
     return {
         "id": g["id"],
         "name": g.get("name", ""),
         "cover": (g.get("cover") or {}).get("image_id", ""),
         "artworks": [a["image_id"] for a in artworks],
         "screenshots": screenshots,
-        "hero": (wide or screenshots or [a["image_id"] for a in artworks] or [""])[0],
+        "hero": hero,
+        "gallery": [s for s in screenshots if s != hero][:2],
     }

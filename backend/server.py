@@ -97,6 +97,7 @@ class ReviewIn(BaseModel):
     igdb_id: Optional[int] = None
     card_image: str = Field("", max_length=64)
     hero_image: str = Field("", max_length=64)
+    gallery: List[str] = Field(default_factory=list, max_length=2)
     recommended: Optional[str] = None
     contentType: Optional[str] = None
     pros: List[str] = Field(default_factory=list)
@@ -126,6 +127,7 @@ class ReviewUpdate(BaseModel):
     igdb_id: Optional[int] = None
     card_image: Optional[str] = Field(None, max_length=64)
     hero_image: Optional[str] = Field(None, max_length=64)
+    gallery: Optional[List[str]] = Field(None, max_length=2)
     recommended: Optional[str] = None
     contentType: Optional[str] = None
     pros: Optional[List[str]] = None

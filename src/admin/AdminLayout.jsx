@@ -23,7 +23,7 @@ export function AdminLayout() {
               <NavLink to="/admin" end className={tab}>Reviews</NavLink>
               <NavLink to="/admin/year-in-gaming" className={tab}>Year in Gaming</NavLink>
               <a href="/" target="_blank" rel="noopener noreferrer" className="tab is-action">View site ↗</a>
-              <button type="button" onClick={logout} className="tab" data-testid="admin-logout">Log out</button>
+              <button type="button" onClick={logout} className="tab">Log out</button>
             </nav>
           )}
           <div className="sheet">

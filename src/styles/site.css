@@ -444,8 +444,6 @@ button.tab { cursor: pointer; }
 .photo-img { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; border: 3px solid var(--ink); border-radius: var(--r-sm); background: repeating-linear-gradient(-45deg, var(--color-mango-yellow) 0 12px, var(--color-straw) 12px 24px); }
 /* static poker-chip score in the tier colour */
 .post p { margin: 6px 0 0; font-size: var(--fs-sm); font-weight: 600; line-height: 1.55; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
-.more { display: block; width: fit-content; margin: 6px 0 0 auto; font-weight: 900; color: var(--color-pink); }
-.more:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 @media (max-width: 639px) {
   .post-body { grid-template-columns: 1fr; gap: 22px; }
   .photo { width: min(240px, 85%); }
@@ -570,7 +568,8 @@ button.tab { cursor: pointer; }
 .prose a { color: var(--color-pink); font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .prose strong { color: var(--ink); font-weight: 900; }
 .prose blockquote { margin: 18px 0; padding: 4px 0 4px 16px; border-left: 4px solid var(--tier, var(--color-pink)); font-weight: 700; }
-.prose img { max-width: 100%; height: auto; margin: 18px 0; border: 3px solid var(--ink); border-radius: var(--r-md); box-shadow: var(--shadow-soft); }
+/* images written into the review text; the framed screenshots between paragraphs style themselves */
+.prose p img { max-width: 100%; height: auto; margin: 18px 0; border: 3px solid var(--ink); border-radius: var(--r-md); box-shadow: var(--shadow-soft); }
 .prose hr { margin: 28px 0; border: 0; border-top: 3px dashed color-mix(in srgb, var(--ink) 25%, transparent); }
 .prose code { padding: 1px 5px; border-radius: var(--r-sm); background: var(--paper); font: 500 0.9em var(--font-mono); }
 .prose pre { overflow-x: auto; padding: 12px; border: 3px solid var(--ink); border-radius: var(--r-md); background: var(--paper); }
@@ -578,7 +577,6 @@ button.tab { cursor: pointer; }
 .prose th, .prose td { padding: 6px 10px; border: 2px solid color-mix(in srgb, var(--ink) 30%, transparent); text-align: left; }
 
 
-.flawless-stamp { padding: 6px 18px; border: 4px double var(--pink-deep); border-radius: var(--r-sm); rotate: -6deg; color: var(--pink-deep); background: color-mix(in srgb, #fff 55%, transparent); font-family: "Luckiest Guy", var(--font-sans); font-size: var(--fs-2xl); letter-spacing: var(--ls-display); text-transform: uppercase; }
 .related { margin-top: 56px; }
 .related .h { margin-bottom: 26px; }
 .related .card-grid { justify-content: center; grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -594,7 +592,7 @@ button.tab { cursor: pointer; }
 
 /* ---------- Tier List: one row per tier, a sticker on the left and that tier's small cards on the right ---------- */
 .tiers { display: grid; gap: 14px; margin-top: 30px; }
-.tier-row { position: relative; display: grid; grid-template-columns: 110px minmax(0, 1fr); border: 3px solid var(--ink); border-radius: var(--r-md); background: color-mix(in srgb, var(--tier) 18%, var(--paper)); box-shadow: 0 5px 0 color-mix(in srgb, var(--ink) 33%, transparent); }
+.tier-row { position: relative; display: grid; grid-template-columns: 110px minmax(0, 1fr); border: 3px solid var(--ink); border-radius: var(--r-md); background: var(--paper); box-shadow: 0 5px 0 color-mix(in srgb, var(--ink) 33%, transparent); }
 .tier-label { padding: 10px 6px; text-align: center; border-right: 3px solid var(--ink); border-radius: calc(var(--r-md) - 3px) 0 0 calc(var(--r-md) - 3px); background: var(--tier); }
 /* the sticker sits still at the top of its row */
 .tier-sticker { display: grid; justify-items: center; gap: 2px; padding-top: 22px; }
@@ -602,6 +600,9 @@ button.tab { cursor: pointer; }
 .tier-label small { font-size: var(--fs-2xs); font-weight: 900; letter-spacing: var(--ls-label); text-transform: uppercase; color: #2b2422; }
 .tier-count { font-size: var(--fs-2xs); font-weight: 800; color: color-mix(in srgb, #2b2422 69%, transparent); }
 /* every card is the same size: fixed width, 16:9 art like the covers, and room for the longest title */
+/* a tier holding one card shrinks to it, rather than leaving a row of empty space beside it */
+.tier-row.is-single { width: fit-content; }
+.tier-row.is-single .tier-cards { grid-template-columns: 268px; }
 .tier-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 20px 18px; padding: 18px 16px 16px; }
 .tier-empty { grid-column: 1 / -1; align-self: center; font-weight: 800; color: color-mix(in srgb, var(--ink) 65%, transparent); }
 
@@ -862,10 +863,9 @@ textarea.in { resize: vertical; min-height: 120px; }
 .key-row:has(.panel-blossom) .key-body h3 { padding-right: 34px; }
 
 /* ---------- Credits: a theatre playbill ---------- */
-.bill { max-width: 720px; margin: 30px auto 0; padding: 22px 30px 26px; border: 3px solid var(--ink); border-radius: var(--r-md); background: var(--paper); box-shadow: inset 0 0 0 6px var(--paper), inset 0 0 0 9px var(--color-pink-dusty), var(--shadow-soft); }
-.act { margin: 22px 0 6px; text-align: center; font-size: var(--fs-xs); font-weight: 900; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--color-chestnut-brown); }
+.bill { max-width: 720px; margin: 30px auto 0; padding: 22px 30px 26px; border: 3px solid var(--ink); border-radius: var(--r-md); background: var(--paper); box-shadow: var(--shadow-soft); }
+.act { margin: 22px 0 6px; font-size: var(--fs-xs); font-weight: 900; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--color-chestnut-brown); }
 .act:first-child { margin-top: 4px; }
-.act::before, .act::after { content: "—"; margin: 0 10px; color: color-mix(in srgb, var(--ink) 40%, transparent); }
 .credit { display: grid; grid-template-columns: auto minmax(20px, 1fr) minmax(0, auto); gap: 10px; align-items: baseline; padding: 8px 0; }
 .credit-who { font-size: var(--fs-md); font-weight: 900; white-space: nowrap; }
 .credit-who .link svg { display: inline; width: 14px; height: 14px; vertical-align: -1px; }
@@ -956,6 +956,8 @@ textarea.in { resize: vertical; min-height: 120px; }
 .igdb-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; max-height: 300px; overflow-y: auto; margin: 0; padding: 2px; list-style: none; }
 .igdb-strip button { display: block; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border: 2px solid var(--ink); border-radius: var(--r-sm); background: var(--color-straw); }
 .igdb-strip button[aria-pressed="true"] { outline: 4px solid var(--color-pink); outline-offset: 1px; }
+.igdb-strip button { position: relative; }
+.igdb-order { position: absolute; top: 4px; left: 4px; display: grid; place-items: center; width: 22px; height: 22px; border: 2px solid var(--ink); border-radius: 50%; background: var(--color-pink); color: #fff; font-size: var(--fs-xs); font-weight: 900; }
 .igdb-strip img { width: 100%; height: 100%; object-fit: cover; }
 .md-split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
 .md-split > div { display: grid; grid-template-rows: auto 1fr; gap: 6px; margin-top: 12px; }
@@ -1263,7 +1265,7 @@ button.pack-side:hover, button.pack-side:focus-visible { translate: 0 -6px; }
 .slab-grade { display: grid; justify-items: center; align-content: center; gap: 4px; min-width: 150px; padding: 14px 18px; border-left: 3px solid var(--ink); background: var(--tier); color: #fff; text-align: center; }
 .slab-grade small { font: 700 var(--fs-xs) "Barlow Condensed", sans-serif; letter-spacing: var(--ls-label); text-transform: uppercase; color: #fff; text-shadow: 0 1px 0 var(--ink); }
 .slab-grade b { font-size: 4.2rem; font-weight: 400; line-height: 0.95; color: #fff; }
-.slab-grade > span { font: 700 var(--fs-md) "Barlow Condensed", sans-serif; letter-spacing: var(--ls-display); text-transform: uppercase; color: #fff; text-shadow: 0 1px 0 var(--ink); }
+.slab-grade > span { white-space: nowrap; font: 700 var(--fs-md) "Barlow Condensed", sans-serif; letter-spacing: var(--ls-display); text-transform: uppercase; color: #fff; text-shadow: 0 1px 0 var(--ink); }
 .slab-element { display: inline-flex; align-items: center; gap: 6px; }
 .slab-element .el-badge { width: 26px; height: 28px; }
 .slab-notes { margin-top: 12px; padding-top: 12px; border-top: 2px dashed color-mix(in srgb, var(--ink) 22%, transparent); }
@@ -1279,39 +1281,52 @@ button.pack-side:hover, button.pack-side:focus-visible { translate: 0 -6px; }
 /* pros and cons as one ledger: plus lines and minus lines side by side, no boxes */
 .ledger { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; margin-top: 40px; }
 /* the verdict row: a small strip like the label up top, the grade box on the right */
-.ledger-verdict { grid-column: 1 / -1; display: flex; align-items: stretch; margin-bottom: 20px; border: 3px solid var(--ink); border-radius: var(--r-md); background: var(--paper); box-shadow: var(--shadow-soft); overflow: hidden; }
-.ledger-say { flex: 1; display: grid; align-content: center; gap: 3px; padding: 12px 20px; }
-.ledger-say small { font: 700 var(--fs-sm) "Barlow Condensed", sans-serif; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--color-chestnut-brown); }
-.ledger-say b { font: 700 var(--fs-2xl) "Barlow Condensed", sans-serif; letter-spacing: var(--ls-display); text-transform: uppercase; line-height: 1.1; }
-.ledger-grade { display: flex; align-items: center; gap: 14px; padding: 10px 22px; border-left: 3px solid var(--ink); background: var(--tier); color: #fff; }
-.ledger-grade b { font-size: 3.2rem; font-weight: 400; line-height: 1; color: #fff; }
-.ledger-grade small { font: 700 var(--fs-xl) "Barlow Condensed", sans-serif; letter-spacing: var(--ls-display); text-transform: uppercase; text-shadow: 0 1px 0 var(--ink); white-space: nowrap; }
 .ledger h2 { margin: 0 0 6px; font: 700 var(--fs-lg) "Barlow Condensed", sans-serif; letter-spacing: var(--ls-label); text-transform: uppercase; }
 .ledger ul { margin: 0; padding: 0; list-style: none; }
 .ledger li { display: grid; grid-template-columns: 22px minmax(0, 1fr); padding: 8px 0; border-bottom: 2px dashed color-mix(in srgb, var(--ink) 18%, transparent); font-weight: 700; line-height: 1.45; }
+.ledger li:last-child { border-bottom: 0; }
 .ledger li::before { font: 400 1.2rem/1.1 var(--font-display); }
 .ledger .is-pro li::before { content: "+"; color: #3f9b6c; }
 .ledger .is-con li::before { content: "\2212"; color: #d0505e; }
-.ledger .is-flawless { display: grid; grid-template-rows: auto 1fr; }
-.ledger .is-flawless .flawless-stamp { place-self: center; margin: 18px 0; }
+.ledger .is-con li.is-flawless::before { content: none; }
+.ledger .is-con li.is-flawless { display: block; border-bottom: 0; }
+/* a label in the holo foil the A tier and better cards get, with the same glint the logo has */
+.foil-label { position: relative; display: inline-block; overflow: hidden; padding: 7px 18px 5px; border: 2px solid var(--ink); border-radius: var(--r-sm); background: repeating-linear-gradient(115deg, #ffc2d4 0%, #ffe4b0 8%, #fbffcc 16%, #c4f7e1 24%, #c2e3ff 32%, #e2d4ff 40%, #ffc2d4 48%) 0 0 / 220% 220%; box-shadow: 0 3px 0 color-mix(in srgb, var(--ink) 30%, transparent); font-family: var(--font-display); font-size: var(--fs-lg); letter-spacing: var(--ls-display); color: var(--ink); }
+.foil-label::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, #0000 38%, #ffffffcc 48%, #0000 60%) 150% 0 / 260% 100% no-repeat; animation: foil 5.5s ease-in-out 1s infinite; }
+@media (prefers-reduced-motion: reduce) { .foil-label::after { animation: none; } }
+.signoff { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; margin-top: 30px; padding-top: 22px; border-top: 2px dashed color-mix(in srgb, var(--ink) 22%, transparent); }
+.signoff b { font-size: 4.2rem; line-height: 0.9; color: var(--tier); }
+.signoff-tier { display: block; font: 700 var(--fs-lg) "Barlow Condensed", sans-serif; letter-spacing: var(--ls-display); text-transform: uppercase; color: var(--color-chestnut-brown); }
+.signoff p { margin: 2px 0 0; font-size: var(--fs-lg); font-weight: 800; }
+.signoff-awards { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 0 0 0 auto; padding: 0; list-style: none; }
+.signoff-awards a { display: inline-flex; align-items: center; gap: 8px; font-weight: 900; color: var(--ink); }
+.signoff-awards a:hover { color: var(--color-pink); }
+/* back to the list, above the slab */
+.back-link { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 14px; font-weight: 900; font-size: var(--fs-sm); color: var(--ink); }
+.back-link:hover { color: var(--color-pink); }
+.back-link svg { width: 16px; height: 16px; }
+/* in-game shots between paragraphs, framed like the art at the top */
+.review-shot { margin: 26px 0; }
+.shot-img { display: block; aspect-ratio: 16 / 9; border: 3px solid var(--ink); border-radius: var(--r-md); box-shadow: var(--shadow-soft); background: var(--tier); }
+/* the reviews before and after this one, by date */
+.review-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 40px; padding-top: 22px; border-top: 2px dashed color-mix(in srgb, var(--ink) 22%, transparent); }
+.review-nav a { display: grid; gap: 2px; color: var(--ink); }
+.review-nav a:hover b { color: var(--color-pink); }
+.review-nav .is-newer { grid-column: 2; text-align: right; }
+.review-nav small { display: inline-flex; align-items: center; gap: 6px; font: 700 var(--fs-sm) "Barlow Condensed", sans-serif; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--color-chestnut-brown); }
+.review-nav .is-newer small { justify-content: flex-end; }
+.review-nav small svg { width: 15px; height: 15px; }
+.review-nav b { font-size: var(--fs-md); font-weight: 900; line-height: 1.3; }
 
 
 @media (max-width: 639px) {
   /* phones: the grade becomes a strip across the top of the label */
   .slab-label { grid-template-columns: 1fr; }
-  .slab-grade { order: -1; grid-auto-flow: column; justify-content: start; gap: 12px; min-width: 0; padding: 10px 16px; border-left: 0; border-bottom: 3px solid var(--ink); }
+  .slab-grade { order: -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: start; gap: 4px 12px; min-width: 0; padding: 10px 16px; border-left: 0; border-bottom: 3px solid var(--ink); }
   .slab-grade b { font-size: 2.6rem; }
   .slab-main { padding: 14px 16px 16px; }
   .slab-facts { grid-template-columns: 1fr 1fr; }
   .ledger { grid-template-columns: 1fr; gap: 22px; }
-  /* the verdict's grade box stacks the number over the tier name, so long tier names stay on one line */
-  .ledger-say { padding: 8px 12px; }
-  .ledger-say b { font-size: clamp(1.05rem, 5.8vw, var(--fs-xl)); }
-  .ledger-grade { flex-direction: column; justify-content: center; gap: 2px; padding: 6px 9px; }
-  .ledger-grade b { font-size: 2.4rem; }
-  .ledger-grade small { font-size: var(--fs-md); white-space: normal; text-align: center; line-height: 1.1; }
-  .ledger-grade { flex: 0 1 auto; min-width: 0; max-width: 44%; }
-  .ledger-say { min-width: 0; }
   /* related reviews: a row of cards you swipe through */
   .related .card-row { display: grid; grid-auto-flow: column; grid-auto-columns: 68vw; grid-template-columns: none; justify-content: start; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; gap: 14px; padding-bottom: 6px; }
   .card-row::-webkit-scrollbar { display: none; }
