@@ -16,10 +16,10 @@ const tiers = [
 
 const principles = [
   { title: "I finish the game", body: "Every review is based on a credits-rolling playthrough. I finish almost everything I play." },
-  { title: "Scores are a range not a ranking", body: "An 8 and a 9 tell you something. The difference between two 8s tells you nothing." },
+  { title: "Scores are a range, not a ranking", body: "An 8 and a 9 tell you something. The difference between two 8s tells you nothing." },
   { title: "I review the game I played", body: "Bugs at launch count. Day one patches I had access to also count." },
-  { title: "Ignore the crowd", body: "I do not adjust scores to match others. If I disliked a beloved game I will tell you exactly why." },
-  { title: "Genre over hype", body: "A great RPG and a great FPS are not competing for the same score." },
+  { title: "I ignore the crowd", body: "I do not adjust scores to match others. If I disliked a beloved game I will tell you exactly why." },
+  { title: "I judge a game against its genre", body: "A great RPG and a great FPS are not competing for the same score." },
   { title: "The tier is the verdict", body: "The score rates the game. The tier says whether I think you should play it, which is why a 5 can still land in F." },
 ];
 
@@ -28,8 +28,7 @@ export default function Guidelines() {
   return (
     <div>
       <PageHead title="Guidelines">
-        A score tells you how good the game is. The tier tells you whether I think you should play it. Each tier below
-        carries a short note on what that ranking means to me. Spot a tier on a review and look it up here.
+        A score tells you how good the game is. The tier tells you whether I think you should play it.
       </PageHead>
 
       <section className="yig-block">

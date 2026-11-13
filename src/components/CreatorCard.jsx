@@ -58,7 +58,7 @@ export function CreatorCard({ reviews = [], loading = false, className = "" }) {
           <VCardFace
             {...shared}
             stats="Game reviewer · Streamer"
-            body="I finish every game before I review it. Dislikes gacha, ignores hype, never gives up."
+            body="Plays a lot of Sonic, Mario and Pokemon. Not a gacha fan."
             pills={[`Reviews: ${stats ? stats.total : wait}`, `Avg: ${stats ? stats.average : wait}`]}
             plate="Creator"
           />

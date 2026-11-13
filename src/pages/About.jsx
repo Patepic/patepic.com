@@ -122,7 +122,7 @@ export default function About() {
             Hey, I'm {creator.name}! Every game I finish becomes a card in my collection. I started reviewing because I kept
             seeing games judged off a few hours, or off whatever the internet was saying that week, and I wanted a place that
             gives each game a fair shot. So I play every one start to finish, usually live on stream so you can hang out with
-            me along the way, and only then does it get a score and a tier. No early calls, and no bending to hype.
+            me along the way, and only then does it get a score and a tier.
           </p>
           <p>
             I'm nonbinary, and I identify as both bi and pan. I've called myself bi for a long time, and pan fits too, since

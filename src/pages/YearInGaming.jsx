@@ -186,7 +186,8 @@ function ByTheNumbers({ data }) {
     { label: "Highest rated", value: game(data.highestRated) },
     { label: "Lowest rated", value: game(data.lowestRated) },
     { label: "Biggest surprise", value: game(data.biggestSurprise) },
-    { label: "Most reviewed franchise", value: data.mostReviewedFranchise },
+    // the series section below already names it when there is one
+    { label: "Most reviewed franchise", value: data.seriesMarathons.length ? null : data.mostReviewedFranchise },
     { label: "Genres played", value: data.totalGenresPlayed },
   ].filter((s) => s.value !== null && s.value !== undefined && s.value !== "");
   return (

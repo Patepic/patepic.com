@@ -35,9 +35,9 @@ function MissingCard() {
             element={ELEMENTS.glitch}
             score="?"
             title="Missing Card"
-            stats="Error · Not in the set"
+            stats="404"
             body="This card was never printed."
-            pills={["Found: 0", "Lost: 1"]}
+            pills={["Pros: 0", "Cons: 0"]}
             year={new Date().getFullYear()}
             plate="404 · Not found"
           />

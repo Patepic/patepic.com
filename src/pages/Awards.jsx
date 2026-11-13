@@ -40,9 +40,9 @@ export default function Awards() {
       <div className="flipin d3">
         <YearPicker year={year} years={years} onChange={setYear} label="Awards year" />
       </div>
-      <p className="ysub">
-        {loading ? "…" : `${games.length} ${games.length === 1 ? "game" : "games"} · ${badgeCount} ${badgeCount === 1 ? "badge" : "badges"}`}
-      </p>
+      {!loading && games.length > 0 && (
+        <p className="ysub">{`${games.length} ${games.length === 1 ? "game" : "games"} · ${badgeCount} ${badgeCount === 1 ? "badge" : "badges"}`}</p>
+      )}
 
       {/* this year's page counts down to its awards from January 1 */}
       {year === CURRENT_YEAR && <AwardsCountdown className="mt-8" />}
