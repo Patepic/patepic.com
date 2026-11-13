@@ -14,7 +14,6 @@ import { usePageTitle } from "../hooks/usePageTitle";
 
 const PROFILE = [
   { label: "Birthday", value: "October 24" },
-  { label: "Debut", value: "TBD" },
   { label: "Height", value: "169 cm" },
   { label: "Based in", value: "Eastern United States" },
   { label: "Oshi mark", value: "🎴🌸🐶" },
@@ -155,9 +154,9 @@ export default function About() {
           <div className="about-panel flipin d6">
             <h2 className="ph logo-type">Likes and dislikes</h2>
             <div className="likes">
-              <span className="lbl">♥ Likes</span>
+              <span className="lbl">Likes</span>
               <div>{LIKES.map((l) => <span key={l} className="like">{l}</span>)}</div>
-              <span className="lbl">✕ Dislikes</span>
+              <span className="lbl">Dislikes</span>
               <div>{DISLIKES.map((d) => <span key={d} className="dislike">{d}</span>)}</div>
             </div>
           </div>

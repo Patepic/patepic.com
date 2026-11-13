@@ -125,7 +125,8 @@ export function VCardFace({ element: el, score, diamond = false, full = false, p
               {body && <Sparkle x={470} y={640} s={0.6} fill="rgba(255,255,255,.25)" />}
               {/* the art's thin silver frame, tucked under the top bar */}
               <rect x="49" y="74" width="482" height={artEnd + 4 - 74} rx="6" fill={url("silver")} />
-              <rect x="53" y={ART_Y} width="474" height={artEnd - ART_Y} fill={c2} clipPath={url("art")} />
+              {/* a plain card has text over its art window, so the window stays silver rather than showing a strip of colour */}
+              <rect x="53" y={ART_Y} width="474" height={artEnd - ART_Y} fill={plain ? url("silver") : c2} clipPath={url("art")} />
               {cover && <image href={cover} x="53" y={ART_Y} width="474" height={artEnd - ART_Y} preserveAspectRatio={fit} clipPath={url("art")} />}
             </>
           )}

@@ -64,7 +64,7 @@ export default function Home() {
       ) : (
         <>
           <section className="section" data-testid="featured-review">
-            <SectionHeading sub="My top pick right now.">Featured</SectionHeading>
+            <SectionHeading>Featured</SectionHeading>
             {loading ? (
               <div className="skel h-[380px]" aria-label="Loading the featured review" />
             ) : featured ? (
@@ -85,7 +85,7 @@ export default function Home() {
           </section>
 
           <section className="section">
-            <SectionHeading sub="Five random review cards, and the last one's always the rarest.">Open a Pack</SectionHeading>
+            <SectionHeading>Open a Pack</SectionHeading>
             <PackOpener reviews={reviews}>
               {(open) => (
                 <div className="pack-promo">

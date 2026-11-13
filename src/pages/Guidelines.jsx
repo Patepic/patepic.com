@@ -1,4 +1,4 @@
-import { SectionHeading, TextBox, PaperButton, PageHead } from "../components/paper";
+import { SectionHeading, PaperButton, PageHead } from "../components/paper";
 import { getTierColor } from "../lib/tier";
 import { getElement, ElementBadge } from "../lib/elements";
 import { usePageTitle } from "../hooks/usePageTitle";
@@ -67,10 +67,7 @@ export default function Guidelines() {
         </ol>
       </section>
 
-      <TextBox className="quote">
-        &ldquo;The score gets you in the door. The review tells you if you should stay.&rdquo;
-      </TextBox>
-      <div className="btnrow">
+      <div className="btnrow is-spaced">
         <PaperButton to="/tier-list">See the tier list</PaperButton>
         <PaperButton to="/reviews" alt>Browse reviews</PaperButton>
       </div>

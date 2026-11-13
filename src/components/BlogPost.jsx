@@ -45,7 +45,7 @@ export function BlogPost({ review }) {
             {details && <span>{details}</span>}
           </div>
           {opening && <p>{opening}</p>}
-          <Link to={href} className="more">Read more ▸</Link>
+          <Link to={href} className="more">Read more</Link>
         </div>
       </div>
     </article>

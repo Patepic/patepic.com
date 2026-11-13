@@ -189,8 +189,8 @@ export default function Reviews() {
             <SelectTrigger aria-label="Verdict" className="field select"><SelectValue /></SelectTrigger>
             <SelectContent className="select-menu">
               <SelectItem value="all">All verdicts</SelectItem>
-              <SelectItem value="recommended">✓ Recommended</SelectItem>
-              <SelectItem value="avoid">✕ Avoid</SelectItem>
+              <SelectItem value="recommended">Recommended</SelectItem>
+              <SelectItem value="avoid">Avoid</SelectItem>
             </SelectContent>
           </Select>
           <Select value={selectedGenres[0] ?? "all"} onValueChange={(v) => setSelectedGenres(v === "all" ? [] : [v])}>

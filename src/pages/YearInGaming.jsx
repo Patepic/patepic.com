@@ -89,7 +89,7 @@ export default function YearInGaming() {
 
       {highlights.length > 0 && (
         <section className="section yig-block">
-          <SectionHeading sub="Highlights from my year.">My year in gaming</SectionHeading>
+          <SectionHeading>My year in gaming</SectionHeading>
           <div className="talk">
             {highlights.map((h) => (
               <TextBox key={h.key} name={h.title} className="say" style={{ background: h.color }}>
@@ -190,7 +190,7 @@ function ByTheNumbers({ data }) {
   ].filter((s) => s.value !== null && s.value !== undefined && s.value !== "");
   return (
     <section className="section yig-block">
-      <SectionHeading sub="My year, tallied up.">By the Numbers</SectionHeading>
+      <SectionHeading>By the Numbers</SectionHeading>
       <div className="statcard">
         <div className="statcard-big">
           {headline.map(({ label, value }) => (

@@ -6,7 +6,7 @@ import { TextBox, PaperButton, PageHead } from "../components/paper";
 import { WatchLinks } from "../components/WatchLinks";
 import { usePageTitle } from "../hooks/usePageTitle";
 
-const MAX_MESSAGE = 200;
+const MAX_MESSAGE = 2000;
 const EMAIL = "contact@patepic.com";
 const EMPTY = { name: "", email: "", subject: "", message: "" };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -95,12 +95,12 @@ export default function Contact() {
             </label>
             <label>
               <span>Message <em className={charsOver ? "is-over" : undefined}>{form.message.length} / {MAX_MESSAGE}</em></span>
-              <textarea className="in" rows={6} value={form.message} onChange={(e) => update("message", e.target.value)} placeholder="What would you like to discuss?" />
+              <textarea className="in" rows={6} value={form.message} onChange={(e) => update("message", e.target.value)} placeholder="Your message" />
               {error("message")}
             </label>
             <div className="letter-foot">
               <small>All fields are required.</small>
-              <button type="submit" className="btn" disabled={loading || !allFilled}>{loading ? "Sending…" : "Send message ✉"}</button>
+              <button type="submit" className="btn" disabled={loading || !allFilled}>{loading ? "Sending…" : "Send message"}</button>
             </div>
           </form>
         )}
@@ -111,7 +111,6 @@ export default function Contact() {
             <dl className="direct">
               <div><dt>Email</dt><dd><a href={`mailto:${EMAIL}`} className="link break-all">{EMAIL}</a></dd></div>
               <div><dt>Reply time</dt><dd>Usually within a week</dd></div>
-              <div><dt>Best for</dt><dd>Sponsorships, review requests, collaborations</dd></div>
             </dl>
           </div>
           <WatchLinks className="flipin d6" />

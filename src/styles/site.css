@@ -347,6 +347,7 @@ button.tab { cursor: pointer; }
 .btn.is-alt { background: var(--color-sky); }
 .btn:hover, .btn:focus-visible { translate: 0 -3px; }
 .btnrow { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+.btnrow.is-spaced { margin-top: 44px; }
 
 /* small square paper labels (tags) */
 .tag { padding: 2px 8px; border: 2px solid var(--ink); border-radius: var(--r-sm); background: var(--paper); color: var(--ink); font: 800 var(--fs-xs) "Nunito", sans-serif; box-shadow: var(--shadow-sm); }
@@ -859,7 +860,6 @@ textarea.in { resize: vertical; min-height: 120px; }
 .rule h3 { margin: 2px 0 0; font-size: var(--fs-md); font-weight: 900; }
 .rule p { margin: 4px 0 0; font-size: var(--fs-sm); font-weight: 600; line-height: 1.5; }
 
-.box.quote { max-width: 620px; margin: 56px auto 0; padding: 26px 24px 28px; text-align: center; font-size: var(--fs-xl); font-weight: 900; line-height: 1.45; }
 
 @media (max-width: 767px) {
   .key { grid-template-columns: 1fr; }

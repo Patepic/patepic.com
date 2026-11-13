@@ -36,7 +36,7 @@ function MissingCard() {
             score="?"
             title="Missing Card"
             stats="Error · Not in the set"
-            body="This card isn't in the set. The page doesn't exist or it moved."
+            body="This card was never printed."
             pills={["Found: 0", "Lost: 1"]}
             year={new Date().getFullYear()}
             plate="404 · Not found"
@@ -56,7 +56,7 @@ export default function NotFound() {
       <MissingCard />
       <SectionHeading as="h1" className="notfound-title flipin d3">Page not found</SectionHeading>
       <TextBox className="notfound-box flipin d4">
-        Hmm, this card isn't in the deck. The page doesn't exist or it moved.
+        This page doesn't exist, or it moved.
       </TextBox>
       <div className="btnrow flipin d5">
         <PaperButton to="/">Back to home</PaperButton>

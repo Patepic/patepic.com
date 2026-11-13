@@ -221,7 +221,7 @@ export const Footer = () => (
       </button>
     </div>
     <div className="bigname logo-type">{creator.name.toUpperCase()}</div>
-    <p className="copy">copyright © {new Date().getFullYear()} {creator.name} · contact@patepic.com</p>
+    <p className="copy">© {new Date().getFullYear()} {creator.name} · contact@patepic.com</p>
   </footer>
 );
 
