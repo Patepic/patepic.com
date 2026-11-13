@@ -15,7 +15,7 @@ import { AWARD_NAMES, awardBadge, normalizeAwards } from "@/lib/awards";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { heroArt } from "@/lib/igdb";
 import { CONTENT_TYPES } from "@/lib/contentType";
-import { readMinutes } from "@/lib/utils";
+import { readMinutes, wordCount } from "@/lib/utils";
 import { useUnsavedWarning } from "./useUnsavedWarning";
 
 const blank = {
@@ -344,7 +344,7 @@ function ReviewEditor({ review, allReviews, onClose, onSaved }) {
             cardImage={form.card_image}
             heroImage={form.hero_image}
             gallery={form.gallery || []}
-            autoGallery={readMinutes(form.body) >= 5}
+            minutes={form.body.trim() ? readMinutes(form.body) : 0}
             onChange={(patch) => setForm((f) => ({ ...f, ...patch }))}
           />
         </section>
@@ -355,7 +355,11 @@ function ReviewEditor({ review, allReviews, onClose, onSaved }) {
         <Field label="Summary * (shown in the My verdict text box)" value={form.summary} onChange={(v) => set("summary", v)} />
         <div className="md-split">
           <label className="alabel">
-            Review body (Markdown) *
+            <span>
+              Review body (Markdown) *
+              {/* the same count the review page shows, so it's clear whether screenshots are worth adding */}
+              {form.body.trim() && <span className="read-meta"> · {readMinutes(form.body)} min read · {wordCount(form.body).toLocaleString()} words</span>}
+            </span>
             <textarea className="in code" rows={18} value={form.body} onChange={(e) => set("body", e.target.value)} placeholder="Write your review here." />
           </label>
           <div>

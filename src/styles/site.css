@@ -989,6 +989,7 @@ textarea.in { resize: vertical; min-height: 120px; }
 .md-split > label { grid-template-rows: auto 1fr; }
 .md-split > label textarea { height: 100%; min-height: 420px; resize: vertical; }
 .md-split > div > .alabel { margin-top: 0; }
+.read-meta { font-weight: 700; letter-spacing: 0; text-transform: none; color: color-mix(in srgb, var(--ink) 63%, transparent); }
 
 /* bigger card layouts for the wide cards */
 

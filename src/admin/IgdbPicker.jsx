@@ -8,7 +8,7 @@ import { igdbImage } from "@/lib/igdb";
  * Finds the game on IGDB and picks its two images: the box art for the cards and a wide artwork or screenshot for
  * the review page. Saves IGDB ids only; the site builds the image URLs at the size each place needs.
  */
-export function IgdbPicker({ title, igdbId, cardImage, heroImage, gallery, autoGallery, onChange }) {
+export function IgdbPicker({ title, igdbId, cardImage, heroImage, gallery, minutes, onChange }) {
   // starts as the review's title and follows it until edited
   const [query, setQuery] = useState(null);
   const [results, setResults] = useState(null);
@@ -41,7 +41,7 @@ export function IgdbPicker({ title, igdbId, cardImage, heroImage, gallery, autoG
       setGame(picked);
       // the API's pick: wide key art, else an in-game shot; the box art itself is the last resort
       // reviews of 5 minutes or more get two shots picked for them; shorter ones only get the ones chosen here
-      onChange({ igdb_id: picked.id, card_image: picked.cover, hero_image: picked.hero, gallery: autoGallery ? picked.gallery : [] });
+      onChange({ igdb_id: picked.id, card_image: picked.cover, hero_image: picked.hero, gallery: minutes >= 5 ? picked.gallery : [] });
     } catch (e) {
       toast.error(errorMessage(e));
     }
@@ -112,7 +112,14 @@ export function IgdbPicker({ title, igdbId, cardImage, heroImage, gallery, autoG
                 </li>
               ))}
             </ul>
-            <span className="alabel">Screenshots in the review text · up to 2, in the order you pick them</span>
+            <span className="alabel">Review screenshots · pick up to 2</span>
+            {gallery.length === 0 && (
+              <p className="empty-note">
+                {!minutes ? "No review text yet. At 5+ minutes, picking the game adds two screenshots for you."
+                  : minutes < 5 ? `Short review (${minutes} min), so screenshots are up to you.`
+                  : `Reads ${minutes} min, no screenshots yet.`}
+              </p>
+            )}
             <ul className="igdb-strip">
               {wide.map(({ id, kind }) => (
                 <li key={id}>
