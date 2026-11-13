@@ -658,7 +658,7 @@ button.tab { cursor: pointer; }
 .yig-block { margin-top: 44px; }
 
 /* Game of the Year: a pink spotlight panel */
-.goty { position: relative; display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 30px; align-items: center; margin-top: 14px; padding: 24px; border: 3px solid var(--ink); border-radius: var(--r-lg); background: radial-gradient(ellipse at 22% 40%, #fff6 0 30%, #0000 60%), linear-gradient(#ffe1ec, var(--color-blush)); box-shadow: var(--shadow-soft); }
+.goty { position: relative; display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 30px; align-items: center; margin-top: 14px; }
 .crown { display: inline-block; padding: 4px 12px; border: 3px solid var(--ink); border-radius: var(--r-sm); background: var(--color-mango-yellow); rotate: -3deg; box-shadow: var(--shadow-hard); font-family: var(--font-display); font-size: var(--fs-sm); letter-spacing: var(--ls-display); }
 .goty h3 { margin: 14px 0 12px; font-size: var(--fs-2xl); font-weight: 900; line-height: 1.1; }
 .goty-facts { display: grid; grid-template-columns: repeat(3, auto); gap: 8px 22px; justify-content: start; margin: 0; font-size: var(--fs-sm); }
@@ -670,16 +670,14 @@ button.tab { cursor: pointer; }
 /* By the Numbers: nine icon stickers, no hover */
 
 /* The Journey: months as stops on a dashed path */
-.marathon { margin: 14px 0 18px; padding: 12px 16px 16px; border: 3px solid var(--ink); border-radius: var(--r-md); background: #e7dcfb; box-shadow: var(--shadow-soft); }
-.marathon h3 { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; font-size: var(--fs-md); font-weight: 900; }
+/* a series I finished 5+ games of this year starts at a divider like the months below it, in yellow so it stands out */
+.marathon { --divider: color-mix(in srgb, var(--color-mango-yellow) 75%, var(--color-cream-yellow)); position: relative; margin: 60px 0 0; padding-top: 22px; border-top: 4px solid var(--divider); }
 .marathon-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 18px; }
-.path { position: relative; display: grid; gap: 26px; margin: 18px 0 0; padding: 0 0 0 46px; list-style: none; }
-.path::before { content: ""; position: absolute; left: 12px; top: 8px; bottom: 8px; border-left: 4px dashed color-mix(in srgb, var(--ink) 40%, transparent); }
-/* the dot's centre sits on the dashed line: line centre 14px, dot 24px wide */
-.month { position: relative; }
-.month::before { content: ""; position: absolute; left: -44px; top: 0; box-sizing: border-box; width: 24px; height: 24px; border: 3px solid var(--ink); border-radius: 50%; background: var(--color-pink); }
-.month h3 { margin: 0 0 16px; font-weight: 900; font-size: var(--fs-md); }
-.month h3 span { font-weight: 700; font-size: var(--fs-xs); color: color-mix(in srgb, var(--ink) 63%, transparent); }
+/* each month starts at a divider, like the ones in a card storage box: its name on a tab the shape and colour of the nav tabs */
+.path { display: grid; gap: 58px; margin: 60px 0 0; padding: 0; list-style: none; }
+.month { --divider: color-mix(in srgb, var(--color-cream-yellow) 78%, var(--stage)); position: relative; padding-top: 22px; border-top: 4px solid var(--divider); }
+.month h3, .marathon h3 { position: absolute; left: 0; bottom: 100%; display: inline-flex; align-items: center; gap: 10px; margin: 0; padding: 7px 16px 5px; border-radius: var(--r-md) var(--r-md) 0 0; background: var(--divider); font-family: var(--font-display); font-weight: 400; font-size: var(--fs-md); letter-spacing: var(--ls-display); color: var(--ink); }
+.month h3 small, .marathon h3 small { font-family: "Nunito", sans-serif; font-weight: 800; font-size: var(--fs-xs); letter-spacing: 0; color: color-mix(in srgb, var(--ink) 70%, transparent); }
 .month-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 18px; }
 
 /* My year in gaming: alternating TTYD text boxes, each its own pastel */
@@ -716,11 +714,6 @@ button.tab { cursor: pointer; }
   .month-cards, .marathon-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .say { max-width: 100%; }
 }
-@media (max-width: 479px) {
-  .path { padding-left: 38px; }
-  .month::before { left: -36px; }
-}
-
 /* ---------- About ---------- */
 .about-intro { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 34px; align-items: center; margin-top: 26px; }
 /* the model breaks out of a gold full art panel, with three game cards fanned behind like a hand */

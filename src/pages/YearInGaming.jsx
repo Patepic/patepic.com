@@ -82,6 +82,7 @@ export default function YearInGaming() {
         <>
           <GameOfTheYear data={data} />
           <ByTheNumbers data={data} />
+          <MostPlayedSeries data={data} />
           <TheJourney data={data} />
         </>
       )}
@@ -205,28 +206,39 @@ function ByTheNumbers({ data }) {
   );
 }
 
-function TheJourney({ data }) {
-  const months = Object.entries(data.monthlyGames || {}).sort(([a], [b]) => a.localeCompare(b)).filter(([, m]) => m.games?.length);
-  if (!months.length) return null;
+/** Series I finished five or more games of this year, each at its own divider with all its cards. */
+function MostPlayedSeries({ data }) {
+  if (!data.seriesMarathons.length) return null;
   return (
     <section className="section yig-block">
-      <SectionHeading>The Journey</SectionHeading>
+      <SectionHeading>Most played series</SectionHeading>
       {data.seriesMarathons.map(({ series, count, games }) => (
         <div key={series} className="marathon">
           <h3>
             <Flag className="w-5 h-5" aria-hidden="true" />
-            {series} marathon
-            <span className="count-badge">{count} games</span>
+            {series}
+            <small>{count} games</small>
           </h3>
           <div className="marathon-cards">
             {games.map((g) => <ReviewCard key={g.slug} review={g} />)}
           </div>
         </div>
       ))}
+    </section>
+  );
+}
+
+/** The year month by month, each month at its own divider. */
+function TheJourney({ data }) {
+  const months = Object.entries(data.monthlyGames || {}).sort(([a], [b]) => a.localeCompare(b)).filter(([, m]) => m.games?.length);
+  if (!months.length) return null;
+  return (
+    <section className="section yig-block">
+      <SectionHeading>The Journey</SectionHeading>
       <ol className="path">
         {months.map(([key, m]) => (
           <li key={key} className="month">
-            <h3>{m.monthName} <span>· {m.games.length} {m.games.length === 1 ? "game" : "games"}</span></h3>
+            <h3>{m.monthName} <small>{m.games.length} {m.games.length === 1 ? "game" : "games"}</small></h3>
             <div className="month-cards">
               {m.games.map((g) => <ReviewCard key={g.slug} review={g} />)}
             </div>
