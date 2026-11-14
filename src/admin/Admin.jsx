@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { fetchReviews, adminCreateReview, adminUpdateReview, adminDeleteReview, errorMessage } from "./api";
 import { IgdbPicker } from "./IgdbPicker";
+import { WritingFlags } from "./WritingFlags";
 import { AWARDS_START_YEAR, getYearFromDate } from "@/lib/year";
 import { getTier, getTierColor } from "@/lib/tier";
 import { AWARD_NAMES, awardBadge, normalizeAwards } from "@/lib/awards";
@@ -353,6 +354,7 @@ function ReviewEditor({ review, allReviews, onClose, onSaved }) {
       <section className="admin-panel mt-4">
         <h2 className="aph">Summary and review</h2>
         <Field label="Summary * (shown in the My verdict text box)" value={form.summary} onChange={(v) => set("summary", v)} />
+        <WritingFlags text={form.summary} summary onFix={(v) => set("summary", v)} />
         <div className="md-split">
           <label className="alabel">
             <span>
@@ -361,6 +363,7 @@ function ReviewEditor({ review, allReviews, onClose, onSaved }) {
               {form.body.trim() && <span className="read-meta"> · {readMinutes(form.body)} min read · {wordCount(form.body).toLocaleString()} words</span>}
             </span>
             <textarea className="in code" rows={18} value={form.body} onChange={(e) => set("body", e.target.value)} placeholder="Write your review here." />
+            <WritingFlags text={form.body} onFix={(v) => set("body", v)} />
           </label>
           <div>
             <span className="alabel">Preview</span>
