@@ -4,23 +4,23 @@ import { getElement, ElementBadge } from "../lib/elements";
 import { usePageTitle } from "../hooks/usePageTitle";
 
 const tiers = [
-  { tier: "★", label: "Favorite", desc: "Personal favorite. Not always the best, but the one that stuck with me the most." },
-  { tier: "S+", label: "Masterpiece", desc: "Everything I expected and more. A flawless experience that I can't stop thinking about." },
-  { tier: "S", label: "Elite", desc: "Exceptional from beginning to end. A few minor flaws exist, but they never get in the way." },
-  { tier: "A", label: "Excellent", desc: "Easy to recommend. Consistently engaging with only a handful of flaws." },
-  { tier: "B", label: "Great", desc: "A strong experience that delivers on its promises. Some noticeable flaws hold it back." },
-  { tier: "C", label: "Above Average", desc: "Moments of brilliance surrounded by too much filler." },
-  { tier: "D", label: "Below Average", desc: "The vision was there. Almost nothing else was." },
-  { tier: "F", label: "Avoid", desc: "Either scored 3 or below, or a game I can't recommend regardless of the score." },
+  { tier: "★", label: "Favorite", desc: "My personal favorites. Not always the best games, but the ones that stuck with me most." },
+  { tier: "S+", label: "Masterpiece", desc: "As good as it gets for me. I'd change almost nothing, and I still think about it." },
+  { tier: "S", label: "Elite", desc: "Great from start to end. It has a few small flaws, but they never got in my way." },
+  { tier: "A", label: "Excellent", desc: "Easy to recommend. It has a few flaws, but I had fun almost the whole time." },
+  { tier: "B", label: "Great", desc: "Worth playing, but it has some flaws I couldn't ignore." },
+  { tier: "C", label: "Above Average", desc: "Some really good parts, with too much filler around them." },
+  { tier: "D", label: "Below Average", desc: "It had some good ideas, but not much else worked." },
+  { tier: "F", label: "Avoid", desc: "Scored 3 or below, or a game I wouldn't recommend no matter the score." },
 ];
 
 const principles = [
-  { title: "I finish the game", body: "Every review is based on a credits-rolling playthrough. I finish almost everything I play." },
-  { title: "Scores are a range, not a ranking", body: "An 8 and a 9 tell you something. The difference between two 8s tells you nothing." },
-  { title: "I review the game I played", body: "Bugs at launch count. Day one patches I had access to also count." },
-  { title: "I ignore the crowd", body: "I do not adjust scores to match others. If I disliked a beloved game I will tell you exactly why." },
-  { title: "I judge a game against its genre", body: "A great RPG and a great FPS are not competing for the same score." },
-  { title: "The tier is the verdict", body: "The score rates the game. The tier says whether I think you should play it, which is why a 5 can still land in F." },
+  { title: "I finish the game", body: "Every review comes after I finish the game. I finish almost everything I play." },
+  { title: "Scores aren't a ranking", body: "Two games with the same score aren't ranked against each other. An 8 is just an 8." },
+  { title: "I review the game I played", body: "Bugs I ran into count, and so do the patches I had when I played." },
+  { title: "My score is my own", body: "I don't change scores to match anyone else. If I didn't like a game people love, I'll tell you why." },
+  { title: "I judge a game against its genre", body: "I compare an RPG to other RPGs, not to shooters." },
+  { title: "The tier is what matters", body: "The score rates the game. The tier says if I think you should play it, which is why a 5 can still end up in F." },
 ];
 
 export default function Guidelines() {
@@ -28,7 +28,7 @@ export default function Guidelines() {
   return (
     <div>
       <PageHead title="Guidelines">
-        A score tells you how good the game is. The tier tells you whether I think you should play it.
+        The score is how good I think a game is. The tier is whether I think you should play it.
       </PageHead>
 
       <section className="yig-block">

@@ -2,14 +2,15 @@ import { useEffect, useState, useRef, useMemo } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { toast } from "sonner";
-import { ArrowUpRight, Image as ImageIcon, Pencil, Plus, Search, Trash2, X as XIcon } from "lucide-react";
+import { ArrowUpRight, Image as ImageIcon, Pencil, Plus, Search, Trash2, Wand2, X as XIcon } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { fetchReviews, adminCreateReview, adminUpdateReview, adminDeleteReview, errorMessage } from "./api";
+import { fetchReviews, adminCreateReview, adminUpdateReview, adminDeleteReview, refreshSite, errorMessage } from "./api";
 import { IgdbPicker } from "./IgdbPicker";
 import { WritingFlags } from "./WritingFlags";
+import { trimFiller } from "@/lib/writingFlags";
 import { AWARDS_START_YEAR, getYearFromDate } from "@/lib/year";
 import { getTier, getTierColor } from "@/lib/tier";
 import { AWARD_NAMES, awardBadge, normalizeAwards } from "@/lib/awards";
@@ -99,6 +100,41 @@ export default function Admin() {
     }
   };
 
+  // what Fix filler would change in each review's summary and body
+  const filler = useMemo(
+    () =>
+      reviews
+        .map((r) => {
+          const patch = {};
+          if (trimFiller(r.body || "") !== (r.body || "")) patch.body = trimFiller(r.body);
+          if (trimFiller(r.summary || "") !== (r.summary || "")) patch.summary = trimFiller(r.summary);
+          return Object.keys(patch).length ? { slug: r.slug, patch } : null;
+        })
+        .filter(Boolean),
+    [reviews],
+  );
+  const [fixing, setFixing] = useState(false);
+
+  // one save at a time without updating the live site each time, then a single update at the end
+  const fixAll = async () => {
+    if (!window.confirm(`Fix filler in ${filler.length} reviews? This saves them straight away.`)) return;
+    setFixing(true);
+    let saved = 0;
+    try {
+      for (const { slug, patch } of filler) {
+        await adminUpdateReview(slug, patch, { refresh: false });
+        saved += 1;
+      }
+      toast.success(`Fixed filler in ${saved} reviews.`);
+    } catch (e) {
+      toast.error(`Saved ${saved}, then: ${errorMessage(e)}`);
+    } finally {
+      if (saved) await refreshSite();
+      setFixing(false);
+      load();
+    }
+  };
+
   const cycle = (order) => setSort((s) => (s === order[0] ? order[1] : s === order[1] ? "none" : order[0]));
 
   if (editing) {
@@ -112,7 +148,14 @@ export default function Admin() {
           <h1 className="h logo-type text-left">Reviews</h1>
           <p className="sub text-left !mb-0">{loading ? "Loading…" : `${reviews.length} reviews in the database.`}</p>
         </div>
-        <button type="button" className="btn" onClick={() => setEditing({ ...blank })}>+ New review</button>
+        <span className="flex gap-3">
+          {filler.length > 0 && (
+            <button type="button" className="btn is-alt inline-flex items-center gap-1.5" onClick={fixAll} disabled={fixing}>
+              <Wand2 className="w-4 h-4" aria-hidden="true" />{fixing ? "Fixing…" : `Fix filler in ${filler.length} reviews`}
+            </button>
+          )}
+          <button type="button" className="btn" onClick={() => setEditing({ ...blank })}>+ New review</button>
+        </span>
       </div>
 
       <label className="field search w-full mt-4">

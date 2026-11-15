@@ -21,7 +21,7 @@ export const fetchReviews = async (params = {}) => {
  * After a change, tells patepic.com's worker to update the saved copy visitors read. Only on the live site:
  * locally there's no worker. A failed update isn't a failed save, so it only warns; the daily refresh catches up.
  */
-const refreshSite = async (year) => {
+export const refreshSite = async (year) => {
   if (!window.location.hostname.endsWith("patepic.com")) return;
   try {
     const res = await fetch("/api/refresh", {
@@ -51,9 +51,10 @@ export const adminCreateReview = async (payload) => {
   return data;
 };
 
-export const adminUpdateReview = async (slug, payload) => {
+// a batch of saves passes refresh: false and updates the site once at the end, to stay inside Cloudflare's daily writes
+export const adminUpdateReview = async (slug, payload, { refresh = true } = {}) => {
   const { data } = await api.put(`/admin/reviews/${slug}`, payload);
-  await refreshSite();
+  if (refresh) await refreshSite();
   return data;
 };
 
