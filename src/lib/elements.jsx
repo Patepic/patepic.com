@@ -20,7 +20,7 @@ export const ELEMENTS = {
     ),
   },
   diamond: {
-    name: "Diamond", c: ["#bfe4f4", "#3f7fab", "#ffffff"], ink: "#0f2440", viewBox: "1.4 1.6 21.2 20.8",
+    name: "Diamond", c: ["#bfe4f4", "#3f7fab", "#ffffff"], ink: "#231a40", viewBox: "1.4 1.6 21.2 20.8",
     Glyph: ({ D, L }) => (
       <>
         <path fill={D} d="M6.2 4h11.6l4 5.4L12 21.2 2.2 9.4z" />
@@ -44,7 +44,7 @@ export const ELEMENTS = {
     ),
   },
   sakura: {
-    name: "Sakura", c: ["#f59ab9", "#c2457a", "#fff0f5"], ink: "#0f2440", viewBox: "3.6 3.6 17 17.4",
+    name: "Sakura", c: ["#f59ab9", "#c2457a", "#fff0f5"], ink: "#231a40", viewBox: "3.6 3.6 17 17.4",
     Glyph: ({ D, L }) => (
       <>
         <g fill={D}>{[0, 72, 144, 216, 288].map((a) => <path key={a} d={SAKURA_PETAL} transform={`rotate(${a} 12 12.4)`} />)}</g>
@@ -57,7 +57,7 @@ export const ELEMENTS = {
     ),
   },
   grass: {
-    name: "Grass", c: ["#62c24f", "#226f27", "#e4f5d9"], ink: "#0f2440", viewBox: "1.4 1.2 21.4 21.4",
+    name: "Grass", c: ["#62c24f", "#226f27", "#e4f5d9"], ink: "#231a40", viewBox: "1.4 1.2 21.4 21.4",
     Glyph: ({ D, L }) => (
       <>
         <path d="M12 21V11.4" stroke={D} strokeWidth="2.4" strokeLinecap="round" />
@@ -69,7 +69,7 @@ export const ELEMENTS = {
     ),
   },
   lightning: {
-    name: "Lightning", c: ["#f6c21c", "#c07a00", "#fff4c6"], ink: "#0f2440", viewBox: "1.4 1 21.6 22",
+    name: "Lightning", c: ["#f6c21c", "#c07a00", "#fff4c6"], ink: "#231a40", viewBox: "1.4 1 21.6 22",
     Glyph: ({ D, L }) => (
       <>
         <path fill={D} d="M15.2 1.8 6.4 13h5L8.6 22.2l9.6-12.4H13l2.2-8z" />
@@ -79,7 +79,7 @@ export const ELEMENTS = {
     ),
   },
   fire: {
-    name: "Fire", c: ["#f5832e", "#c4261e", "#fde0cf"], ink: "#0f2440", viewBox: "2.6 1.6 19.6 20",
+    name: "Fire", c: ["#f5832e", "#c4261e", "#fde0cf"], ink: "#231a40", viewBox: "2.6 1.6 19.6 20",
     Glyph: ({ D, L }) => (
       <>
         <path fill={D} d="M12 2.2c.6 2.6 2.4 3.9 3.8 5.4 1.8 1.9 2.9 4 2.9 6.6A6.7 6.7 0 0 1 12 21a6.7 6.7 0 0 1-6.7-6.8c0-2.4 1-4.3 2.6-5.8.1 1.6.8 2.8 2 3.4-.5-3.3.4-6.8 2.1-9.6z" />
@@ -114,22 +114,62 @@ const hexPoints = (r) => {
   return `${50},${50 - r} ${50 + w},${50 - r / 2} ${50 + w},${50 + r / 2} ${50},${50 + r} ${50 - w},${50 + r / 2} ${50 - w},${50 - r / 2}`;
 };
 
-/** The element hex on its own: silver rim, bronze line and a tinted orb, with the element glyph or any icon inside. */
+// a rupee is a hex stretched tall and narrow; the same shape again at a smaller size makes its centre facet
+const rupeePoints = (cx, cy, r) => {
+  const w = r * 0.62;
+  return `${cx},${cy - r} ${cx + w},${cy - r / 2} ${cx + w},${cy + r / 2} ${cx},${cy + r} ${cx - w},${cy + r / 2} ${cx - w},${cy - r / 2}`;
+};
+
+/**
+ * A faceted rupee built like the card's own trim: a dark edge, a silver rim, a thin gold line, then the gem in the
+ * element's colours with a shaded left side, a light centre facet and a glint.
+ */
+export function Rupee({ cx, cy, r, c: [c1, c2, c3], className = "", children }) {
+  const g = r * 0.8;
+  const w = g * 0.62;
+  const outer = rupeePoints(cx, cy, g).split(" ");
+  const inner = rupeePoints(cx, cy, g * 0.55).split(" ");
+  return (
+    <g className={className}>
+      <polygon points={rupeePoints(cx, cy, r)} style={{ fill: "var(--deck-ink)" }} />
+      <polygon points={rupeePoints(cx, cy, r * 0.93)} fill="#e6e9ee" />
+      <polygon points={rupeePoints(cx, cy, r * 0.85)} fill="#b4823a" />
+      <polygon points={rupeePoints(cx, cy, g)} fill={c1} />
+      <polygon points={`${cx},${cy - g} ${cx - w},${cy - g / 2} ${cx - w},${cy + g / 2} ${cx},${cy + g}`} fill={c2} opacity=".28" />
+      <polygon points={rupeePoints(cx, cy, g * 0.55)} fill={`color-mix(in srgb, ${c3} 55%, ${c1})`} />
+      <path d={outer.map((p, i) => `M${p} L${inner[i]}`).join(" ")} stroke={c3} strokeOpacity=".6" strokeWidth={r * 0.035} />
+      <polygon points={`${cx - w * 0.5},${cy - g * 0.62} ${cx - w * 0.15},${cy - g * 0.8} ${cx - w * 0.15},${cy - g * 0.52}`} fill="#fff" opacity=".7" />
+      {children}
+    </g>
+  );
+}
+
+/**
+ * An element badge. On its own it's the element's rupee with the glyph on the centre facet; with an icon inside (the
+ * About page's hobbies and watch links) it's the round-cornered hex: silver rim, bronze line and a tinted orb.
+ */
 export function ElementBadge({ element, children, className = "" }) {
   const [c1, c2, c3] = element.c;
   return (
     <span className={`el-badge ${className}`} style={{ "--el-dark": c2 }} aria-hidden="true">
-      <svg className="el-badge-hex" viewBox="0 0 100 100">
-        <defs>
-          <linearGradient id={`elb-rim-${element.name}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" /><stop offset="1" stopColor="#c8cfd9" /></linearGradient>
-          <radialGradient id={`elb-orb-${element.name}`} cx=".42" cy=".38" r=".7"><stop offset="0" stopColor={c3} /><stop offset=".55" stopColor={`color-mix(in srgb, ${c3} 70%, ${c1})`} /><stop offset="1" stopColor={`color-mix(in srgb, ${c3} 35%, ${c1})`} /></radialGradient>
-        </defs>
-        <polygon points={hexPoints(49)} fill="#0f2440" />
-        <polygon points={hexPoints(46)} fill={`url(#elb-rim-${element.name})`} />
-        <polygon points={hexPoints(41)} fill="#b4823a" />
-        <polygon points={hexPoints(38.5)} fill={`url(#elb-orb-${element.name})`} />
-        {!children && <svg x="24" y="24" width="52" height="52" viewBox={element.viewBox}><element.Glyph D={c2} L={c3} /></svg>}
-      </svg>
+      {children ? (
+        <svg className="el-badge-hex" viewBox="0 0 100 100">
+          <defs>
+            <linearGradient id={`elb-rim-${element.name}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" /><stop offset="1" stopColor="#c8cfd9" /></linearGradient>
+            <radialGradient id={`elb-orb-${element.name}`} cx=".42" cy=".38" r=".7"><stop offset="0" stopColor={c3} /><stop offset=".55" stopColor={`color-mix(in srgb, ${c3} 70%, ${c1})`} /><stop offset="1" stopColor={`color-mix(in srgb, ${c3} 35%, ${c1})`} /></radialGradient>
+          </defs>
+          <polygon points={hexPoints(49)} style={{ fill: "var(--deck-ink)" }} />
+          <polygon points={hexPoints(46)} fill={`url(#elb-rim-${element.name})`} />
+          <polygon points={hexPoints(41)} fill="#b4823a" />
+          <polygon points={hexPoints(38.5)} fill={`url(#elb-orb-${element.name})`} />
+        </svg>
+      ) : (
+        <svg className="el-badge-hex" viewBox="0 0 100 100">
+          <Rupee cx={50} cy={50} r={49} c={element.c}>
+            <svg x="37.5" y="37.5" width="25" height="25" viewBox={element.viewBox}><element.Glyph D={c2} L="#fff" /></svg>
+          </Rupee>
+        </svg>
+      )}
       {children}
     </span>
   );

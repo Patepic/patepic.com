@@ -73,27 +73,6 @@ async def search_games(q: str, limit: int = 12) -> list[dict]:
     ]
 
 
-# the site's platform names as IGDB abbreviates them
-IGDB_PLATFORMS = {
-    "3DS": "3DS", "DS": "NDS", "Game Boy": "Game Boy", "Game Boy Advance": "GBA", "Game Boy Color": "GBC",
-    "GameCube": "NGC", "N64": "N64", "PC": "PC", "Playstation": "PS1", "SNES": "SNES", "Switch": "Switch",
-    "Switch 2": "Switch 2", "Wii": "Wii", "Wii U": "WiiU",
-}
-
-
-async def match_game(title: str, platform: str = "") -> Optional[dict]:
-    """
-    The IGDB game a review is about, or None. Takes an exact name match, preferring one on the review's platform (the
-    GameCube or the Switch Thousand-Year Door), then the most rated. Failing that it drops words off the end, so DLC
-    IGDB doesn't list lands on its base game.
-    """
-    on_platform = IGDB_PLATFORMS.get(platform, platform)
-    words = title.split()
-    for drop in range(0, min(4, len(words))):
-        exact = [h for h in await search_games(" ".join(words[: len(words) - drop]), limit=50) if h["exact"]]
-        if exact:
-            return next((h for h in exact if on_platform in h["platforms"]), exact[0])
-    return None
 
 
 WIDE = 16 / 9

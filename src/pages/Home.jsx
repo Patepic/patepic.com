@@ -8,7 +8,8 @@ import { ReviewCard } from "../components/ReviewCard";
 import { CreatorCard } from "../components/CreatorCard";
 import { PackOpener, PackWrapper } from "../components/PackOpener";
 import { SectionHeading, TextBox, PaperButton, Tag, SocialStickers } from "../components/paper";
-import { BlogPost, BlogPostSkeleton } from "../components/BlogPost";
+import { BlogPost } from "../components/BlogPost";
+import { FeaturedSkeleton, PostSkeleton } from "../components/ui/skeleton";
 import { AwardsCountdown } from "../components/AwardsCountdown";
 
 // Flip on when streaming again.
@@ -66,7 +67,7 @@ export default function Home() {
           <section className="section">
             <SectionHeading>Featured</SectionHeading>
             {loading ? (
-              <div className="skel h-[380px]" aria-label="Loading the featured review" />
+              <FeaturedSkeleton />
             ) : featured ? (
               <FeaturedReview review={featured} />
             ) : (
@@ -77,8 +78,8 @@ export default function Home() {
           <section className="section">
             <SectionHeading>Latest Reviews</SectionHeading>
             {loading
-              ? Array.from({ length: 3 }, (_, i) => <BlogPostSkeleton key={i} />)
-              : latest.map((r) => <BlogPost key={r.slug} review={r} />)}
+              ? Array.from({ length: 3 }, (_, i) => <PostSkeleton key={i} />)
+              : <div className="load-in">{latest.map((r) => <BlogPost key={r.slug} review={r} />)}</div>}
             <div className="btnrow">
               <PaperButton to="/reviews" alt>All reviews</PaperButton>
             </div>
@@ -134,7 +135,7 @@ function LiveStrip({ game }) {
 function FeaturedReview({ review }) {
   const tags = reviewTags(review);
   return (
-    <div className="featured">
+    <div className="featured load-in">
       <div className="flipin d4">
         <ReviewCard review={review} size="lg" />
       </div>

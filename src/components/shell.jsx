@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { ArrowUp, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { creator } from "../data/creator";
-import { Blossom, PokerChip } from "./ui/decor";
+import { Blossom } from "./ui/decor";
 import { PackWrapper } from "./PackOpener";
 import { SocialStickers } from "./paper";
-import { ELEMENTS, ElementBadge } from "../lib/elements";
+import { ELEMENTS, ElementBadge, Rupee } from "../lib/elements";
 
 const NAV = [
   { to: "/", label: "Home" },
@@ -24,10 +24,6 @@ const PETALS = [
   { left: "68%", delay: "-5s", size: 20 },
   { left: "92%", delay: "-1.5s", size: 14 },
 ];
-
-const BANNER_ELEMENTS = ["heart", "diamond", "water", "sakura", "grass", "lightning", "fire", "glitch"];
-// how far each badge rises, so the row bows up gently in the middle
-const ARC = [0, 5, 9, 11, 11, 9, 5, 0];
 
 const navClass = (base) => ({ isActive }) => `${base}${isActive ? " is-on" : ""}`;
 
@@ -49,12 +45,6 @@ export const Banner = ({ home = false }) => {
           {creator.name.toUpperCase()}
           <small>Reviewer · Streamer · VTuber</small>
         </Link>
-        {/* the tier elements in a gentle arc, best to worst, like the energy row on a card */}
-        <div className="banner-elements flipin d2" aria-hidden="true">
-          {BANNER_ELEMENTS.map((key, i) => (
-            <span key={key} className="banner-el" style={{ translate: `0 ${-ARC[i]}px` }}><ElementBadge element={ELEMENTS[key]} /></span>
-          ))}
-        </div>
         <button type="button" className="menu-toggle" aria-expanded={open} aria-controls="menu" onClick={() => setOpen((o) => !o)}>
           {open ? <X className="w-4 h-4" aria-hidden="true" /> : <Menu className="w-4 h-4" aria-hidden="true" />}
           Menu
@@ -81,18 +71,18 @@ const SheetTabs = () => (
 
 /*
  * The stage is a card table mid-session. The top of every page has a little scene (a torn-open pack, a messy pile of
- * cards, a stack of chips), and further down a single card and a blossom repeat so long pages never go bare.
+ * cards, a few dropped rupees), and further down a single card and a blossom repeat so long pages never go bare.
  */
 const TABLE_SCENE = [
   { kind: "pack", side: "left", x: 676, y: 100, r: -12 },
   { kind: "pile", side: "right", x: 688, y: 230 },
-  { kind: "chips", side: "left", x: 650, y: 720 },
+  { kind: "rupees", side: "left", x: 650, y: 720 },
   { kind: "blossom", color: "text-pink-dusty", side: "right", x: 694, y: 900 },
   { kind: "back", side: "right", x: 652, y: 1120, r: 10 },
 ];
 const TABLE_REPEAT = [
   { kind: "back", side: "left", x: 660, y: 0, r: -14 },
-  { kind: "blossom", color: "text-mango-yellow", side: "right", x: 690, y: 520, size: 30 },
+  { kind: "blossom", color: "text-sakura", side: "right", x: 690, y: 520, size: 30 },
 ];
 // the scene takes the first stretch of the page; the repeating pieces start below it, one set per band
 const SCENE_HEIGHT = 1500;
@@ -114,10 +104,15 @@ const TossedPiece = ({ piece, top, flip }) => {
       </span>
     );
   }
-  if (piece.kind === "chips") {
+  if (piece.kind === "rupees") {
     return (
-      <span className="toss is-chips" style={style}>
-        {["c1", "c3", "c2"].map((c, i) => <span key={c} className={`chip ${c}`} style={{ translate: `${i * 4}px ${i * -9}px` }}><PokerChip /></span>)}
+      <span className="toss is-rupees" style={style}>
+        {/* a few rupees dropped on the table: green, blue and red */}
+        <svg viewBox="0 0 100 110" aria-hidden="true">
+          <Rupee cx={30} cy={62} r={30} c={ELEMENTS.grass.c} />
+          <g transform="rotate(18 70 46)"><Rupee cx={70} cy={46} r={26} c={ELEMENTS.water.c} /></g>
+          <g transform="rotate(-24 62 88)"><Rupee cx={62} cy={88} r={20} c={ELEMENTS.heart.c} /></g>
+        </svg>
       </span>
     );
   }
@@ -128,7 +123,7 @@ const TossedPiece = ({ piece, top, flip }) => {
 const DRIFT = 0.15;
 
 /** Cards and blossoms tossed on the stage on both sides of the sheet, the whole way down. */
-export const TossedCards = () => {
+const TossedCards = () => {
   const ref = useRef(null);
   const [height, setHeight] = useState(0);
   useLayoutEffect(() => {
@@ -236,8 +231,14 @@ export const BackToTopChip = () => {
   }, []);
   return (
     <button type="button" onClick={scrollTop} aria-label="Back to top" tabIndex={visible ? 0 : -1} className={`to-top${visible ? " is-visible" : ""}`}>
-      <PokerChip />
-      <span aria-hidden="true"><ArrowUp className="w-6 h-6" strokeWidth={3} /></span>
+      {/* a rupee waiting to be picked up, with an up chevron on its centre facet */}
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <Rupee cx={50} cy={50} r={48} c={ELEMENTS.sakura.c}>
+          {/* a small up chevron on the centre facet: a plum stroke under a white one */}
+          <path d="M43.5 54 L50 47 L56.5 54" fill="none" stroke="var(--ink)" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M43.5 54 L50 47 L56.5 54" fill="none" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+        </Rupee>
+      </svg>
     </button>
   );
 };

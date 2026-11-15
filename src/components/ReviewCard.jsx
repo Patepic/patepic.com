@@ -1,7 +1,7 @@
 import { useCallback, useId, useLayoutEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { NO_FLAWS, getTier, getTierLabel } from "../lib/tier";
-import { ELEMENTS, ElementBadge, getElement } from "../lib/elements";
+import { ELEMENTS, ElementBadge, Rupee, getElement } from "../lib/elements";
 import { getYearFromDate } from "../lib/year";
 import { creator } from "../data/creator";
 import { cardArt } from "../lib/igdb";
@@ -17,11 +17,6 @@ const cardYear = (review) => {
 const W = 580;
 const H = 821;
 const box = (x, y, w, h) => ({ left: `${(x / W) * 100}%`, top: `${(y / H) * 100}%`, width: `${(w / W) * 100}%`, height: `${(h / H) * 100}%` });
-
-const hex = (cx, cy, r) => {
-  const w = r * 0.866;
-  return `${cx},${cy - r} ${cx + w},${cy - r / 2} ${cx + w},${cy + r / 2} ${cx},${cy + r} ${cx - w},${cy + r / 2} ${cx - w},${cy - r / 2}`;
-};
 
 const Sparkle = ({ x, y, s, fill }) => (
   <path transform={`translate(${x} ${y}) scale(${s})`} d="M0-10C.7-4.5 4.5-.7 10 0 4.5.7.7 4.5 0 10-.7 4.5-4.5.7-10 0-4.5-.7-.7-4.5 0-10z" fill={fill} />
@@ -72,7 +67,7 @@ export function VCardFace({ element: el, score, diamond = false, full = false, p
   const titleRef = useRef(null);
   useFitTitle(titleRef, title);
 
-  const [c1, c2, c3] = el.c;
+  const [c1, c2] = el.c;
   const id = (name) => `${name}-${uid}`;
   const url = (name) => `url(#${id(name)})`;
   const metal = full ? url("gold") : url("silver");
@@ -92,11 +87,10 @@ export function VCardFace({ element: el, score, diamond = false, full = false, p
             <radialGradient id={id("body")} cx=".5" cy=".45" r=".75"><stop offset="0" stopColor={c1} /><stop offset=".5" stopColor={c1} /><stop offset="1" stopColor={c2} /></radialGradient>
             <linearGradient id={id("bar")} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor={c2} /><stop offset=".45" stopColor={c1} /><stop offset="1" stopColor={`color-mix(in srgb, ${c1} 75%, #fff)`} /></linearGradient>
             <linearGradient id={id("pill")} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={`color-mix(in srgb, ${c1} 80%, #fff)`} /><stop offset="1" stopColor={c1} /></linearGradient>
-            <linearGradient id={id("navy")} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2a3552" /><stop offset="1" stopColor="#121a2e" /></linearGradient>
+            <linearGradient id={id("deck")} x1="0" y1="0" x2="0" y2="1"><stop offset="0" style={{ stopColor: "var(--deck-top)" }} /><stop offset="1" style={{ stopColor: "var(--deck-bottom)" }} /></linearGradient>
             <linearGradient id={id("dark")} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={`color-mix(in srgb, ${c2} 75%, #fff)`} /><stop offset="1" stopColor={c2} /></linearGradient>
             <linearGradient id={id("credit")} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor={c2} stopOpacity=".95" /><stop offset=".7" stopColor={c2} stopOpacity=".6" /><stop offset="1" stopColor={c2} stopOpacity="0" /></linearGradient>
             <linearGradient id={id("shade")} x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stopColor="#000" stopOpacity="0" /><stop offset=".85" stopColor="#000" stopOpacity=".55" /></linearGradient>
-            <radialGradient id={id("orb")} cx=".42" cy=".38" r=".7"><stop offset="0" stopColor={c3} /><stop offset=".55" stopColor={`color-mix(in srgb, ${c3} 70%, ${c1})`} /><stop offset="1" stopColor={`color-mix(in srgb, ${c3} 35%, ${c1})`} /></radialGradient>
             <pattern id={id("streak")} width="60" height="60" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><rect width="22" height="60" fill="#fff" opacity=".08" /></pattern>
             <clipPath id={id("art")}><rect x="53" y={ART_Y} width="474" height={artEnd - ART_Y} rx="4" /></clipPath>
             <clipPath id={id("inner")}><rect x="31" y="30" width="518" height="759" /></clipPath>
@@ -135,8 +129,8 @@ export function VCardFace({ element: el, score, diamond = false, full = false, p
           <path fillRule="evenodd" fill={metal} d="M33 23H547L555 31V787L547 795H305L290 809 275 795H33L25 787V31Z M31 30V783H549V30Z" />
           {/* raised tab over the score */}
           <path fill={metal} d="M192 24 L203 13 H377 L388 24Z" />
-          <rect x="221" y="15.5" width="54" height="6.5" rx="3.25" fill="#123056" />
-          <rect x="305" y="15.5" width="54" height="6.5" rx="3.25" fill="#123056" />
+          <rect x="221" y="15.5" width="54" height="6.5" rx="3.25" style={{ fill: "var(--deck-mid)" }} />
+          <rect x="305" y="15.5" width="54" height="6.5" rx="3.25" style={{ fill: "var(--deck-mid)" }} />
           {/* title plate in the top-right corner; the element strip beside the art meets it with a rounded corner, like the real card; on regular cards it also runs under the score to meet the shelf */}
           <path fill={metal} d={full ? "M296 23H547L555 31V97H549A18 18 0 0 0 531 79H332L320 67H296Z" : "M290 23H547L555 31V97H549A18 18 0 0 0 531 79H330L322 76H262V68H290Z"} />
           {!full && !plain && (
@@ -144,7 +138,7 @@ export function VCardFace({ element: el, score, diamond = false, full = false, p
               {/* the element bar from the badge to the score, with a silver shelf under it */}
               <path d="M88 30H284V69H95Q88 69 88 62Z" fill={url("bar")} />
               <path fill={url("silver")} d="M114 59H272L280 76H106Z" />
-              <rect x="136" y="65" width="60" height="5" rx="2.5" fill="#123056" />
+              <rect x="136" y="65" width="60" height="5" rx="2.5" style={{ fill: "var(--deck-mid)" }} />
             </>
           )}
 
@@ -152,26 +146,25 @@ export function VCardFace({ element: el, score, diamond = false, full = false, p
           {diamond ? (
             <>
               <rect x="262" y="20" width="56" height="56" rx="5" transform="rotate(45 290 48)" fill={metal} />
-              <rect x="267" y="25" width="46" height="46" rx="4" transform="rotate(45 290 48)" fill="#123056" />
+              <rect x="267" y="25" width="46" height="46" rx="4" transform="rotate(45 290 48)" style={{ fill: "var(--deck-mid)" }} />
             </>
           ) : (
             <>
               <circle cx="290" cy="48" r="26" fill="#fff" />
-              <circle cx="290" cy="48" r="22.5" fill="#123056" />
+              <circle cx="290" cy="48" r="22.5" style={{ fill: "var(--deck-mid)" }} />
             </>
           )}
           <text x="290" y="48" textAnchor="middle" dominantBaseline="central" fontFamily="Barlow" fontWeight="800" fontSize={scoreText.length > 1 ? 27 : 31} fill="#fff">{scoreText}</text>
 
           {/* element badge */}
-          <polygon points={hex(77, 72, 39)} fill={metal} />
-          <polygon points={hex(77, 72, 35.5)} fill="#b4823a" />
-          <polygon points={hex(77, 72, 33.5)} fill={url("orb")} />
-          <svg x="56" y="51" width="42" height="42" viewBox={el.viewBox}><el.Glyph D={c2} L={c3} /></svg>
+          <Rupee cx={73} cy={76} r={42} c={el.c}>
+            <svg x="62" y="65" width="22" height="22" viewBox={el.viewBox}><el.Glyph D={c2} L="#fff" /></svg>
+          </Rupee>
 
           {!full && (
             <>
               <path fill={url("silver")} d="M64 590H516L506 620H74Z" transform={`translate(0 ${statsDrop})`} />
-              <text x="290" y={606 + statsDrop} textAnchor="middle" dominantBaseline="central" fontFamily="Barlow Condensed" fontWeight="700" fontSize={Math.min(22, (22 * 46) / Math.max(stats.length, 1))} fill="#0f2440">{stats}</text>
+              <text x="290" y={606 + statsDrop} textAnchor="middle" dominantBaseline="central" fontFamily="Barlow Condensed" fontWeight="700" fontSize={Math.min(22, (22 * 46) / Math.max(stats.length, 1))} fill="#231a40">{stats}</text>
             </>
           )}
           {body && <g transform={`translate(518 ${full ? 668 : 640})`}>
@@ -181,7 +174,7 @@ export function VCardFace({ element: el, score, diamond = false, full = false, p
 
           {/* pros and cons run out into the frame on both sides */}
           {!full && <rect x="31" y="705" width="518" height="46" fill={url("silver")} />}
-          <path d="M31 711H279Q285 711 285 717V739Q285 745 279 745H31Z" fill={full ? url("navy") : url("pill")} stroke={full ? "#e9c66a" : c2} strokeWidth="1.5" />
+          <path d="M31 711H279Q285 711 285 717V739Q285 745 279 745H31Z" fill={full ? url("deck") : url("pill")} stroke={full ? "#e9c66a" : c2} strokeWidth="1.5" />
           <path d="M301 711Q295 711 295 717V739Q295 745 301 745H549V711Z" fill={full ? url("dark") : url("pill")} stroke={full ? "#e9c66a" : c2} strokeWidth="1.5" />
           <path d="M290 718L296 728 290 738 284 728Z" fill={metal} />
           <text x="158" y="729" textAnchor="middle" dominantBaseline="central" fontFamily="Barlow" fontWeight="800" fontSize="22" fill={pillText}>{pills[0]}</text>
@@ -191,8 +184,8 @@ export function VCardFace({ element: el, score, diamond = false, full = false, p
           <rect x="36" y="755" width="400" height="23" rx="5" fill={full ? url("credit") : c2} opacity={full ? 1 : 0.55} />
           {year && <text x="48" y="767" dominantBaseline="central" fontFamily="Barlow" fontWeight="700" fontSize="15" fill="#fff">©{year}, Patepic</text>}
           <path fill={metal} d="M402 769H549V783H395Z" />
-          <rect x="452" y="762" width="60" height="4" rx="2" fill="#123056" />
-          <text x="540" y="777" textAnchor="end" dominantBaseline="central" fontFamily="Barlow" fontWeight="800" fontSize="15" fill="#0f2440">{plate} {full ? "★" : "◆"}</text>
+          <rect x="452" y="762" width="60" height="4" rx="2" style={{ fill: "var(--deck-mid)" }} />
+          <text x="540" y="777" textAnchor="end" dominantBaseline="central" fontFamily="Barlow" fontWeight="800" fontSize="15" fill="#231a40">{plate} {full ? "★" : "◆"}</text>
           <g fill="#8fb4e6">
             <Sparkle x={290} y={814} s={0.45} fill="#e05a4a" />
             <circle cx="268" cy="813" r="1.6" /><circle cx="312" cy="813" r="1.6" />
@@ -230,7 +223,7 @@ const HOLO_TIERS = new Set(["★", "S+", "S", "A"]);
  * Tilts a card toward the mouse like it's being held, and tells the foil where the light is.
  * Only for a real mouse, and never when someone has asked for less motion.
  */
-export function useCardTilt() {
+function useCardTilt() {
   const frame = useRef(0);
   const onPointerMove = useCallback((e) => {
     if (e.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -275,7 +268,7 @@ export const LoadingCard = () => (
 );
 
 /** Rainbow foil that lights up on A tier and better cards while you hover them: the art window on regular cards, the whole card on full art. */
-export const CardShine = ({ holo }) => (holo ? <span className="vcard-holo" aria-hidden="true" /> : null);
+const CardShine = ({ holo }) => (holo ? <span className="vcard-holo" aria-hidden="true" /> : null);
 
 /** A review as a vCard-style trading card. Its tier sets the element colours; 9s and 10s get the full art gold frame. */
 export function ReviewCard({ review, size = "sm" }) {

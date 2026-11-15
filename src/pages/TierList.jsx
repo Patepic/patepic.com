@@ -35,7 +35,7 @@ export default function TierList() {
                   <span className="tier-count">{loading ? "…" : `${entries.length} ${entries.length === 1 ? "title" : "titles"}`}</span>
                 </div>
               </div>
-              <div className="tier-cards">
+              <div className={`tier-cards${loading ? "" : " load-in"}`}>
                 {loading ? (
                   Array.from({ length: 3 }, (_, j) => <LoadingCard key={j} />)
                 ) : entries.length === 0 ? (

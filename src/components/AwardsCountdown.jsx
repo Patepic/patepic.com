@@ -42,7 +42,7 @@ function useAwardsCountdown(lastDays) {
   return active ? { release, now, left } : null;
 }
 
-/** The countdown to this year's awards, as a navy card-back panel with the time left on cream tiles. */
+/** The countdown to this year's awards, as a plum card-back panel with the time left on cream tiles. */
 export function AwardsCountdown({ lastDays, link = false, className = "" }) {
   const countdown = useAwardsCountdown(lastDays);
   if (!countdown) return null;

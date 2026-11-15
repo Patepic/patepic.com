@@ -3,7 +3,7 @@
  * while writing; nothing on the public site uses this. Each only shows once a review uses it 4 times or more.
  */
 const MIN_USES = 4;
-export const PHRASES = [
+const PHRASES = [
   { label: "polished", re: /\bpolished\b/gi, tip: "Fix filler swaps it for “well-made”" },
   { label: "held back", re: /\b(held|holds?|holding) (it |them )?back\b/gi, tip: "end the sentence, then “But…” with the problem" },
   // normal words on their own, so only the uses Fix filler can change count: "the experience" that can be "the game",

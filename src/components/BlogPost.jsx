@@ -6,7 +6,7 @@ import { FitArt, TierCorner } from "./paper";
 import { getElement, ElementBadge } from "../lib/elements";
 
 /** First lines of a Markdown review body as plain text. */
-export const excerpt = (markdown = "", length = 260) => {
+const excerpt = (markdown = "", length = 260) => {
   const text = markdown
     .replace(/```[\s\S]*?```/g, " ")
     .replace(/!\[[^\]]*]\([^)]*\)/g, " ")
@@ -50,5 +50,3 @@ export function BlogPost({ review }) {
     </article>
   );
 }
-
-export const BlogPostSkeleton = () => <div className="skel mt-[18px] h-[220px]" aria-hidden="true" />;

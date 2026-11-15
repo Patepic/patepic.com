@@ -12,6 +12,7 @@ import { fetchYearInGaming } from "../lib/api";
 import { getTier, getTierLabel } from "../lib/tier";
 import { AWARDS_START_YEAR, buildYearRange, defaultYearInGamingYear } from "../lib/year";
 import { usePageTitle } from "../hooks/usePageTitle";
+import { YearSkeleton } from "../components/ui/skeleton";
 
 const HIGHLIGHTS = [
   { key: "moments", title: "Favorite moments", color: "var(--color-blush)" },
@@ -73,18 +74,18 @@ export default function YearInGaming() {
       {error ? (
         <TextBox className="intro mt-10">I couldn't load the reviews just now. Try refreshing in a moment.</TextBox>
       ) : loading ? (
-        <div className="skel h-80 mt-10" aria-label="Loading the year" />
+        <YearSkeleton />
       ) : !data.hasData ? (
         <TextBox className="intro mt-10">
           Nothing dated {year} is up yet. Reviews from {year} show up here as I publish them.
         </TextBox>
       ) : (
-        <>
+        <div className="load-in">
           <GameOfTheYear data={data} />
           <ByTheNumbers data={data} />
           <MostPlayedSeries data={data} />
           <TheJourney data={data} />
-        </>
+        </div>
       )}
 
 

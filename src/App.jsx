@@ -1,23 +1,23 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { lazy, Suspense } from "react";
-import { lazyPage } from "@/lib/lazyPage";
 import { Layout } from "@/components/layout/Layout";
+// every page ships with the site: each is only a few KB, and loading them separately left the sheet blank first
 import Home from "@/pages/Home";
 import TierList from "@/pages/TierList";
+import About from "@/pages/About";
+import Reviews from "@/pages/Reviews";
+import ReviewDetail from "@/pages/ReviewDetail";
+import Guidelines from "@/pages/Guidelines";
+import Awards from "@/pages/Awards";
+import YearInGaming from "@/pages/YearInGaming";
+import Contact from "@/pages/Contact";
+import Credits from "@/pages/Credits";
+import NotFound from "@/pages/NotFound";
 
 const Toaster = lazy(() =>
   import("sonner").then((m) => ({ default: m.Toaster }))
 );
 
-const About = lazyPage(() => import("@/pages/About"));
-const Reviews = lazyPage(() => import("@/pages/Reviews"));
-const ReviewDetail = lazyPage(() => import("@/pages/ReviewDetail"));
-const Guidelines = lazyPage(() => import("@/pages/Guidelines"));
-const Awards = lazyPage(() => import("@/pages/Awards"));
-const YearInGaming = lazyPage(() => import("@/pages/YearInGaming"));
-const Contact = lazyPage(() => import("@/pages/Contact"));
-const Credits = lazyPage(() => import("@/pages/Credits"));
-const NotFound = lazyPage(() => import("@/pages/NotFound"));
 
 function App() {
   return (
@@ -49,13 +49,13 @@ function App() {
           position="bottom-right"
           toastOptions={{
             style: {
-              background: "var(--color-charcoal-brown)",
-              color: "var(--color-soft-white)",
-              border: "1px solid var(--color-charcoal-brown)",
+              background: "var(--color-plum)",
+              color: "var(--color-blush-white)",
+              border: "1px solid var(--color-plum)",
               borderRadius: "4px",
               fontFamily: "var(--font-sans)",
               fontSize: "14px",
-              boxShadow: "0 10px 28px -12px color-mix(in srgb, var(--color-charcoal-brown) 35%, transparent)",
+              boxShadow: "0 10px 28px -12px color-mix(in srgb, var(--color-plum) 35%, transparent)",
             },
           }}
         />

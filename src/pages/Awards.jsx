@@ -9,6 +9,7 @@ import { awardBadge, normalizeAwards } from "../lib/awards";
 import { CURRENT_YEAR, buildYearRange, defaultAwardsYear, getYearFromDate } from "../lib/year";
 import { AwardsCountdown } from "../components/AwardsCountdown";
 import { usePageTitle } from "../hooks/usePageTitle";
+import { AwardSkeleton } from "../components/ui/skeleton";
 
 export default function Awards() {
   const { reviews, loading, error } = useReviews();
@@ -51,7 +52,7 @@ export default function Awards() {
         <TextBox className="intro mt-8">I couldn't load the awards just now. Try refreshing in a moment.</TextBox>
       ) : loading ? (
         <div className="award-grid" aria-label="Loading awards">
-          {Array.from({ length: 2 }, (_, i) => <div key={i} className="skel h-56" />)}
+          {Array.from({ length: 2 }, (_, i) => <AwardSkeleton key={i} />)}
         </div>
       ) : games.length === 0 ? (
         <TextBox className="intro mt-10">I hand out awards once the year's reviews are in.</TextBox>

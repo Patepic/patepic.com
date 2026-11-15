@@ -1,7 +1,6 @@
 import { Outlet, useLocation } from "react-router-dom";
-import { Suspense, useEffect } from "react";
+import { useEffect } from "react";
 import { Banner, PageBody, Footer, BackToTopChip } from "../shell";
-import { RouteSkeleton } from "../ui/skeleton";
 import { PageErrorBoundary } from "../PageErrorBoundary";
 
 export const Layout = () => {
@@ -14,11 +13,9 @@ export const Layout = () => {
       <main className="flex-1 relative">
         <PageBody>
           <PageErrorBoundary key={pathname}>
-            <Suspense fallback={<RouteSkeleton />}>
-              <div key={pathname}>
-                <Outlet />
-              </div>
-            </Suspense>
+            <div key={pathname}>
+              <Outlet />
+            </div>
           </PageErrorBoundary>
         </PageBody>
       </main>

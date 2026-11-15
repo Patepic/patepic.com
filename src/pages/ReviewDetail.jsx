@@ -13,6 +13,7 @@ import { byReviewDate } from "../lib/year";
 import { CONTENT_TYPES } from "../lib/contentType";
 import { PlatformIcon } from "../components/PlatformIcon";
 import { FitArt, SectionHeading } from "../components/paper";
+import { ReviewSkeleton } from "../components/ui/skeleton";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { readMinutes } from "../lib/utils";
 
@@ -121,11 +122,7 @@ export default function ReviewDetail() {
   if (notFound) return <Navigate to="/reviews" replace />;
 
   if (loading || !review) {
-    return (
-      <div className="review" aria-label="Loading the review">
-        <div className="review-column"><div className="skel h-40" /><div className="skel aspect-[16/9] mt-4" /><div className="skel h-24 mt-6" /><div className="skel h-96 mt-6" /></div>
-      </div>
-    );
+    return <ReviewSkeleton />;
   }
 
   const tier = getTier(review.rating, review);
@@ -162,7 +159,7 @@ export default function ReviewDetail() {
   const tierName = tier === "★" ? "Favorite" : `${tier} · ${getTierLabel(tier)}`;
 
   return (
-    <div style={{ "--tier": tierColor }}>
+    <div className="load-in" style={{ "--tier": tierColor }}>
       <div className="review">
         <article className="review-column">
           <Link to="/reviews" className="back-link"><ArrowLeft aria-hidden="true" />All reviews</Link>

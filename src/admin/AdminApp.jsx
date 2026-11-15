@@ -41,13 +41,13 @@ export default function AdminApp() {
           position="bottom-right"
           toastOptions={{
             style: {
-              background: "var(--color-charcoal-brown)",
-              color: "var(--color-soft-white)",
-              border: "1px solid var(--color-charcoal-brown)",
+              background: "var(--color-plum)",
+              color: "var(--color-blush-white)",
+              border: "1px solid var(--color-plum)",
               borderRadius: "4px",
               fontFamily: "var(--font-sans)",
               fontSize: "14px",
-              boxShadow: "0 10px 28px -12px color-mix(in srgb, var(--color-charcoal-brown) 35%, transparent)",
+              boxShadow: "0 10px 28px -12px color-mix(in srgb, var(--color-plum) 35%, transparent)",
             },
           }}
         />

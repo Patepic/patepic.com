@@ -67,7 +67,7 @@ export const TierCorner = ({ tier }) => (
   </span>
 );
 
-export const socialLinks = () => [
+const socialLinks = () => [
   { href: creator.twitch.url, label: "Twitch", Icon: Twitch },
   ...creator.youtubeChannels.map((c) => ({ href: c.url, label: `YouTube: ${c.name}`, Icon: Youtube })),
 ];
