@@ -125,9 +125,10 @@ export default function About() {
             me along the way, and only then does it get a score and a tier.
           </p>
           <p>
-            I'm nonbinary, and I identify as both bi and pan. I've called myself bi for a long time, and pan fits too, since
-            gender doesn't play a role in who I'm attracted to. I don't make LGBTQIA+ content, but it's part of who I am,
-            and I want everyone who stops by to feel safe and welcome at the table.
+            I'm nonbinary, bi, and pan, and I'm comfortable with all three. I've called myself bi for years, and pan feels
+            right too since gender doesn't really matter to me when it comes to attraction. My content isn't centered around
+            LGBTQIA+, but it's still part of who I am. At the end of the day, I'm just here to share what I love and create a
+            space where everyone can feel welcome and be themselves.
           </p>
           <p>
             Browse the <Link to="/reviews" className="link">reviews</Link> to see the cards, the <Link to="/tier-list" className="link">tier list</Link> to

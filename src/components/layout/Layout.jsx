@@ -1,6 +1,6 @@
 import { Outlet, useLocation } from "react-router-dom";
 import { useEffect } from "react";
-import { Banner, PageBody, Footer, BackToTopChip } from "../shell";
+import { Banner, EdgeBlossoms, PageBody, Footer, BackToTopChip } from "../shell";
 import { PageErrorBoundary } from "../PageErrorBoundary";
 
 export const Layout = () => {
@@ -10,6 +10,7 @@ export const Layout = () => {
   return (
     <div className="relative min-h-screen flex flex-col">
       <Banner key={pathname} home={pathname === "/"} />
+      <EdgeBlossoms />
       <main className="flex-1 relative">
         <PageBody>
           <PageErrorBoundary key={pathname}>

@@ -109,6 +109,11 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
 .petals svg:nth-child(2n) { color: #ffd1e6e0; }
 @keyframes fall { from { transform: translateY(-30px) rotate(0); } to { transform: translateY(240px) rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .petals { display: none; } }
+/* a no-height strip where the banner's wave starts (the stage tucks 50px up under it), so blossoms can sit on the edge */
+.edge-blossoms { position: relative; z-index: 4; height: 0; pointer-events: none; }
+.footer > .edge-blossoms { position: absolute; inset: 0 0 auto; }
+.edge-blossoms svg { position: absolute; translate: -50% -50%; filter: drop-shadow(0 2px 0 #00000033); }
+
 
 /* the banner holds just the logo; the pages are tabs on the sheet below */
 .bar { position: relative; z-index: 1; display: grid; justify-items: center; gap: 4px; }
@@ -353,8 +358,6 @@ button.tab { cursor: pointer; }
 .soc { display: grid; place-items: center; width: 46px; height: 46px; border: 3px solid var(--ink); border-radius: var(--r-md); background: var(--paper); color: var(--ink); box-shadow: var(--shadow-hard); transition: transform 0.2s ease; }
 .soc:hover, .soc:focus-visible { transform: translateY(-3px); }
 .soc svg { width: 20px; height: 20px; }
-
-/* blossom divider */
 
 /* ---------- cards on the page lift on hover; flipping cards turn on --flip ---------- */
 .sheet .pc-wrap { transition: translate 0.25s ease; }
@@ -781,8 +784,9 @@ button.tab { cursor: pointer; }
 .cardback-sub { padding: 1cqi 4cqi; border-radius: var(--r-pill); background: #e6e9ee; color: var(--deck-ink); font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 4cqi; letter-spacing: var(--ls-label); text-transform: uppercase; }
 /* hobby icons sit in element badges, like the cards */
 .el-badge { position: relative; flex: none; display: grid; place-items: center; width: 46px; height: 50px; }
-.el-badge-hex { position: absolute; inset: 0; width: 100%; height: 100%; }
-.el-badge > :not(.el-badge-hex) { position: relative; width: 20px; height: 20px; color: var(--el-dark); stroke-width: 2.6; }
+.el-badge-gem { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* an icon in place of the glyph sits on the rupee's centre facet, white with a thin plum outline like the back-to-top chevron */
+.el-badge > :not(.el-badge-gem) { position: relative; width: 14px; height: 14px; color: #fff; stroke-width: 2.6; filter: drop-shadow(0 0 0.7px var(--ink)) drop-shadow(0 0 0.7px var(--ink)) drop-shadow(0 1px 0 var(--ink)); }
 .about-stack { display: flex; flex-direction: column; gap: 22px; }
 .about-stack > .about-panel { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between; }
 .about-panel { padding: 14px 16px; border: 3px solid var(--ink); border-radius: var(--r-md); background: var(--paper); box-shadow: var(--shadow-soft); }

@@ -157,8 +157,8 @@ export function VCardFace({ element: el, score, diamond = false, full = false, p
           <text x="290" y="48" textAnchor="middle" dominantBaseline="central" fontFamily="Barlow" fontWeight="800" fontSize={scoreText.length > 1 ? 27 : 31} fill="#fff">{scoreText}</text>
 
           {/* element badge */}
-          <Rupee cx={73} cy={76} r={42} c={el.c}>
-            <svg x="62" y="65" width="22" height="22" viewBox={el.viewBox}><el.Glyph D={c2} L="#fff" /></svg>
+          <Rupee cx={73} cy={76} r={42} c={el.c} facet={0.75}>
+            <svg x="58" y="61" width="30" height="30" viewBox={el.viewBox}><el.Glyph D={c2} L="#fff" /></svg>
           </Rupee>
 
           {!full && (

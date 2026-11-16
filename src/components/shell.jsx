@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { creator } from "../data/creator";
-import { Blossom } from "./ui/decor";
+import { Blossom, Petal } from "./ui/decor";
 import { PackWrapper } from "./PackOpener";
 import { SocialStickers } from "./paper";
 import { ELEMENTS, ElementBadge, Rupee } from "../lib/elements";
@@ -19,11 +19,24 @@ const NAV = [
 ];
 
 const PETALS = [
-  { left: "6%", delay: "0s", size: 20 },
-  { left: "30%", delay: "-3s", size: 14 },
-  { left: "68%", delay: "-5s", size: 20 },
-  { left: "92%", delay: "-1.5s", size: 14 },
+  { left: "6%", delay: "0s", size: 14 },
+  { left: "30%", delay: "-3s", size: 11 },
+  { left: "68%", delay: "-5s", size: 14 },
+  { left: "92%", delay: "-1.5s", size: 11 },
 ];
+
+// blossoms resting on the banner's wavy edge, where its petals fall, and on the footer's: [left, how far down the
+// banner's wave, size, colour]; the wave repeats every quarter of the width, so the spots line up with its dips and
+// crests at any width, and the footer's wave is the same one flipped
+const EDGE_BLOSSOMS = [["6.4%", 27, 30, "#f7b6d5"], ["18.5%", 16, 20, "#ffd1e6"], ["81.4%", 27, 30, "#ffd1e6"], ["93.5%", 16, 20, "#f7b6d5"]];
+
+export const EdgeBlossoms = ({ flipped = false }) => (
+  <div className="edge-blossoms" aria-hidden="true">
+    {EDGE_BLOSSOMS.map(([left, down, size, color]) => (
+      <Blossom key={left} detailed stroke="var(--ink)" strokeWidth={10} style={{ left, top: flipped ? 1 - down : down, width: size, color }} />
+    ))}
+  </div>
+);
 
 const navClass = (base) => ({ isActive }) => `${base}${isActive ? " is-on" : ""}`;
 
@@ -36,7 +49,7 @@ export const Banner = ({ home = false }) => {
     <header className={`banner ${home ? "is-home" : "is-slim"}`}>
       <div className="petals" aria-hidden="true">
         {PETALS.map((p) => (
-          <Blossom key={p.left} style={{ left: p.left, width: p.size, animationDelay: p.delay }} />
+          <Petal key={p.left} style={{ left: p.left, width: p.size, animationDelay: p.delay }} />
         ))}
       </div>
 
@@ -200,6 +213,7 @@ const scrollTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
 
 export const Footer = () => (
   <footer className="footer">
+    <EdgeBlossoms flipped />
     <div className="fgrid">
       <div>
         <h2 className="fh logo-type">Socials</h2>

@@ -17,3 +17,10 @@ export const Blossom = ({ className = "", detailed = false, ...props }) => (
     )}
   </svg>
 );
+
+/** One sakura petal, the same shape the blossoms are made of: the falling kind. */
+export const Petal = ({ className = "", ...props }) => (
+  <svg className={className} viewBox="-48 -96 96 100" aria-hidden="true" fill="currentColor" {...props}>
+    <path d={PETAL} />
+  </svg>
+);
