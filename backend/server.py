@@ -100,6 +100,8 @@ class ReviewIn(BaseModel):
     gallery: List[str] = Field(default_factory=list, max_length=2)
     recommended: Optional[str] = None
     contentType: Optional[str] = None
+    # how I got the game: bought, key, gift or subscription; a key or gift shows a disclosure on the review
+    acquired: Optional[str] = None
     pros: List[str] = Field(default_factory=list)
     cons: List[str] = Field(default_factory=list)
     isFeatured: bool = False
@@ -132,6 +134,7 @@ class ReviewUpdate(BaseModel):
     gallery: Optional[List[str]] = Field(None, max_length=2)
     recommended: Optional[str] = None
     contentType: Optional[str] = None
+    acquired: Optional[str] = None
     pros: Optional[List[str]] = None
     cons: Optional[List[str]] = None
     isFeatured: Optional[bool] = None

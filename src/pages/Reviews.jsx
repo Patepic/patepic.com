@@ -4,7 +4,6 @@ import { Search, SlidersHorizontal, X } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
 import { TextBox, PaperButton, PageHead } from "../components/paper";
 import { PackOpener } from "../components/PackOpener";
-import { BlogPost } from "../components/BlogPost";
 import { LoadingCard, ReviewCard } from "../components/ReviewCard";
 import { getElement, ElementBadge } from "../lib/elements";
 import { PlatformIcon } from "../components/PlatformIcon";
@@ -15,16 +14,6 @@ import { usePageTitle } from "../hooks/usePageTitle";
 const SORTS = ["recent", "oldest", "standing", "score-desc", "score-asc", "a-z"];
 const VERDICTS = ["all", "recommended", "avoid"];
 const TIER_SLUG = { "★": "favorite", "S+": "splus", "S": "s", "A": "a", "B": "b", "C": "c", "D": "d", "F": "f" };
-
-const VIEW_KEY = "patepic-reviews-view";
-
-const readView = () => {
-  try {
-    return localStorage.getItem(VIEW_KEY) === "list" ? "list" : "cards";
-  } catch {
-    return "cards";
-  }
-};
 
 const parseTiers = (param) => {
   const slugs = param.split(",");
@@ -46,11 +35,6 @@ export default function Reviews() {
   const [loadFailed, setLoadFailed] = useState(false);
   const [params, setParams] = useSearchParams();
   const [mobileFilters, setMobileFilters] = useState(false);
-  const [view, setView] = useState(readView);
-  const chooseView = (next) => {
-    setView(next);
-    try { localStorage.setItem(VIEW_KEY, next); } catch { /* the choice just isn't remembered */ }
-  };
 
   useEffect(() => {
     if (openedFromRestoredTab() && window.location.search) setParams({}, { replace: true });
@@ -254,13 +238,6 @@ export default function Reviews() {
           <PackOpener reviews={allReviews}>
             {(open) => <PaperButton className="is-small" onClick={open} disabled={loading}>Open a pack</PaperButton>}
           </PackOpener>
-          <span className="toggle" role="group" aria-label="View">
-            {["cards", "list"].map((v) => (
-              <button key={v} type="button" aria-pressed={view === v} className={view === v ? "is-on" : undefined} onClick={() => chooseView(v)}>
-                {v === "cards" ? "Cards" : "List"}
-              </button>
-            ))}
-          </span>
         </span>
       </div>
 
@@ -276,17 +253,11 @@ export default function Reviews() {
         </TextBox>
       ) : (
         <>
-          {view === "cards" ? (
-            <div className="card-grid">
-              {paginated.map((r, i) => (
-                <div key={r.slug} className={`flipin d${(i % 6) + 1}`}><ReviewCard review={r} /></div>
-              ))}
-            </div>
-          ) : (
-            <div className="read">
-              {paginated.map((r) => <BlogPost key={r.slug} review={r} />)}
-            </div>
-          )}
+          <div className="card-grid">
+            {paginated.map((r, i) => (
+              <div key={r.slug} className={`flipin d${(i % 6) + 1}`}><ReviewCard review={r} /></div>
+            ))}
+          </div>
 
           {totalPages > 1 && (
             <nav className="pager" aria-label="Pages">

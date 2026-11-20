@@ -54,9 +54,9 @@ export default function NotFound() {
   return (
     <div className="notfound">
       <MissingCard />
-      <SectionHeading as="h1" className="notfound-title flipin d3">Page not found</SectionHeading>
+      <SectionHeading as="h1" className="notfound-title flipin d3">Game over. Continue?</SectionHeading>
       <TextBox className="notfound-box flipin d4">
-        This page doesn't exist, or it moved.
+        This page doesn't exist, or it moved. Pick up where you left off below.
       </TextBox>
       <div className="btnrow flipin d5">
         <PaperButton to="/">Back to home</PaperButton>

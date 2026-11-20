@@ -5,7 +5,7 @@ import { creator } from "../data/creator";
 import { Blossom, Petal } from "./ui/decor";
 import { PackWrapper } from "./PackOpener";
 import { SocialStickers } from "./paper";
-import { ELEMENTS, EMBLEM, ElementBadge, Rupee } from "../lib/elements";
+import { EMBLEM, ElementBadge, Rupee } from "../lib/elements";
 
 const NAV = [
   { to: "/", label: "Home" },
@@ -83,19 +83,16 @@ const SheetTabs = () => (
 );
 
 /*
- * The stage is a card table mid-session. The top of every page has a little scene (a torn-open pack, a messy pile of
- * cards, a few dropped rupees), and further down a single card and a blossom repeat so long pages never go bare.
+ * The stage is a card table, kept calm: the top of every page has a torn-open pack and a small pile of cards, and
+ * further down a single blossom repeats so long pages never go bare.
  */
 const TABLE_SCENE = [
   { kind: "pack", side: "left", x: 676, y: 100, r: -12 },
   { kind: "pile", side: "right", x: 688, y: 230 },
-  { kind: "rupees", side: "left", x: 650, y: 720 },
   { kind: "blossom", color: "text-pink-dusty", side: "right", x: 694, y: 900 },
-  { kind: "back", side: "right", x: 652, y: 1120, r: 10 },
 ];
 const TABLE_REPEAT = [
-  { kind: "back", side: "left", x: 660, y: 0, r: -14 },
-  { kind: "blossom", color: "text-pink-dusty", side: "right", x: 690, y: 520, size: 30 },
+  { kind: "blossom", color: "text-pink-dusty", side: "left", x: 690, y: 520, size: 30 },
 ];
 // the scene takes the first stretch of the page; the repeating pieces start below it, one set per band
 const SCENE_HEIGHT = 1500;
@@ -110,26 +107,11 @@ const TossedPiece = ({ piece, top, flip }) => {
     return <Blossom className={`toss is-blossom ${piece.color}`} stroke="var(--ink)" strokeWidth={10} style={{ ...style, width: piece.size }} />;
   }
   if (piece.kind === "pack") return <span className="toss is-pack" style={style}><PackWrapper phase="opened" /></span>;
-  if (piece.kind === "pile") {
-    return (
-      <span className="toss is-pile" style={style}>
-        {[-9, 5, 14].map((r, i) => <CardBackMini key={r} style={{ rotate: `${r}deg`, translate: `${i * 10}px ${i * -6}px` }} />)}
-      </span>
-    );
-  }
-  if (piece.kind === "rupees") {
-    return (
-      <span className="toss is-rupees" style={style}>
-        {/* a few rupees dropped on the table: green, blue and red */}
-        <svg viewBox="0 0 100 110" aria-hidden="true">
-          <Rupee cx={30} cy={62} r={30} c={ELEMENTS.grass.c} />
-          <g transform="rotate(18 70 46)"><Rupee cx={70} cy={46} r={26} c={ELEMENTS.water.c} /></g>
-          <g transform="rotate(-24 62 88)"><Rupee cx={62} cy={88} r={20} c={ELEMENTS.heart.c} /></g>
-        </svg>
-      </span>
-    );
-  }
-  return <CardBackMini className="toss" style={style} />;
+  return (
+    <span className="toss is-pile" style={style}>
+      {[-9, 5, 14].map((r, i) => <CardBackMini key={r} style={{ rotate: `${r}deg`, translate: `${i * 10}px ${i * -6}px` }} />)}
+    </span>
+  );
 };
 
 // how much slower than the page the tossed pieces scroll, so the sheet seems to float above them
@@ -225,16 +207,13 @@ export const Footer = () => (
           {FOOTER_LINKS.map((l) => <Link key={l.to} to={l.to}>{l.label}</Link>)}
         </nav>
       </div>
-      <button type="button" className="gameover logo-type" onClick={scrollTop} title="Back to top">
-        GAME OVER.<br />CONTINUE?
-      </button>
     </div>
     <div className="bigname logo-type">{creator.name.toUpperCase()}</div>
     <p className="copy">© {new Date().getFullYear()} {creator.name} · contact@patepic.com</p>
   </footer>
 );
 
-/** Pink poker chip in the corner; appears after scrolling, spins faster on hover. */
+/** The yellow rupee in the corner that takes you back to the top; appears after scrolling. */
 export const BackToTopChip = () => {
   const [visible, setVisible] = useState(false);
   useEffect(() => {

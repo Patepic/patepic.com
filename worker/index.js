@@ -14,6 +14,18 @@ const OG_PER_REFRESH = 15;
 
 const STATIC_PAGES = ["/", "/reviews", "/tier-list", "/awards", "/year-in-gaming", "/guidelines", "/about", "/contact"];
 
+// each page's own title and description, so search engines and link previews don't see every page as the home page
+const PAGE_META = {
+  "/reviews": ["Reviews", "Every game Patepic has finished, reviewed in full and collected as a card."],
+  "/tier-list": ["Tier List", "Every game Patepic has reviewed, sorted into tiers from Favorite down to F."],
+  "/awards": ["Awards", "The awards Patepic hands out each year, with a note on why each game earned its badge."],
+  "/year-in-gaming": ["Year in Gaming", "Patepic's year in games: game of the year, the runners-up and the year in numbers."],
+  "/guidelines": ["Guidelines", "How Patepic plays, scores and tiers every game before it gets a review."],
+  "/about": ["About", "Who Patepic is: the VTuber and streamer behind the reviews."],
+  "/contact": ["Contact", "Get in touch with Patepic about review requests, sponsorships or collaborations."],
+  "/credits": ["Credits", "The art, fonts and tools behind patepic.com."],
+};
+
 const xmlEscape = (value) => String(value).replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" })[c]);
 
 const json = (data, { status = 200, maxAge = 60 } = {}) =>
@@ -245,6 +257,24 @@ async function withReviewMeta(request, env, slug) {
     .transform(page);
 }
 
+async function withPageMeta(request, env, path) {
+  const page = await env.ASSETS.fetch(request);
+  if (!page.ok || !(page.headers.get("content-type") || "").includes("text/html")) return page;
+  const [name, description] = PAGE_META[path];
+  const title = `${name} | Patepic`;
+  const url = `${SITE}${path}`;
+  return new HTMLRewriter()
+    .on("title", { element: (el) => el.setInnerContent(title) })
+    .on('link[rel="canonical"]', { element: (el) => el.setAttribute("href", url) })
+    .on('meta[name="description"]', setContent(description))
+    .on('meta[property="og:title"]', setContent(title))
+    .on('meta[property="og:description"]', setContent(description))
+    .on('meta[property="og:url"]', setContent(url))
+    .on('meta[name="twitter:title"]', setContent(title))
+    .on('meta[name="twitter:description"]', setContent(description))
+    .transform(page);
+}
+
 async function api(request, env, ctx, pathname) {
   if (request.method === "POST" && pathname === "/api/refresh") return adminRefresh(request, env, ctx);
   if (request.method !== "GET") return json({ detail: "Not found" }, { status: 404, maxAge: 0 });
@@ -269,6 +299,8 @@ export default {
     }
     const match = pathname.match(REVIEW_PATH);
     if (request.method === "GET" && match) return withReviewMeta(request, env, decodeURIComponent(match[1]));
+    const path = pathname.length > 1 ? pathname.replace(/\/$/, "") : pathname;
+    if (request.method === "GET" && PAGE_META[path]) return withPageMeta(request, env, path);
     return env.ASSETS.fetch(request);
   },
 

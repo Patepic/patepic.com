@@ -17,6 +17,7 @@ import { AWARD_NAMES, awardBadge, normalizeAwards } from "@/lib/awards";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { heroArt } from "@/lib/igdb";
 import { CONTENT_TYPES } from "@/lib/contentType";
+import { ACQUIRED } from "@/lib/acquired";
 import { readMinutes, wordCount } from "@/lib/utils";
 import { useUnsavedWarning } from "./useUnsavedWarning";
 
@@ -35,6 +36,7 @@ const blank = {
   gallery: [],
   recommended: null,
   contentType: null,
+  acquired: null,
   pros: [""],
   cons: [""],
   isFeatured: false,
@@ -310,6 +312,7 @@ function ReviewEditor({ review, allReviews, onClose, onSaved }) {
         cons: form.cons.map((s) => s.trim()).filter(Boolean),
         recommended: form.recommended || null,
         contentType: form.contentType || null,
+        acquired: form.acquired || null,
         playTime: (form.playTime || "").trim(),
         awards: safeAwards,
         customSlug: (form.customSlug || "").trim(),
@@ -384,6 +387,7 @@ function ReviewEditor({ review, allReviews, onClose, onSaved }) {
             <ChoiceField label="Recommend" value={form.recommended} onChange={(v) => set("recommended", v)} options={[["yes", "Yes"], ["no", "No"]]} />
             <ChoiceField label="Content type" value={form.contentType} onChange={(v) => set("contentType", v)} options={Object.entries(CONTENT_TYPES)} />
           </div>
+          <ChoiceField label="How I got it" value={form.acquired} onChange={(v) => set("acquired", v)} options={Object.entries(ACQUIRED)} />
           <label className="tick">
             <input type="checkbox" checked={form.isFeatured} onChange={(e) => set("isFeatured", e.target.checked)} />
             <span className="tick-box" aria-hidden="true">✓</span>

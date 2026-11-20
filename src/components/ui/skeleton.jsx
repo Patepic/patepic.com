@@ -10,8 +10,21 @@ const Line = ({ w = "100%", title = false }) => <span className={`skel-line${tit
 
 const Lines = ({ widths }) => <span className="skel-lines">{widths.map((w, i) => <Line key={i} w={w} />)}</span>;
 
-// while a tier is unknown, the tier colour is a soft lavender
-const UNKNOWN_TIER = { "--tier": "color-mix(in srgb, var(--color-lavender) 75%, var(--paper))" };
+// while a tier is unknown, the tier colour is a soft blue
+const UNKNOWN_TIER = { "--tier": "color-mix(in srgb, var(--accent-light) 45%, var(--paper))" };
+
+/** Home's banner: the words panel with a kicker, title, two lines and a button, and the card print where art goes. */
+export const ShowcaseSkeleton = () => (
+  <section className="showcase skel-wait" aria-label="Loading the highlights">
+    <div className="showcase-slide is-pattern">
+      <div className="showcase-cap">
+        <Line w="90px" />
+        <Line w="80%" title />
+        <Lines widths={["92%", "70%"]} />
+      </div>
+    </div>
+  </section>
+);
 
 /** Home's featured review: a face-down card beside its tags, title, verdict box and button. */
 export const FeaturedSkeleton = () => (
@@ -23,17 +36,6 @@ export const FeaturedSkeleton = () => (
       <div className="skel-panel"><Lines widths={["94%", "90%", "82%", "48%"]} /></div>
     </div>
   </div>
-);
-
-/** A review in Home's latest list: the tier bar, the screenshot and the opening lines. */
-export const PostSkeleton = () => (
-  <article className="post skel-wait" style={UNKNOWN_TIER} aria-hidden="true">
-    <div className="post-head"><Line w="45%" /></div>
-    <div className="post-body">
-      <span className="photo"><span className="photo-img skel-deck" /></span>
-      <Lines widths={["36%", "96%", "92%", "70%"]} />
-    </div>
-  </article>
 );
 
 /** The review page: the graded slab, the art, then a few paragraphs. */

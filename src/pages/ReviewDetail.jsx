@@ -11,6 +11,7 @@ import { heroArt, igdbImage } from "../lib/igdb";
 import { awardBadge } from "../lib/awards";
 import { byReviewDate } from "../lib/year";
 import { CONTENT_TYPES } from "../lib/contentType";
+import { ACQUIRED, DISCLOSURES } from "../lib/acquired";
 import { PlatformIcon } from "../components/PlatformIcon";
 import { FitArt, SectionHeading } from "../components/paper";
 import { ReviewSkeleton } from "../components/ui/skeleton";
@@ -150,6 +151,7 @@ export default function ReviewDetail() {
 
   const facts = [
     review.platform && { label: "Played on", value: <><PlatformIcon platform={review.platform} />{review.platform}</> },
+    ACQUIRED[review.acquired] && { label: "How I got it", value: ACQUIRED[review.acquired] },
     genres && { label: toList(review.genre).length === 1 ? "Genre" : "Genres", value: genres },
     CONTENT_TYPES[review.contentType] && { label: "Type", value: CONTENT_TYPES[review.contentType] },
     review.playTime && { label: "Play time", value: review.playTime },
@@ -174,6 +176,7 @@ export default function ReviewDetail() {
                   {facts.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
                 </dl>
                 {/* the short version, written on the label like a grader's note on the card */}
+                {DISCLOSURES[review.acquired] && <p className="slab-disclosure">{DISCLOSURES[review.acquired]}</p>}
                 {review.summary && (
                   <div className="slab-notes">
                     <small>Grader's notes</small>
@@ -186,6 +189,7 @@ export default function ReviewDetail() {
                 <b className="logo-type">{review.rating}</b>
                 <span>{tierName}</span>
                 <span className="slab-element"><ElementBadge element={element} />{element.name}</span>
+                <Link to="/guidelines" className="slab-how">How I score</Link>
               </div>
             </div>
             <figure className="slab-art">

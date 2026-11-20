@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Twitch, Youtube, Mail } from "lucide-react";
 import { creator } from "../data/creator";
-import { getTierLabel } from "../lib/tier";
 
 export const SectionHeading = ({ children, sub, as: Tag = "h2", className = "" }) => (
   <>
@@ -58,14 +57,6 @@ export function FitArt({ src, className = "", lazy = false }) {
 }
 
 export const Tag = ({ children }) => <span className="tag">{children}</span>;
-
-/** Tier label as a playing-card corner: big letter over the tier name. */
-export const TierCorner = ({ tier }) => (
-  <span className="corner" title={`${tier} tier`}>
-    {tier}
-    <small>{getTierLabel(tier)}</small>
-  </span>
-);
 
 const socialLinks = () => [
   { href: creator.twitch.url, label: "Twitch", Icon: Twitch },
