@@ -3,7 +3,7 @@ import { creator } from "../data/creator";
 import modelImg from "../assets/model.png";
 import { PrideFlags } from "./PrideFlags";
 import { getYearFromDate } from "../lib/year";
-import { ELEMENTS } from "../lib/elements";
+import { PROFILE_ELEMENT } from "../lib/elements";
 import { VCardFace } from "./ReviewCard";
 
 const reviewYear = (review) => {
@@ -35,7 +35,7 @@ export function CreatorCard({ reviews = [], loading = false, className = "" }) {
   const year = new Date().getFullYear();
   const stats = useCardStats(reviews, loading);
   const wait = "…";
-  const shared = { element: ELEMENTS.sakura, score: "★", title: creator.name, cover: modelImg, coverTop: true, year, footer: <PrideFlags /> };
+  const shared = { element: PROFILE_ELEMENT, score: "★", title: creator.name, cover: modelImg, coverTop: true, year, footer: <PrideFlags /> };
 
   return (
     <div className={`pc-wrap vcard creator-card ${className}`}>

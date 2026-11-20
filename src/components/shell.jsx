@@ -5,7 +5,7 @@ import { creator } from "../data/creator";
 import { Blossom, Petal } from "./ui/decor";
 import { PackWrapper } from "./PackOpener";
 import { SocialStickers } from "./paper";
-import { ELEMENTS, ElementBadge, Rupee } from "../lib/elements";
+import { ELEMENTS, EMBLEM, ElementBadge, Rupee } from "../lib/elements";
 
 const NAV = [
   { to: "/", label: "Home" },
@@ -41,12 +41,12 @@ export const EdgeBlossoms = ({ flipped = false }) => (
 const navClass = (base) => ({ isActive }) => `${base}${isActive ? " is-on" : ""}`;
 
 /** The banner: the logo on every page, plus a Menu button on phones, where the tabs don't fit. */
-export const Banner = ({ home = false }) => {
+export const Banner = () => {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
 
   return (
-    <header className={`banner ${home ? "is-home" : "is-slim"}`}>
+    <header className="banner">
       <div className="petals" aria-hidden="true">
         {PETALS.map((p) => (
           <Petal key={p.left} style={{ left: p.left, width: p.size, animationDelay: p.delay }} />
@@ -95,13 +95,13 @@ const TABLE_SCENE = [
 ];
 const TABLE_REPEAT = [
   { kind: "back", side: "left", x: 660, y: 0, r: -14 },
-  { kind: "blossom", color: "text-sakura", side: "right", x: 690, y: 520, size: 30 },
+  { kind: "blossom", color: "text-pink-dusty", side: "right", x: 690, y: 520, size: 30 },
 ];
 // the scene takes the first stretch of the page; the repeating pieces start below it, one set per band
 const SCENE_HEIGHT = 1500;
 const TOSS_BAND = 1500;
 
-const CardBackMini = ({ className = "", style }) => <span className={`mini-back ${className}`} style={style}><ElementBadge element={ELEMENTS.sakura} /></span>;
+const CardBackMini = ({ className = "", style }) => <span className={`mini-back ${className}`} style={style}><ElementBadge element={EMBLEM} /></span>;
 
 const TossedPiece = ({ piece, top, flip }) => {
   const tilt = (piece.r ?? 0) * (flip ? -1 : 1);
@@ -247,7 +247,7 @@ export const BackToTopChip = () => {
     <button type="button" onClick={scrollTop} aria-label="Back to top" tabIndex={visible ? 0 : -1} className={`to-top${visible ? " is-visible" : ""}`}>
       {/* a rupee waiting to be picked up, with an up chevron on its centre facet */}
       <svg viewBox="0 0 100 100" aria-hidden="true">
-        <Rupee cx={50} cy={50} r={48} c={ELEMENTS.sakura.c}>
+        <Rupee cx={50} cy={50} r={48} c={EMBLEM.c}>
           {/* a small up chevron on the centre facet: a plum stroke under a white one */}
           <path d="M43.5 54 L50 47 L56.5 54" fill="none" stroke="var(--ink)" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
           <path d="M43.5 54 L50 47 L56.5 54" fill="none" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />

@@ -41,20 +41,20 @@
 @tailwind utilities;
 
 :root {
-  --color-sakura: #F49AC1;
-  --color-sakura-deep: #DE5A94;
-  --color-plum: #3A2D4D;
-  --color-dusk: #6F5A8A;
-  --color-petal: #FFF4F9;
-  --color-blush-white: #FFFAFD;
-  --color-lavender: #D8C8F0;
-  --color-mauve: #9A86AB;
+  --color-sakura: #FFD447;
+  --color-sakura-deep: #F5C21B;
+  --color-plum: #15365E;
+  --color-dusk: #3D6390;
+  --color-petal: #F6FBFF;
+  --color-blush-white: #FFFFFF;
+  --color-lavender: #DFF1FF;
+  --color-mauve: #86A6C8;
   --color-gold: #B87E26;
-  --color-wisteria: #9B6FD6;
-  --color-lilac: #C3AEEB;
-  --color-lantern: #F6C766;
+  --color-wisteria: #1E5AA0;
+  --color-lilac: #FFD447;
+  --color-lantern: #FFD447;
   --color-pink-dusty: #E192B1;
-  --color-blush: #FBD9E9;
+  --color-blush: #FFF1B8;
   --color-crystal: #86D3F5;
   --color-ice: #CBF6FF;
   --color-tier-ink: #171C1A;

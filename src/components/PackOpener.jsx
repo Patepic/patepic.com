@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { creator } from "../data/creator";
-import { ELEMENTS, ElementBadge } from "../lib/elements";
+import { EMBLEM, ElementBadge } from "../lib/elements";
 import { openPack } from "../lib/pack";
 import { CardBack, ReviewCard } from "./ReviewCard";
 import { PaperButton } from "./paper";
@@ -14,10 +14,9 @@ const TEAR_MS = 700;
 export const PackWrapper = ({ phase = "sealed" }) => (
   <span className={`pack is-${phase}`} aria-hidden="true">
     <span className="pack-top" />
-    <span className="pack-seam" />
     <span className="pack-body">
       <span className="pack-name logo-type">{creator.name}</span>
-      <ElementBadge element={ELEMENTS.sakura} className="pack-badge" />
+      <ElementBadge element={EMBLEM} className="pack-badge" />
       <span className="pack-label">Review Cards</span>
       <span className="pack-count">5 cards</span>
     </span>

@@ -40,9 +40,13 @@ const blank = {
   isFeatured: false,
   playTime: "",
   awards: [],
+  customSlug: "",
 };
 
 const PAGE_SIZE = 10;
+
+// the link the server makes from a title, shown as the Link field's placeholder
+const titleSlug = (title) => title.toLowerCase().replace(/[^\w\s-]/g, "").trim().replace(/[\s_-]+/g, "-");
 
 export default function Admin() {
   usePageTitle("Admin");
@@ -308,6 +312,7 @@ function ReviewEditor({ review, allReviews, onClose, onSaved }) {
         contentType: form.contentType || null,
         playTime: (form.playTime || "").trim(),
         awards: safeAwards,
+        customSlug: (form.customSlug || "").trim(),
       };
       if (isEdit) {
         await adminUpdateReview(review.slug, payload);
@@ -352,6 +357,12 @@ function ReviewEditor({ review, allReviews, onClose, onSaved }) {
             <Field label="Title *" value={form.title} onChange={(v) => set("title", v)} />
             <Field label="Platform *" value={form.platform} onChange={(v) => set("platform", v)} />
           </div>
+          <Field
+            label="Link (optional)"
+            value={form.customSlug}
+            onChange={(v) => set("customSlug", v)}
+            placeholder={`${titleSlug(form.title) || "made-from-the-title"} (leave empty to use the title)`}
+          />
           <div className="f3">
             <Field label="Score *" value={form.rating} onChange={(v) => set("rating", v)} />
             <Field

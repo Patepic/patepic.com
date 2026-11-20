@@ -4,7 +4,7 @@ import { Code2, Gamepad2, PenLine, Trophy } from "lucide-react";
 import { creator } from "../data/creator";
 import { PrideFlags } from "../components/PrideFlags";
 import { CardBack, LoadingCard, ReviewCard, VCardFace } from "../components/ReviewCard";
-import { ELEMENTS, ElementBadge } from "../lib/elements";
+import { ELEMENTS, PROFILE_ELEMENT, ElementBadge } from "../lib/elements";
 import { useReviews } from "../hooks/useReviews";
 import { getTier } from "../lib/tier";
 import { TextBox, PageHead } from "../components/paper";
@@ -54,7 +54,7 @@ function useRandomHand(reviews) {
 function ProfileCard() {
   const [flipped, setFlipped] = useState(false);
   const toggle = () => setFlipped((f) => !f);
-  const shared = { element: ELEMENTS.sakura, score: "★", title: creator.name, year: new Date().getFullYear(), footer: <PrideFlags />, plate: "Creator", pills: ["Unit: Wild Card", "Handlers"] };
+  const shared = { element: PROFILE_ELEMENT, score: "★", title: creator.name, year: new Date().getFullYear(), footer: <PrideFlags />, plate: "Creator", pills: ["Unit: Wild Card", "Handlers"] };
   return (
     <div className="pc-wrap vcard creator-card profile-card">
       <div

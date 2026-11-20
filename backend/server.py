@@ -105,6 +105,8 @@ class ReviewIn(BaseModel):
     isFeatured: bool = False
     playTime: str = Field("", max_length=60)
     awards: List[AwardIn] = Field(default_factory=list)
+    # an optional link to use instead of one made from the title; empty means follow the title
+    customSlug: str = Field("", max_length=120)
 
 class ReviewOut(ReviewIn):
     id: str
@@ -135,6 +137,7 @@ class ReviewUpdate(BaseModel):
     isFeatured: Optional[bool] = None
     playTime: Optional[str] = None
     awards: Optional[List[AwardIn]] = None
+    customSlug: Optional[str] = Field(None, max_length=120)
 
 class LoginIn(BaseModel):
     email: EmailStr
@@ -228,6 +231,13 @@ def slugify(value: str) -> str:
     value = re.sub(r"[^\w\s-]", "", value.lower()).strip()
     value = re.sub(r"[\s_-]+", "-", value)
     return value or uuid.uuid4().hex[:8]
+
+
+def clean_custom_slug(value: Optional[str]) -> str:
+    """A typed link tidied into slug form, or empty when nothing usable was typed. A pasted full link keeps its last part."""
+    value = (value or "").strip().rstrip("/").split("/")[-1]
+    value = re.sub(r"[^\w\s-]", "", value.lower()).strip()
+    return re.sub(r"[\s_-]+", "-", value).strip("-")
 
 
 def serialize_review(doc: dict) -> dict:
@@ -526,8 +536,10 @@ async def create_review(payload: ReviewIn, admin=Depends(require_admin)):
     validate_awards(payload.date, payload.awards)
     awards = normalize_awards(payload.awards)
     await check_award_clashes(payload.date, awards)
-    slug = await unique_slug(slugify(payload.title))
+    custom = clean_custom_slug(payload.customSlug)
+    slug = await unique_slug(custom or slugify(payload.title))
     doc = payload.model_dump()
+    doc["customSlug"] = custom
     doc["awards"] = awards
     doc.update(
         {
@@ -561,11 +573,17 @@ async def update_review(slug: str, payload: ReviewUpdate, admin=Depends(require_
 
     new_slug = slug
 
-    if "title" in updates and updates["title"] != existing.get("title"):
-        new_slug = await unique_slug(
-            slugify(updates["title"]),
-            exclude_slug=slug
-        )
+    # a link set by hand wins over the title; clearing it hands the link back to the title
+    custom = existing.get("customSlug") or ""
+    custom_changed = False
+    if "customSlug" in updates:
+        typed = clean_custom_slug(updates["customSlug"])
+        custom_changed = typed != custom
+        custom = updates["customSlug"] = typed
+    title = updates.get("title", existing.get("title"))
+    title_changed = "title" in updates and updates["title"] != existing.get("title")
+    if custom_changed or (title_changed and not custom):
+        new_slug = await unique_slug(custom or slugify(title), exclude_slug=slug)
 
     updates["slug"] = new_slug
     updates["updated_at"] = now_iso()

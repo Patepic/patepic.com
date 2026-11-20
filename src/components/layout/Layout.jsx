@@ -9,7 +9,7 @@ export const Layout = () => {
 
   return (
     <div className="relative min-h-screen flex flex-col">
-      <Banner key={pathname} home={pathname === "/"} />
+      <Banner key={pathname} />
       <EdgeBlossoms />
       <main className="flex-1 relative">
         <PageBody>
