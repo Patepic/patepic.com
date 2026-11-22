@@ -1,18 +1,9 @@
 import { SectionHeading, PaperButton, PageHead } from "../components/paper";
-import { getTierColor } from "../lib/tier";
+import { TIERS, getTierColor, getTierDescription, getTierLabel } from "../lib/tier";
 import { getElement, ElementBadge } from "../lib/elements";
 import { usePageTitle } from "../hooks/usePageTitle";
 
-const tiers = [
-  { tier: "★", label: "Favorite", desc: "My personal favorites. Not always the best games, but the ones that stuck with me most." },
-  { tier: "S+", label: "Masterpiece", desc: "As good as it gets for me. I'd change almost nothing, and I still think about it." },
-  { tier: "S", label: "Elite", desc: "Great from start to end. It has a few small flaws, but they never got in my way." },
-  { tier: "A", label: "Excellent", desc: "Easy to recommend. It has a few flaws, but I had fun almost the whole time." },
-  { tier: "B", label: "Great", desc: "Worth playing, but it has some flaws I couldn't ignore." },
-  { tier: "C", label: "Above Average", desc: "Some really good parts, with too much filler around them." },
-  { tier: "D", label: "Below Average", desc: "It had some good ideas, but not much else worked." },
-  { tier: "F", label: "Avoid", desc: "Scored 3 or below, or a game I wouldn't recommend no matter the score." },
-];
+const tiers = TIERS.map((tier) => ({ tier, label: getTierLabel(tier), desc: getTierDescription(tier) }));
 
 const principles = [
   { title: "I finish the game", body: "Every review comes after I finish the game. I finish almost everything I play." },

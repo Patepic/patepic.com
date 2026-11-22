@@ -10,6 +10,10 @@ import { CURRENT_YEAR, buildYearRange, defaultAwardsYear, getYearFromDate } from
 import { AwardsCountdown } from "../components/AwardsCountdown";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { AwardSkeleton } from "../components/ui/skeleton";
+import { CardRow } from "../components/CardRow";
+
+// how many of the year's best games show as contenders before the awards are out
+const CONTENDERS = 8;
 
 export default function Awards() {
   const { reviews, loading, error } = useReviews();
@@ -31,6 +35,11 @@ export default function Awards() {
     .filter((r) => r.awards.length > 0)
     .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0)), [reviews, year]);
   const badgeCount = games.reduce((n, g) => n + g.awards.length, 0);
+  // until a year's awards are handed out, its best-scored games show as the contenders so far
+  const contenders = useMemo(() => reviews
+    .filter((r) => getYearFromDate(r.date) === year && !Number.isNaN(parseFloat(r.rating)))
+    .sort((a, b) => parseFloat(b.rating) - parseFloat(a.rating))
+    .slice(0, CONTENDERS), [reviews, year]);
 
   usePageTitle(`Awards ${year}`);
 
@@ -55,7 +64,10 @@ export default function Awards() {
           {Array.from({ length: 2 }, (_, i) => <AwardSkeleton key={i} />)}
         </div>
       ) : games.length === 0 ? (
-        <TextBox className="intro mt-10">I hand out awards once the year's reviews are in.</TextBox>
+        <>
+          <TextBox className="intro mt-10">I hand out awards once the year's reviews are in.</TextBox>
+          {contenders.length > 0 && <CardRow title="Contenders so far" reviews={contenders} />}
+        </>
       ) : (
         <div className="award-grid">
           {games.map((game, i) => <AwardPanel key={game.slug} game={game} delay={(i % 3) + 4} />)}

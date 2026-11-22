@@ -26,6 +26,20 @@ const TIER_META = {
 
 export const getTierLabel = (tier) => TIER_META[tier] || "";
 
+// what each tier means, in a line, as the Guidelines lists them
+const TIER_DESCRIPTIONS = {
+  "★": "My personal favorites. Not always the best games, but the ones that stuck with me most.",
+  "S+": "As good as it gets for me. I'd change almost nothing, and I still think about it.",
+  "S": "Great from start to end. It has a few small flaws, but they never got in my way.",
+  "A": "Easy to recommend. It has a few flaws, but I had fun almost the whole time.",
+  "B": "Worth playing, but it has some flaws I couldn't ignore.",
+  "C": "Some really good parts, with too much filler around them.",
+  "D": "It had some good ideas, but not much else worked.",
+  "F": "Scored 3 or below, or a game I wouldn't recommend no matter the score.",
+};
+
+export const getTierDescription = (tier) => TIER_DESCRIPTIONS[tier] || "";
+
 export const NO_FLAWS = "Hard to point to any real flaws";
 
 export const getTier = (rating, { recommended, cons, isFeatured } = {}) => {

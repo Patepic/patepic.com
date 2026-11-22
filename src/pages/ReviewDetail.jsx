@@ -7,7 +7,7 @@ import { fetchReview, fetchReviews } from "../lib/api";
 import { NO_FLAWS, getTier, getTierColor, getTierLabel } from "../lib/tier";
 import { getElement, ElementBadge } from "../lib/elements";
 import { ReviewCard } from "../components/ReviewCard";
-import { heroArt, igdbImage } from "../lib/igdb";
+import { cardArt, heroArt, igdbImage } from "../lib/igdb";
 import { awardBadge } from "../lib/awards";
 import { byReviewDate } from "../lib/year";
 import { CONTENT_TYPES } from "../lib/contentType";
@@ -19,6 +19,8 @@ import { usePageTitle } from "../hooks/usePageTitle";
 import { readMinutes } from "../lib/utils";
 
 const toList = (v) => (Array.isArray(v) ? v : v ? [v] : []).filter(Boolean);
+// how many other games from the same series the margin lists
+const SERIES_IN_MARGIN = 5;
 
 const slugify = (text) => String(text).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "section";
 
@@ -84,6 +86,7 @@ export default function ReviewDetail() {
   const navigate = useNavigate();
   const [review, setReview] = useState(null);
   const [related, setRelated] = useState([]);
+  const [seriesMates, setSeriesMates] = useState([]);
   const [neighbors, setNeighbors] = useState({});
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
@@ -109,6 +112,12 @@ export default function ReviewDetail() {
         .sort((a, b) => b.score - a.score)
         .slice(0, 3)
         .map(({ other }) => other));
+      // the rest of the series, best first, for the margin beside the review
+      const seriesList = toList(fetched.series);
+      setSeriesMates(all
+        .filter((other) => other.slug !== fetched.slug && toList(other.series).some((s) => seriesList.includes(s)))
+        .sort((a, b) => (parseFloat(b.rating) || 0) - (parseFloat(a.rating) || 0))
+        .slice(0, SERIES_IN_MARGIN));
     }).catch((e) => { if (e?.response?.status === 404) setNotFound(true); }).finally(() => setLoading(false));
   }, [slug]);
 
@@ -255,16 +264,30 @@ export default function ReviewDetail() {
           )}
         </article>
 
-        {toc.length > 1 && (
+        {(toc.length > 1 || seriesMates.length > 0) && (
           <aside className="review-margin">
-            <nav className="toc" aria-label="On this page">
-              <b>On this page</b>
-              {toc.map((h) => (
-                <a key={h.id} href={`#${h.id}`} className={`${h.level === 3 ? "is-sub " : ""}${activeId === h.id ? "is-on" : ""}`} aria-current={activeId === h.id ? "location" : undefined}>
-                  {h.text}
-                </a>
-              ))}
-            </nav>
+            {toc.length > 1 && (
+              <nav className="toc" aria-label="On this page">
+                <b>On this page</b>
+                {toc.map((h) => (
+                  <a key={h.id} href={`#${h.id}`} className={`${h.level === 3 ? "is-sub " : ""}${activeId === h.id ? "is-on" : ""}`} aria-current={activeId === h.id ? "location" : undefined}>
+                    {h.text}
+                  </a>
+                ))}
+              </nav>
+            )}
+            {seriesMates.length > 0 && (
+              <nav className="series-list" aria-label={`More ${toList(review.series)[0]} reviews`}>
+                <b>More {toList(review.series)[0]}</b>
+                {seriesMates.map((r) => (
+                  <Link key={r.slug} to={`/reviews/${r.slug}`}>
+                    {cardArt(r, "cover_small") ? <img src={cardArt(r, "cover_small")} alt="" loading="lazy" /> : <span className="series-blank" />}
+                    <span>{r.title}</span>
+                    {r.rating && <b>{r.rating}</b>}
+                  </Link>
+                ))}
+              </nav>
+            )}
           </aside>
         )}
       </div>

@@ -3,13 +3,20 @@ import { toast } from "sonner";
 import { sendContact, errorMessage } from "../lib/api";
 import { Blossom } from "../components/ui/decor";
 import { TextBox, PaperButton, PageHead } from "../components/paper";
-import { WatchLinks } from "../components/WatchLinks";
 import { usePageTitle } from "../hooks/usePageTitle";
 
 const MAX_MESSAGE = 2000;
 const EMAIL = "contact@patepic.com";
 const EMPTY = { name: "", email: "", subject: "", message: "" };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// the questions people ask before writing in
+const FAQ = [
+  ["Do you take review keys?", "Yes. A key never buys a score, and the review says it came from a key."],
+  ["Do you take review requests?", "I'm happy to hear them. I can't promise every game, but I read every one."],
+  ["How long until a review goes up?", "I only review a game once I've finished it, so it depends on how long the game is."],
+  ["Can I quote a review?", "Yes, as long as you link back to the full review."],
+];
 
 export default function Contact() {
   usePageTitle("Contact");
@@ -113,7 +120,12 @@ export default function Contact() {
               <div><dt>Reply time</dt><dd>Usually within a week</dd></div>
             </dl>
           </div>
-          <WatchLinks className="flipin d6" />
+          <div className="about-panel flipin d6">
+            <h2 className="ph logo-type">Good to know</h2>
+            <dl className="faq">
+              {FAQ.map(([q, a]) => <div key={q}><dt>{q}</dt><dd>{a}</dd></div>)}
+            </dl>
+          </div>
         </div>
       </section>
     </div>
