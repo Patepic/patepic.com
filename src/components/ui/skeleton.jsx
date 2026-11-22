@@ -26,32 +26,11 @@ export const ShowcaseSkeleton = () => (
   </section>
 );
 
-/** Home's featured review: a face-down card beside its tags, title, verdict box and button. */
-export const FeaturedSkeleton = () => (
-  <div className="featured skel-wait" aria-label="Loading the featured review">
-    <LoadingCard />
-    <div>
-      <span className="skel-row"><Line w="72px" /><Line w="96px" /><Line w="44px" /></span>
-      <Line w="58%" title />
-      <div className="skel-panel"><Lines widths={["94%", "90%", "82%", "48%"]} /></div>
-    </div>
-  </div>
-);
-
-/** The review page: the graded slab, the art, then a few paragraphs. */
+/** The review page: the art hero, the graded label, then a few paragraphs. */
 export const ReviewSkeleton = () => (
   <div className="review skel-wait" aria-label="Loading the review">
     <div className="review-column" style={UNKNOWN_TIER}>
-      <div className="slab-label">
-        <div className="slab-main">
-          <Line w="90px" />
-          <Line w="70%" title />
-          <span className="skel-row skel-split"><Lines widths={["70%", "50%"]} /><Lines widths={["70%", "60%"]} /><Lines widths={["60%", "40%"]} /></span>
-          <span className="skel-split-top"><Lines widths={["30%", "96%", "80%"]} /></span>
-        </div>
-        <div className="slab-grade"><span className="skel-grade" /></div>
-      </div>
-      <div className="slab-art"><div className="slab-img skel-deck" /></div>
+      <div className="review-hero skel-deck" />
       <div className="skel-prose">
         <Lines widths={["98%", "95%", "97%", "60%"]} />
         <Lines widths={["96%", "98%", "92%", "94%", "45%"]} />

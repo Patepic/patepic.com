@@ -19,11 +19,11 @@
 :root {
   --ink: var(--color-plum);
   --paper: var(--color-blush-white);
-  --stage: #5ba4dc;
+  --stage: #3aa6be;
   /* a fine felt grain for the card table */
   --felt: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27220%27%20height%3D%27220%27%3E%3Cfilter%20id%3D%27l%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.8%27%20numOctaves%3D%273%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%201%200%200%200%200%201%200%200%200%200%201%20.24%200%200%200%20-.05%27%2F%3E%3C%2Ffilter%3E%3Cfilter%20id%3D%27d%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.8%27%20numOctaves%3D%273%27%20seed%3D%277%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20.29%200%200%200%20-.08%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23l%29%27%2F%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23d%29%27%2F%3E%3C%2Fsvg%3E");
   /* the card backs' star-in-circle print */
-  --card-pattern: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2790%27%20height%3D%2790%27%3E%3Cg%20transform%3D%27translate%2822%2024%29%20rotate%28-20%29%27%20fill%3D%27none%27%20stroke%3D%27%232f6db0%27%20stroke-width%3D%272%27%3E%3Ccircle%20r%3D%2715%27%2F%3E%3Ccircle%20r%3D%2710.8%27%20stroke-width%3D%271.2%27%2F%3E%3Cpath%20d%3D%27M0%20-7.5L2.1%20-2.1%207.5%200%202.1%202.1%200%207.5%20-2.1%202.1%20-7.5%200%20-2.1%20-2.1Z%27%20fill%3D%27%232f6db0%27%20stroke%3D%27none%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%2868%2068%29%20rotate%2825%29%27%20fill%3D%27none%27%20stroke%3D%27%232f6db0%27%20stroke-width%3D%272%27%3E%3Ccircle%20r%3D%2715%27%2F%3E%3Ccircle%20r%3D%2710.8%27%20stroke-width%3D%271.2%27%2F%3E%3Cpath%20d%3D%27M0%20-7.5L2.1%20-2.1%207.5%200%202.1%202.1%200%207.5%20-2.1%202.1%20-7.5%200%20-2.1%20-2.1Z%27%20fill%3D%27%232f6db0%27%20stroke%3D%27none%27%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%27%23ffd447%27%20fill-opacity%3D%27.55%27%3E%3Cpath%20d%3D%27M66%2014l1.2%203.8%203.8%201.2-3.8%201.2L66%2024l-1.2-3.8-3.8-1.2%203.8-1.2z%27%2F%3E%3Cpath%20d%3D%27M20%2070l.9%202.6%202.6.9-2.6.9L20%2077l-.9-2.6-2.6-.9%202.6-.9z%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --card-pattern: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2790%27%20height%3D%2790%27%3E%3Cg%20transform%3D%27translate%2822%2024%29%20rotate%28-20%29%27%20fill%3D%27none%27%20stroke%3D%27%231f7f98%27%20stroke-width%3D%272%27%3E%3Ccircle%20r%3D%2715%27%2F%3E%3Ccircle%20r%3D%2710.8%27%20stroke-width%3D%271.2%27%2F%3E%3Cpath%20d%3D%27M0%20-7.5L2.1%20-2.1%207.5%200%202.1%202.1%200%207.5%20-2.1%202.1%20-7.5%200%20-2.1%20-2.1Z%27%20fill%3D%27%231f7f98%27%20stroke%3D%27none%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%2868%2068%29%20rotate%2825%29%27%20fill%3D%27none%27%20stroke%3D%27%231f7f98%27%20stroke-width%3D%272%27%3E%3Ccircle%20r%3D%2715%27%2F%3E%3Ccircle%20r%3D%2710.8%27%20stroke-width%3D%271.2%27%2F%3E%3Cpath%20d%3D%27M0%20-7.5L2.1%20-2.1%207.5%200%202.1%202.1%200%207.5%20-2.1%202.1%20-7.5%200%20-2.1%20-2.1Z%27%20fill%3D%27%231f7f98%27%20stroke%3D%27none%27%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%27%23ffb93a%27%20fill-opacity%3D%27.55%27%3E%3Cpath%20d%3D%27M66%2014l1.2%203.8%203.8%201.2-3.8%201.2L66%2024l-1.2-3.8-3.8-1.2%203.8-1.2z%27%2F%3E%3Cpath%20d%3D%27M20%2070l.9%202.6%202.6.9-2.6.9L20%2077l-.9-2.6-2.6-.9%202.6-.9z%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
   --font-display: "Luckiest Guy", "Nunito", ui-sans-serif, system-ui, sans-serif;
   /* code in reviews and the admin editor; the system's own monospace, nothing to download */
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -37,7 +37,7 @@
   --shadow-sm: 0 3px 0 var(--ink);
   --shadow-hard: 0 4px 0 var(--ink);
   --shadow-soft: 0 5px 0 color-mix(in srgb, var(--ink) 33%, transparent);
-  --shadow-table: 0 6px 0 #15365e55;
+  --shadow-table: 0 6px 0 #0e3f4d55;
   /* type scale */
   --fs-2xs: 0.7rem;
   --fs-xs: 0.8rem;
@@ -50,17 +50,17 @@
   --ls-display: 0.04em;
   --ls-label: 0.1em;
   /* the sky blues and card navies used outside the tier and element colours */
-  --accent-light: #79b8ec;
-  --accent-deep: #1e4f86;
-  --deck: #1e4f86;
-  --deck-ink: #15365e;
-  --deck-mid: #255d99;
-  --deck-top: #2a66a6;
-  --deck-bottom: #15365e;
+  --accent-light: #66c2d6;
+  --accent-deep: #135f73;
+  --deck: #135f73;
+  --deck-ink: #0e3f4d;
+  --deck-mid: #186d83;
+  --deck-top: #1d788f;
+  --deck-bottom: #0e3f4d;
   /* links and hover text lift to a brighter blue, never sink to navy */
-  --link-hover: #2f86d6;
+  --link-hover: #1b8fae;
   /* titles share the logo's yellow, flat rather than a gold-orange gradient */
-  --title: #ffd447;
+  --title: #ffb93a;
   --wave-curve: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 120' preserveAspectRatio='none'%3E%3Cpath d='M0,0 L0,50 C180,95 180,5 360,50 C540,95 540,5 720,50 C900,95 900,5 1080,50 C1260,95 1260,5 1440,50 L1440,0 Z' fill='%23000'/%3E%3C/svg%3E");
 }
 
@@ -105,8 +105,8 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
   -webkit-mask: linear-gradient(#000, #000) top / 100% calc(100% - 50px) no-repeat, var(--wave-curve) bottom / 100% 51px no-repeat;
   mask: linear-gradient(#000, #000) top / 100% calc(100% - 50px) no-repeat, var(--wave-curve) bottom / 100% 51px no-repeat;
   perspective: 1200px;;
-  /* the dots are a tint of the stage blue, since white would vanish on the pale banner */
-  background: radial-gradient(circle, #5ba4dc4d 0 3px, #0000 4px) 0 0 / 28px 28px, #dff1ff;
+  /* the banner is the sakura pink, the model's trim, with soft white dots */
+  background: radial-gradient(circle, #ffffff59 0 3px, #0000 4px) 0 0 / 28px 28px, #f7a8cb;
 }
 /* the admin's banner is a slimmer one; every public page shares the full one so it never jumps between pages */
 .banner.is-slim { padding: 22px 18px 58px; }
@@ -123,7 +123,7 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
 
 /* the banner holds just the logo; the pages are tabs on the sheet below */
 .bar { position: relative; z-index: 1; display: grid; justify-items: center; gap: 4px; }
-.logo { font-size: 3.4rem; line-height: 0.85; position: relative; color: #ffd447; }
+.logo { font-size: 3.4rem; line-height: 0.85; position: relative; color: #ffb93a; }
 .banner.is-slim .logo { font-size: 2.6rem; }
 /* the tier elements under the logo, in a gentle arc */
 /* a foil glint sweeps across the name every few seconds, like a rare card catching the light */
@@ -164,7 +164,7 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
   translate: 0 4px;
   transition: translate 0.2s, background 0.2s;
 }
-.tab:hover, .tab:focus-visible { translate: 0 0; background: #ffe27a; }
+.tab:hover, .tab:focus-visible { translate: 0 0; background: #ffd081; }
 /* the current page's tab is the same cream as the page, so the two read as one sheet */
 .tab.is-on { translate: 0 0; background: var(--color-petal); color: var(--ink); }
 button.tab { cursor: pointer; }
@@ -233,7 +233,7 @@ button.tab { cursor: pointer; }
 .toss { position: absolute; z-index: 0; pointer-events: none; }
 /* a card lying face down: the plum back with its white frame and the Sakura emblem */
 .mini-back { position: relative; display: grid; place-items: center; width: 108px; aspect-ratio: 580 / 821; border-radius: var(--r-md); background: var(--deck) var(--card-pattern) 0 0 / 34px; box-shadow: var(--shadow-table); }
-.mini-back::before { content: ""; position: absolute; inset: 5px; border: 3px solid #e6e9ee; border-radius: var(--r-sm); box-shadow: inset 0 0 0 2px #e8b81f; }
+.mini-back::before { content: ""; position: absolute; inset: 5px; border: 3px solid #e6e9ee; border-radius: var(--r-sm); box-shadow: inset 0 0 0 2px #db8f0c; }
 .mini-back .el-badge { width: 42px; height: 46px; }
 .toss .mini-back { position: absolute; }
 /* a torn-open pack, its top strip tossed beside it */
@@ -266,7 +266,7 @@ button.tab { cursor: pointer; }
 .flinks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 26px; margin-top: 12px; font-weight: 900; font-size: var(--fs-xs); text-transform: uppercase; }
 .flinks a:hover { color: var(--title); }
 .bigname { margin-top: 26px; font-size: clamp(3rem, 9vw, 4.2rem); color: var(--title); line-height: 1; }
-.copy { margin-top: 10px; font-weight: 800; font-size: var(--fs-xs); color: #d3eaff; }
+.copy { margin-top: 10px; font-weight: 800; font-size: var(--fs-xs); color: #cdeef4; }
 @media (max-width: 767px) {
   .fgrid { grid-template-columns: 1fr; gap: 28px; }
 }
@@ -358,7 +358,6 @@ button.tab { cursor: pointer; }
 .btnrow.is-spaced { margin-top: 44px; }
 
 /* small square paper labels (tags) */
-.tag { padding: 2px 8px; border: 2px solid var(--ink); border-radius: var(--r-sm); background: var(--paper); color: var(--ink); font: 800 var(--fs-xs) "Nunito", sans-serif; box-shadow: var(--shadow-sm); }
 
 /* social sticker buttons */
 .socials { display: flex; gap: 10px; margin-top: 18px; }
@@ -386,7 +385,7 @@ button.tab { cursor: pointer; }
 
 /* live strip (only while live on Twitch) */
 .live { display: grid; grid-template-columns: 200px 1fr; gap: 20px; align-items: center; padding: 14px; border: 3px solid var(--ink); border-radius: var(--r-md); background: var(--paper); box-shadow: var(--shadow-soft); }
-.live-cover { position: relative; aspect-ratio: 16 / 9; border: 3px solid var(--ink); border-radius: var(--r-sm); background: repeating-linear-gradient(-45deg, #79b8ec 0 12px, #dff1ff 12px 24px); }
+.live-cover { position: relative; aspect-ratio: 16 / 9; border: 3px solid var(--ink); border-radius: var(--r-sm); background: repeating-linear-gradient(-45deg, #66c2d6 0 12px, #d9f2f6 12px 24px); }
 .live-cover img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--r-sm); }
 .live h3 { margin: 0; font-size: var(--fs-xl); font-weight: 900; }
 .live p { margin: 4px 0 14px; font-weight: 700; color: color-mix(in srgb, var(--ink) 69%, transparent); }
@@ -414,17 +413,6 @@ button.tab { cursor: pointer; }
 @keyframes live-pulse { to { box-shadow: 0 0 0 9px #fff0; } }
 @media (max-width: 639px) { .live { grid-template-columns: 1fr; } }
 
-/* featured */
-.featured { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 32px; align-items: center; }
-.meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font: 700 var(--fs-xs) "Barlow Condensed", sans-serif; letter-spacing: var(--ls-label); text-transform: uppercase; color: color-mix(in srgb, var(--ink) 69%, transparent); }
-.ftitle { margin: 4px 0 10px; font-size: var(--fs-2xl); font-weight: 900; line-height: 1.15; }
-.ftitle a:hover { color: var(--link-hover); }
-@media (max-width: 767px) {
-  .featured { grid-template-columns: 1fr; justify-items: center; }
-  .featured > :first-child { width: min(340px, 100%); }
-  .featured > :last-child { width: 100%; }
-}
-
 /* art shown whole over a blurred, zoomed copy of itself: tall art runs full height with a line down each side, wide art
    runs full width with a line along the top and bottom, and art the frame's shape just fills it */
 .fit { position: relative; overflow: hidden; isolation: isolate; }
@@ -445,13 +433,11 @@ button.tab { cursor: pointer; }
 .skel-lines { display: grid; gap: 10px; }
 .skel-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
 .skel-row .skel-line { height: 24px; }
-.skel-panel { margin-top: 14px; padding: 16px 18px; border: 3px solid var(--ink); border-radius: var(--r-md); background: var(--paper); box-shadow: var(--shadow-soft); }
 /* the art slots' own backgrounds come later in the file, so the print names them to win */
-:is(.slab-img, .award-cover).skel-deck { background: var(--deck) var(--card-pattern) 0 0 / 34px; }
+:is(.review-hero, .award-cover).skel-deck { background: var(--deck) var(--card-pattern) 0 0 / 34px; }
 .award-head .skel-lines { flex: 1; }
 .skel-split { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin: 0; padding-top: 12px; border-top: 2px dashed color-mix(in srgb, var(--ink) 22%, transparent); }
 .skel-split-top { display: block; margin-top: 12px; padding-top: 12px; border-top: 2px dashed color-mix(in srgb, var(--ink) 22%, transparent); }
-.skel-grade { width: 72px; height: 72px; border-radius: var(--r-md); background: #ffffff8c; animation: skel 1.4s ease-in-out infinite; }
 .skel-prose { display: grid; gap: 22px; margin-top: 30px; }
 .skel-badges { display: block; margin-top: 14px; }
 .skel-statcard { min-height: 220px; margin-top: 30px; }
@@ -462,7 +448,7 @@ button.tab { cursor: pointer; }
 .skel-wait, .vcard.is-loading { animation: skel-wait 0.25s ease-out 0.4s backwards; }
 @keyframes skel-wait { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .skel, .skel-line, .skel-grade, .load-in { animation: none; }
+  .skel, .skel-line, .load-in { animation: none; }
   .skel-wait, .vcard.is-loading { animation-duration: 0s; }
 }
 
@@ -542,32 +528,37 @@ button.tab { cursor: pointer; }
 
 /* ---------- single review: a grading label, the art, then one reading column with the contents in the margin ---------- */
 
-/* the text and the contents list sit side by side, straight on the page */
-.review {
-  display: grid;
-  grid-template-columns: minmax(0, 720px) minmax(0, 220px);
-  justify-content: center;
-  align-items: start;
-  column-gap: 40px;
-}
-.review:not(:has(.review-margin)) { grid-template-columns: minmax(0, 740px); }
-.review-column { grid-column: 1; min-width: 0; }
-.review-margin { grid-column: 2; }
-.review-margin { position: sticky; top: 24px; padding-top: 6px; }
+/* a review opens on a tinted art hero with the title over it, then the graded label; the text reads in a
+   comfortable column and the screenshots step just a little wider than it */
+.review-column { container-type: inline-size; max-width: 960px; margin-inline: auto; }
+.review-kicker, .prose, .ledger, .review-nav { max-width: 860px; margin-inline: auto; }
+.prose .review-shot { width: min(960px, 100cqw); margin-left: 50%; translate: -50% 0; }
+.review .prose p, .review .prose li { line-height: 1.85; }
+.review .prose h2, .review .prose h3 { text-align: center; border-bottom: 0; }
+.review .prose h2 { margin-top: 44px; font-size: var(--fs-2xl); }
+.review .prose h2::after { content: ""; display: block; width: 56px; height: 5px; margin: 8px auto 0; border: 2px solid var(--ink); border-radius: var(--r-pill); background: var(--title); }
 
-.toc { font-size: var(--fs-xs); }
-.toc b { display: block; margin-bottom: 6px; font-size: var(--fs-xs); letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--color-dusk); }
-.toc a { display: block; padding: 3px 0 3px 10px; border-left: 3px solid color-mix(in srgb, var(--ink) 20%, transparent); color: var(--ink); font-weight: 700; }
-.toc a.is-sub { padding-left: 22px; font-size: var(--fs-xs); }
-.toc a:hover { color: var(--link-hover); }
-.toc a.is-on { border-color: var(--color-wisteria); color: var(--color-wisteria); }
-/* the rest of a game's series under the contents list: small cover, name and score */
-.toc + .series-list { margin-top: 28px; }
-.series-list b:first-child { display: block; margin-bottom: 8px; font-size: var(--fs-xs); letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--color-dusk); }
-.series-list a { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 0; border-top: 2px dashed color-mix(in srgb, var(--ink) 15%, transparent); color: var(--ink); font-size: var(--fs-xs); font-weight: 800; line-height: 1.3; }
-.series-list a:hover span { color: var(--link-hover); }
-.series-list img, .series-blank { width: 34px; height: 46px; object-fit: cover; border: 2px solid var(--ink); border-radius: 4px; background: var(--deck); }
-.series-list a b { display: grid; place-items: center; min-width: 30px; height: 26px; border: 2px solid var(--ink); border-radius: var(--r-sm); background: var(--color-sakura); font-size: var(--fs-xs); font-weight: 900; }
+.review-hero { position: relative; display: grid; place-items: center; min-height: 440px; overflow: hidden; border: 3px solid var(--ink); border-radius: var(--r-lg); background: var(--deck); box-shadow: var(--shadow-soft); }
+/* the grade sits in the hero's corner, the same badge as the home banner's, in the tier's colour */
+.review-hero-score { position: absolute; z-index: 2; top: 20px; right: 20px; display: grid; place-items: center; min-width: 84px; height: 84px; padding: 0 10px; border: 3px solid var(--ink); border-radius: var(--r-md); background: var(--tier); box-shadow: var(--shadow-hard); font-size: 3rem; line-height: 1; color: #fff; }
+.review-hero-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.review-hero::after { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--deck-ink) 60%, transparent); }
+.review-hero-text { position: relative; z-index: 1; display: grid; justify-items: center; gap: 12px; max-width: 780px; padding: 48px 28px; text-align: center; color: #fff; }
+.review-hero-tier { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px 3px 6px; border: 2px solid var(--ink); border-radius: var(--r-pill); background: var(--tier); box-shadow: var(--shadow-sm); font: 700 var(--fs-sm) "Barlow Condensed", sans-serif; letter-spacing: var(--ls-label); text-transform: uppercase; color: #fff; text-shadow: 0 1px 0 var(--ink); }
+.review-hero-tier .el-badge { width: 24px; height: 27px; }
+.review-hero-title { margin: 0; font: 700 clamp(2.4rem, 6vw, 4rem) "Barlow Condensed", sans-serif; line-height: 0.95; letter-spacing: 0.01em; text-transform: uppercase; text-wrap: balance; color: #fff; text-shadow: 0 4px 0 var(--ink); }
+.review-hero-notes { margin: 0; font-size: var(--fs-lg); font-weight: 700; line-height: 1.5; text-wrap: balance; }
+.review-hero-meta { margin: 0; font: 700 var(--fs-sm) "Barlow Condensed", sans-serif; letter-spacing: var(--ls-label); text-transform: uppercase; color: #cdeef4; }
+.review-hero-awards { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; margin: 4px 0 0; padding: 0; list-style: none; }
+.review-hero-awards a { display: inline-flex; align-items: center; gap: 8px; font-weight: 900; color: #fff; text-shadow: 0 1px 0 var(--ink); }
+.review-hero-awards a:hover { color: var(--title); }
+.review-hero + * { margin-top: 28px; }
+@media (max-width: 639px) {
+  .review-hero { min-height: 340px; border-radius: var(--r-md); }
+  .review-hero-text { padding: 32px 18px; }
+  .review-hero-notes { font-size: var(--fs-md); }
+  .review-hero-score { top: 12px; right: 12px; min-width: 60px; height: 60px; font-size: 2.1rem; }
+}
 
 
 .prose { color: var(--ink); }
@@ -596,11 +587,6 @@ button.tab { cursor: pointer; }
 .related .h { margin-bottom: 26px; }
 .related .card-grid { justify-content: center; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
-@media (max-width: 1099px) {
-  .review { grid-template-columns: minmax(0, 720px); justify-content: center; }
-  .review-column { grid-column: 1; }
-  .review-margin { display: none; }
-}
 @media (max-width: 639px) {
   .review { margin-right: 0; padding: 24px 14px 30px; border-radius: var(--r-md); }
 }
@@ -743,7 +729,7 @@ button.tab { cursor: pointer; }
 .spread-card .vcard-face { box-shadow: var(--shadow-soft); }
 .spread-panel { position: absolute; z-index: 1; pointer-events: none; left: 8px; right: 8px; bottom: 0; height: 46%; border: 3px solid var(--ink); border-radius: var(--r-lg); box-shadow: var(--shadow-soft);
   background: repeating-linear-gradient(125deg, #fff2 0 22px, #0000 22px 60px), linear-gradient(160deg, var(--accent-light), var(--accent-deep));
-  outline: 7px solid #ffd447; outline-offset: -10px; }
+  outline: 7px solid #ffb93a; outline-offset: -10px; }
 /* the model and panel let clicks through to the cards behind them */
 .spread-model { position: absolute; z-index: 2; pointer-events: none; left: 50%; bottom: 6px; height: 88%; width: auto; max-width: none; translate: -50% 0; filter: drop-shadow(4px 4px 0 color-mix(in srgb, var(--ink) 30%, transparent)); }
 .spread .spread-plate { z-index: 3; top: auto; bottom: -17px; left: 50%; translate: -50% 0; white-space: nowrap; }
@@ -768,10 +754,10 @@ button.tab { cursor: pointer; }
 .profile-list dd { display: flex; align-items: center; gap: 1.5cqi; margin: 0; font-weight: 800; font-size: 3.5cqi; line-height: 1.15; color: var(--deck-ink); }
 .profile-list dd .pride-flags img { width: 5cqi; height: 5cqi; }
 /* the face-down side: plum emblem pattern in a silver frame, with the Sakura badge and my name */
-.cardback-frame { position: absolute; inset: 4.5cqi; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4cqi; border: 2.5cqi solid #e6e9ee; border-radius: 3cqi; box-shadow: inset 0 0 0 0.8cqi #e8b81f, inset 0 0 0 1.6cqi var(--deck), inset 0 0 0 2.2cqi color-mix(in srgb, var(--accent-light) 60%, transparent); }
+.cardback-frame { position: absolute; inset: 4.5cqi; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4cqi; border: 2.5cqi solid #e6e9ee; border-radius: 3cqi; box-shadow: inset 0 0 0 0.8cqi #db8f0c, inset 0 0 0 1.6cqi var(--deck), inset 0 0 0 2.2cqi color-mix(in srgb, var(--accent-light) 60%, transparent); }
 .cardback-badge.el-badge { width: 38cqi; height: 41cqi; }
 .cardback-name { font-size: 11cqi; color: #fff; -webkit-text-stroke: 0.6cqi var(--deck-ink); paint-order: stroke fill; }
-.cardback-tap { position: absolute; bottom: 5cqi; font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 3.6cqi; letter-spacing: var(--ls-label); text-transform: uppercase; color: #d3eaff; }
+.cardback-tap { position: absolute; bottom: 5cqi; font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 3.6cqi; letter-spacing: var(--ls-label); text-transform: uppercase; color: #cdeef4; }
 .cardback-sub { padding: 1cqi 4cqi; border-radius: var(--r-pill); background: #e6e9ee; color: var(--deck-ink); font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 4cqi; letter-spacing: var(--ls-label); text-transform: uppercase; }
 /* hobby icons sit in element badges, like the cards */
 .el-badge { position: relative; flex: none; display: grid; place-items: center; width: 46px; height: 50px; }
@@ -813,7 +799,7 @@ button.tab { cursor: pointer; }
 /* ---------- Contact ---------- */
 .contact { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; align-items: start; margin-top: 30px; }
 /* the form as a letter on lined paper with a stamp */
-.letter { position: relative; padding: 20px 22px 18px; border: 3px solid var(--ink); border-radius: var(--r-md); box-shadow: var(--shadow-soft); background: repeating-linear-gradient(#ffffff 0 31px, #d3eaff 31px 32px); }
+.letter { position: relative; padding: 20px 22px 18px; border: 3px solid var(--ink); border-radius: var(--r-md); box-shadow: var(--shadow-soft); background: repeating-linear-gradient(#ffffff 0 31px, #cdeef4 31px 32px); }
 .letter-stamp { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 58px; height: 68px; border: 3px dashed var(--color-wisteria); border-radius: var(--r-sm); background: #fff; rotate: 6deg; }
 .letter-stamp svg { width: 36px; }
 .letter-title { margin: 0 0 10px; font-size: var(--fs-2xl); color: var(--title); }
@@ -1052,7 +1038,7 @@ textarea.in { resize: vertical; min-height: 120px; }
 .vcard-footer .pride-flags { gap: 1.6cqi; }
 .vcard-footer .pride-flags img { width: 6.5cqi; height: 6.5cqi; }
 /* the pride flags on the profile cards as enamel pins: a gold rim, a drop shadow and a slight tilt each */
-:is(.vcard-footer, .profile-list) .pride-flags img { padding: 0.6cqi; border: 0.5cqi solid #f5c21b; border-radius: 1.4cqi; background: #fffaf0; box-shadow: 0 0.5cqi 0 #b88a0e, inset 0 0 0 0.3cqi #fff8; rotate: -6deg; }
+:is(.vcard-footer, .profile-list) .pride-flags img { padding: 0.6cqi; border: 0.5cqi solid #ee9f12; border-radius: 1.4cqi; background: #fffaf0; box-shadow: 0 0.5cqi 0 #a8690a, inset 0 0 0 0.3cqi #fff8; rotate: -6deg; }
 :is(.vcard-footer, .profile-list) .pride-flags img:nth-child(2) { rotate: 4deg; translate: 0 -0.4cqi; }
 :is(.vcard-footer, .profile-list) .pride-flags img:nth-child(3) { rotate: -2deg; }
 .creator-card.vcard { max-width: 300px; }
@@ -1090,7 +1076,7 @@ textarea.in { resize: vertical; min-height: 120px; }
 .collection-el.is-empty { opacity: 0.45; }
 .collection-el .el-badge { width: 50px; height: 56px; }
 .collection-el b { font-family: "Luckiest Guy", var(--font-sans); font-size: var(--fs-lg); line-height: 1; color: #fff; }
-.collection-el small { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: var(--fs-2xs); letter-spacing: var(--ls-display); text-transform: uppercase; color: #d3eaff; }
+.collection-el small { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: var(--fs-2xs); letter-spacing: var(--ls-display); text-transform: uppercase; color: #cdeef4; }
 @media (max-width: 639px) { .collection-els { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 /* the flipping creator and profile cards keep their own transforms; the tilt is only for review cards */
 .vcard-face.creator-side { transform: none; will-change: auto; }
@@ -1142,7 +1128,7 @@ button.pack-side:hover, button.pack-side:focus-visible { translate: 0 -6px; }
 .pack-side .vcard { max-width: none; }
 .pack-side .vcard-face { box-shadow: var(--shadow-table); }
 /* 9s and 10s land with a gold frame that snaps out around them */
-.pack-slot.is-rare.is-flipped::before { content: ""; position: absolute; inset: -6px; z-index: -1; border: 4px solid #ffd447; border-radius: var(--r-lg); opacity: 0; animation: pack-burst 0.8s 0.45s ease-out; }
+.pack-slot.is-rare.is-flipped::before { content: ""; position: absolute; inset: -6px; z-index: -1; border: 4px solid #ffb93a; border-radius: var(--r-lg); opacity: 0; animation: pack-burst 0.8s 0.45s ease-out; }
 @keyframes pack-burst { from { opacity: 1; scale: 1; } to { opacity: 0; scale: 1.12; } }
 /* holo cards shimmer once as they land */
 .pack-slot.is-flipped .vcard-holo { animation: pack-shimmer 1.4s 0.45s ease-in-out; }
@@ -1150,7 +1136,7 @@ button.pack-side:hover, button.pack-side:focus-visible { translate: 0 -6px; }
 
 .pack-actions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 14px; min-height: 52px; }
 .pack-hint { font-weight: 800; color: rgba(255, 255, 255, 0.8); }
-.pack-god { margin: 0; font-size: clamp(2.2rem, 7vw, 3.6rem); color: #ffd447; animation: pack-god 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) backwards; }
+.pack-god { margin: 0; font-size: clamp(2.2rem, 7vw, 3.6rem); color: #ffb93a; animation: pack-god 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) backwards; }
 @keyframes pack-god { from { transform: scale(2.2) rotate(-6deg); opacity: 0; } }
 
 /* phones: the cards sit in a row you swipe through */
@@ -1216,7 +1202,7 @@ button.pack-side:hover, button.pack-side:focus-visible { translate: 0 -6px; }
 .countdown { display: grid; justify-items: center; gap: 10px; padding: 24px 20px 26px; border: 3px solid var(--ink); border-radius: var(--r-lg); background: var(--deck) var(--card-pattern) 0 0 / 44px; box-shadow: var(--shadow-soft); text-align: center; color: #fff; }
 .countdown-icon { width: 34px; height: 34px; color: var(--color-sakura); filter: drop-shadow(0 2px 0 var(--ink)); }
 .countdown-title { margin: 0; font-size: clamp(1.8rem, 4vw, 2.4rem); color: var(--title); }
-.countdown-date { margin: 0; font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: var(--fs-md); letter-spacing: var(--ls-label); text-transform: uppercase; color: #d3eaff; }
+.countdown-date { margin: 0; font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: var(--fs-md); letter-spacing: var(--ls-label); text-transform: uppercase; color: #cdeef4; }
 .countdown-tiles { display: flex; gap: 12px; margin: 6px 0 4px; }
 .count-tile { display: grid; justify-items: center; gap: 2px; min-width: 78px; padding: 10px 8px 8px; border: 3px solid var(--ink); border-radius: var(--r-md); background: var(--color-petal); color: var(--ink); box-shadow: var(--shadow-hard); }
 .count-tile b { font-family: var(--font-display); font-weight: 400; font-size: 2.4rem; line-height: 1; font-variant-numeric: tabular-nums; }
@@ -1258,36 +1244,8 @@ button.pack-side:hover, button.pack-side:focus-visible { translate: 0 -6px; }
   .statcard-rows { padding-inline: 12px; }
 }
 
-/* where to watch: plain links, each with a line under it */
-
-/* the grading label: like the printed label on a graded card's case; title and facts on the left, the grade on the right */
-.slab-label { display: grid; grid-template-columns: minmax(0, 1fr) auto; border: 3px solid var(--ink); border-radius: var(--r-md); background: var(--paper); box-shadow: var(--shadow-soft); overflow: hidden; }
-.slab-main { padding: 16px 20px 18px; }
-.slab-kicker { margin: 0; font: 700 var(--fs-sm) "Barlow Condensed", sans-serif; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--color-dusk); }
-.slab-title { margin: 2px 0 12px; font: 700 clamp(2rem, 4.5vw, 2.6rem) "Barlow Condensed", sans-serif; letter-spacing: 0.01em; line-height: 1; text-transform: uppercase; text-wrap: balance; }
-.slab-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 20px; margin: 0; padding-top: 12px; border-top: 2px dashed color-mix(in srgb, var(--ink) 22%, transparent); }
-.slab-facts dt { font: 700 var(--fs-xs) "Barlow Condensed", sans-serif; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--color-dusk); }
-.slab-facts dd { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 1px 0 0; font-weight: 800; font-size: var(--fs-sm); line-height: 1.35; }
-.slab-facts .pc-platform-img img { width: 22px; height: 22px; }
-.slab-facts .pc-platform-img img + img { margin-left: -8px; }
-.slab-grade { display: grid; justify-items: center; align-content: center; gap: 4px; min-width: 150px; padding: 14px 18px; border-left: 3px solid var(--ink); background: var(--tier); color: #fff; text-align: center; }
-.slab-grade small { font: 700 var(--fs-xs) "Barlow Condensed", sans-serif; letter-spacing: var(--ls-label); text-transform: uppercase; color: #fff; text-shadow: 0 1px 0 var(--ink); }
-.slab-grade b { font-size: 4.2rem; font-weight: 400; line-height: 0.95; color: #fff; }
-.slab-grade > span { white-space: nowrap; font: 700 var(--fs-md) "Barlow Condensed", sans-serif; letter-spacing: var(--ls-display); text-transform: uppercase; color: #fff; text-shadow: 0 1px 0 var(--ink); }
-.slab-element { display: inline-flex; align-items: center; gap: 6px; }
-.slab-element .el-badge { width: 38px; height: 42px; }
-.slab-how { margin-top: 6px; font: 700 var(--fs-xs) "Barlow Condensed", sans-serif; letter-spacing: var(--ls-label); text-transform: uppercase; color: #fff; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-shadow: 0 1px 0 var(--ink); }
-.slab-how:hover { color: var(--title); }
-.slab-disclosure { margin: 12px 0 0; padding: 8px 12px; border: 2px solid var(--ink); border-radius: var(--r-sm); background: var(--color-blush); font-size: var(--fs-sm); font-weight: 700; }
-.slab-notes { margin-top: 12px; padding-top: 12px; border-top: 2px dashed color-mix(in srgb, var(--ink) 22%, transparent); }
-.slab-notes small { font: 700 var(--fs-xs) "Barlow Condensed", sans-serif; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--color-dusk); }
-.slab-notes p { margin: 2px 0 0; font-size: var(--fs-md); font-weight: 800; line-height: 1.5; text-wrap: pretty; }
-/* the card's art, plain under the label */
-.slab-art { margin: 14px 0 0; }
-.slab-img { display: block; aspect-ratio: 16 / 9; border: 3px solid var(--ink); border-radius: var(--r-md); box-shadow: var(--shadow-soft); background: var(--tier); }
-
 /* the short version opens the review */
-.review-kicker { margin: 28px 0 0; font: 700 var(--fs-sm) "Barlow Condensed", sans-serif; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--color-dusk); }
+.review-kicker { margin: 28px auto 0; font: 700 var(--fs-sm) "Barlow Condensed", sans-serif; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--color-dusk); }
 
 /* pros and cons as one ledger: plus lines and minus lines side by side, no boxes */
 .ledger { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; margin-top: 40px; }
@@ -1309,9 +1267,10 @@ button.pack-side:hover, button.pack-side:focus-visible { translate: 0 -6px; }
 .signoff b { font-size: 4.2rem; line-height: 0.9; color: var(--tier); }
 .signoff-tier { display: block; font: 700 var(--fs-lg) "Barlow Condensed", sans-serif; letter-spacing: var(--ls-display); text-transform: uppercase; color: var(--color-dusk); }
 .signoff p { margin: 2px 0 0; font-size: var(--fs-lg); font-weight: 800; }
-.signoff-awards { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 0 0 0 auto; padding: 0; list-style: none; }
-.signoff-awards a { display: inline-flex; align-items: center; gap: 8px; font-weight: 900; color: var(--ink); }
-.signoff-awards a:hover { color: var(--link-hover); }
+.signoff-got { display: block; margin-top: 4px; font-weight: 800; color: var(--color-dusk); }
+.signoff-how { margin-left: auto; font: 700 var(--fs-sm) "Barlow Condensed", sans-serif; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.signoff-how:hover { color: var(--link-hover); }
+.signoff-disclosure { flex-basis: 100%; margin: 0; padding: 8px 12px; border: 2px solid var(--ink); border-radius: var(--r-sm); background: var(--color-blush); font-size: var(--fs-sm); font-weight: 700; }
 /* back to the list, above the slab */
 .back-link { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 14px; font-weight: 900; font-size: var(--fs-sm); color: var(--ink); }
 .back-link:hover { color: var(--link-hover); }
@@ -1331,12 +1290,6 @@ button.pack-side:hover, button.pack-side:focus-visible { translate: 0 -6px; }
 
 
 @media (max-width: 639px) {
-  /* phones: the grade becomes a strip across the top of the label */
-  .slab-label { grid-template-columns: 1fr; }
-  .slab-grade { order: -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: start; gap: 4px 12px; min-width: 0; padding: 10px 16px; border-left: 0; border-bottom: 3px solid var(--ink); }
-  .slab-grade b { font-size: 2.6rem; }
-  .slab-main { padding: 14px 16px 16px; }
-  .slab-facts { grid-template-columns: 1fr 1fr; }
   .ledger { grid-template-columns: 1fr; gap: 22px; }
   /* related reviews: a row of cards you swipe through */
   .related .card-row { display: grid; grid-auto-flow: column; grid-auto-columns: 68vw; grid-template-columns: none; justify-content: start; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; gap: 14px; padding-bottom: 6px; }
@@ -1357,8 +1310,9 @@ mark.overused { padding: 0 2px; border-radius: 3px; background: color-mix(in srg
 .showcase { position: relative; margin-bottom: 44px; overflow: hidden; border: 3px solid var(--ink); border-radius: var(--r-lg); background: var(--deck); box-shadow: var(--shadow-hard); }
 .showcase-track { display: flex; translate: calc(var(--at) * -100%) 0; transition: translate 0.55s cubic-bezier(0.3, 0.7, 0.2, 1); }
 /* each slide is split: the words in a panel on the left, the art on the right, so the art is never covered */
-.showcase-slide { position: relative; flex: 0 0 100%; display: grid; grid-template-columns: minmax(0, 40%) minmax(0, 1fr); aspect-ratio: 16 / 6; min-height: 280px; }
-.showcase-slide > img { grid-area: 1 / 2; width: 100%; height: 100%; object-fit: cover; border-left: 3px solid var(--ink); }
+/* the row is pinned to the banner's height, so large art can't stretch it and push the words off centre */
+.showcase-slide { position: relative; flex: 0 0 100%; display: grid; grid-template-columns: minmax(0, 40%) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); aspect-ratio: 16 / 6; min-height: 280px; }
+.showcase-slide > img { grid-area: 1 / 2; width: 100%; height: 100%; min-height: 0; object-fit: cover; border-left: 3px solid var(--ink); }
 .showcase-slide.is-pattern { background: var(--card-pattern) 0 0 / 90px, var(--deck); }
 .showcase-slide.is-pattern .showcase-cap { border-right: 3px solid var(--ink); }
 .showcase-cap { grid-area: 1 / 1; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 24px 28px 24px 72px; background: var(--paper); }
@@ -1366,8 +1320,8 @@ mark.overused { padding: 0 2px; border-radius: 3px; background: color-mix(in srg
 .showcase.skel-wait .showcase-cap { align-items: stretch; }
 .showcase-kicker { margin: 0; font: 700 var(--fs-xs) "Barlow Condensed", sans-serif; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--color-dusk); }
 .showcase-title { margin: 2px 0 6px; font-size: var(--fs-2xl); font-weight: 900; line-height: 1.15; }
-/* a quote from a review reads as the slide's title, two sizes down so a full line of notes fits */
-.showcase-title.is-quote { margin-bottom: 12px; font-size: var(--fs-lg); line-height: 1.45; }
+/* a quote from a review reads as the slide's title, set smaller so a full line of notes fits */
+.showcase-title.is-quote { margin-bottom: 12px; font-size: var(--fs-sm); line-height: 1.55; }
 .showcase-text { display: -webkit-box; margin: 0 0 12px; overflow: hidden; font-weight: 700; line-height: 1.5; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .showcase-score { position: absolute; top: 18px; right: 18px; display: grid; place-items: center; width: 66px; height: 66px; border: 3px solid var(--ink); border-radius: var(--r-md); background: var(--color-sakura); box-shadow: var(--shadow-hard); font-size: 2.2rem; color: #fff; }
 .showcase-arrow { position: absolute; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 42px; height: 42px; border: 3px solid var(--ink); border-radius: var(--r-md); background: var(--paper); box-shadow: var(--shadow-sm); }
@@ -1385,7 +1339,7 @@ mark.overused { padding: 0 2px; border-radius: 3px; background: color-mix(in srg
   .showcase-slide.is-pattern .showcase-cap { border-right: 0; border-top: 3px solid var(--ink); }
   .showcase-cap { grid-area: 2 / 1; padding: 14px 16px 16px; }
   .showcase-title { font-size: var(--fs-xl); }
-  .showcase-title.is-quote { font-size: var(--fs-sm); }
+  .showcase-title.is-quote { font-size: var(--fs-xs); }
   .showcase-score { top: 12px; right: 12px; width: 54px; height: 54px; font-size: 1.8rem; }
   .showcase-arrow { display: none; }
   .showcase-dots { top: 16px; left: 16px; right: auto; bottom: auto; }

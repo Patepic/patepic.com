@@ -56,7 +56,6 @@ export function FitArt({ src, className = "", lazy = false }) {
   );
 }
 
-export const Tag = ({ children }) => <span className="tag">{children}</span>;
 
 const socialLinks = () => [
   { href: creator.twitch.url, label: "Twitch", Icon: Twitch },

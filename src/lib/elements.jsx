@@ -20,7 +20,7 @@ export const ELEMENTS = {
     ),
   },
   diamond: {
-    name: "Diamond", c: ["#bfe4f4", "#3f7fab", "#ffffff"], ink: "#15365e", viewBox: "1.4 1.6 21.2 20.8",
+    name: "Diamond", c: ["#bfe4f4", "#3f7fab", "#ffffff"], ink: "#0e3f4d", viewBox: "1.4 1.6 21.2 20.8",
     Glyph: ({ D, L }) => (
       <>
         <path fill={D} d="M6.2 4h11.6l4 5.4L12 21.2 2.2 9.4z" />
@@ -44,7 +44,7 @@ export const ELEMENTS = {
     ),
   },
   sakura: {
-    name: "Sakura", c: ["#f59ab9", "#c2457a", "#fff0f5"], ink: "#15365e", viewBox: "3.6 3.6 17 17.4",
+    name: "Sakura", c: ["#f59ab9", "#c2457a", "#fff0f5"], ink: "#0e3f4d", viewBox: "3.6 3.6 17 17.4",
     Glyph: ({ D, L }) => (
       <>
         <g fill={D}>{[0, 72, 144, 216, 288].map((a) => <path key={a} d={SAKURA_PETAL} transform={`rotate(${a} 12 12.4)`} />)}</g>
@@ -57,7 +57,7 @@ export const ELEMENTS = {
     ),
   },
   grass: {
-    name: "Grass", c: ["#62c24f", "#226f27", "#e4f5d9"], ink: "#15365e", viewBox: "1.4 1.2 21.4 21.4",
+    name: "Grass", c: ["#62c24f", "#226f27", "#e4f5d9"], ink: "#0e3f4d", viewBox: "1.4 1.2 21.4 21.4",
     Glyph: ({ D, L }) => (
       <>
         <path d="M12 21V11.4" stroke={D} strokeWidth="2.4" strokeLinecap="round" />
@@ -69,7 +69,7 @@ export const ELEMENTS = {
     ),
   },
   lightning: {
-    name: "Lightning", c: ["#f6c21c", "#c07a00", "#fff4c6"], ink: "#15365e", viewBox: "1.4 1 21.6 22",
+    name: "Lightning", c: ["#f6c21c", "#c07a00", "#fff4c6"], ink: "#0e3f4d", viewBox: "1.4 1 21.6 22",
     Glyph: ({ D, L }) => (
       <>
         <path fill={D} d="M15.2 1.8 6.4 13h5L8.6 22.2l9.6-12.4H13l2.2-8z" />
@@ -79,7 +79,7 @@ export const ELEMENTS = {
     ),
   },
   fire: {
-    name: "Fire", c: ["#f5832e", "#c4261e", "#fde0cf"], ink: "#15365e", viewBox: "2.6 1.6 19.6 20",
+    name: "Fire", c: ["#f5832e", "#c4261e", "#fde0cf"], ink: "#0e3f4d", viewBox: "2.6 1.6 19.6 20",
     Glyph: ({ D, L }) => (
       <>
         <path fill={D} d="M12 2.2c.6 2.6 2.4 3.9 3.8 5.4 1.8 1.9 2.9 4 2.9 6.6A6.7 6.7 0 0 1 12 21a6.7 6.7 0 0 1-6.7-6.8c0-2.4 1-4.3 2.6-5.8.1 1.6.8 2.8 2 3.4-.5-3.3.4-6.8 2.1-9.6z" />
@@ -112,7 +112,7 @@ export const getElement = (tier) => ELEMENTS[TIER_ELEMENT[tier]] || ELEMENTS.gli
 // the site's own gems keep the sakura glyph in the site's colours: yellow on card backs, packs and the back-to-top
 // button, and blue on the profile cards so the yellow model stands off them
 export const EMBLEM = { ...ELEMENTS.sakura, c: ELEMENTS.lightning.c };
-export const PROFILE_ELEMENT = { ...ELEMENTS.sakura, c: ["#79b8ec", "#1e4f86", "#e6f3ff"] };
+export const PROFILE_ELEMENT = { ...ELEMENTS.sakura, c: ["#66c2d6", "#135f73", "#e2f5f8"] };
 
 // a rupee is a hex stretched tall and narrow; the same shape again at a smaller size makes its centre facet
 const rupeePoints = (cx, cy, r) => {
@@ -133,7 +133,7 @@ export function Rupee({ cx, cy, r, c: [c1, c2, c3], facet = 0.55, className = ""
     <g className={className}>
       <polygon points={rupeePoints(cx, cy, r)} style={{ fill: "var(--deck-ink)" }} />
       <polygon points={rupeePoints(cx, cy, r * 0.93)} fill="#e6e9ee" />
-      <polygon points={rupeePoints(cx, cy, r * 0.85)} fill="#e8b81f" />
+      <polygon points={rupeePoints(cx, cy, r * 0.85)} fill="#db8f0c" />
       <polygon points={rupeePoints(cx, cy, g)} fill={c1} />
       <polygon points={`${cx},${cy - g} ${cx - w},${cy - g / 2} ${cx - w},${cy + g / 2} ${cx},${cy + g}`} fill={c2} opacity=".28" />
       <polygon points={rupeePoints(cx, cy, g * facet)} fill={`color-mix(in srgb, ${c3} 55%, ${c1})`} />

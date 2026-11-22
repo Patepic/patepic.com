@@ -7,20 +7,17 @@ import { fetchReview, fetchReviews } from "../lib/api";
 import { NO_FLAWS, getTier, getTierColor, getTierLabel } from "../lib/tier";
 import { getElement, ElementBadge } from "../lib/elements";
 import { ReviewCard } from "../components/ReviewCard";
-import { cardArt, heroArt, igdbImage } from "../lib/igdb";
+import { heroArt, igdbImage } from "../lib/igdb";
 import { awardBadge } from "../lib/awards";
 import { byReviewDate } from "../lib/year";
 import { CONTENT_TYPES } from "../lib/contentType";
 import { ACQUIRED, DISCLOSURES } from "../lib/acquired";
-import { PlatformIcon } from "../components/PlatformIcon";
 import { FitArt, SectionHeading } from "../components/paper";
 import { ReviewSkeleton } from "../components/ui/skeleton";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { readMinutes } from "../lib/utils";
 
 const toList = (v) => (Array.isArray(v) ? v : v ? [v] : []).filter(Boolean);
-// how many other games from the same series the margin lists
-const SERIES_IN_MARGIN = 5;
 
 const slugify = (text) => String(text).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "section";
 
@@ -62,31 +59,11 @@ const shotPlacements = (markdown = "", shots = []) => {
   return new Map(after.map((p, k) => [starts[p - 1], shots[k]]).filter(([, id]) => id));
 };
 
-/** Highlights the section being read: the last heading scrolled past, or the final one at the bottom of the page. */
-function useActiveHeading(ids) {
-  const [active, setActive] = useState(null);
-  useEffect(() => {
-    if (!ids.length) return undefined;
-    const update = () => {
-      const headings = ids.map((id) => document.getElementById(id)).filter(Boolean);
-      if (!headings.length) return;
-      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
-      const passed = headings.filter((h) => h.getBoundingClientRect().top <= 160);
-      setActive((atBottom ? headings.at(-1) : passed.at(-1) ?? headings[0]).id);
-    };
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
-  }, [ids]);
-  return active;
-}
-
 export default function ReviewDetail() {
   const { slug } = useParams();
   const navigate = useNavigate();
   const [review, setReview] = useState(null);
   const [related, setRelated] = useState([]);
-  const [seriesMates, setSeriesMates] = useState([]);
   const [neighbors, setNeighbors] = useState({});
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
@@ -105,19 +82,16 @@ export default function ReviewDetail() {
       const at = byDate.findIndex((r) => r.slug === fetched.slug);
       setNeighbors({ older: byDate[at - 1], newer: at >= 0 ? byDate[at + 1] : undefined });
       const genreList = toList(fetched.genre);
+      const seriesList = toList(fetched.series);
       const shared = (other) => toList(other.genre).filter((g) => genreList.includes(g)).length;
+      const sameSeries = (other) => toList(other.series).some((s) => seriesList.includes(s));
+      // three picks to read next: the same series first, then games sharing a genre, a little shuffled
       setRelated(all
-        .filter((other) => other.slug !== fetched.slug && shared(other) > 0)
-        .map((other) => ({ other, score: shared(other) + Math.random() }))
+        .filter((other) => other.slug !== fetched.slug && (sameSeries(other) || shared(other) > 0))
+        .map((other) => ({ other, score: (sameSeries(other) ? 10 : 0) + shared(other) + Math.random() }))
         .sort((a, b) => b.score - a.score)
         .slice(0, 3)
         .map(({ other }) => other));
-      // the rest of the series, best first, for the margin beside the review
-      const seriesList = toList(fetched.series);
-      setSeriesMates(all
-        .filter((other) => other.slug !== fetched.slug && toList(other.series).some((s) => seriesList.includes(s)))
-        .sort((a, b) => (parseFloat(b.rating) || 0) - (parseFloat(a.rating) || 0))
-        .slice(0, SERIES_IN_MARGIN));
     }).catch((e) => { if (e?.response?.status === 404) setNotFound(true); }).finally(() => setLoading(false));
   }, [slug]);
 
@@ -126,8 +100,6 @@ export default function ReviewDetail() {
   const body = review?.body;
   const toc = useMemo(() => tableOfContents(body), [body]);
   const shots = useMemo(() => shotPlacements(body, toList(review?.gallery)), [body, review?.gallery]);
-  const tocIds = useMemo(() => (loading ? [] : toc.map((h) => h.id)), [toc, loading]);
-  const activeId = useActiveHeading(tocIds);
 
   if (notFound) return <Navigate to="/reviews" replace />;
 
@@ -141,7 +113,7 @@ export default function ReviewDetail() {
   const genres = toList(review.genre).join(", ");
   const awards = toList(review.awards).map((a) => (typeof a === "string" ? { name: a } : a)).filter((a) => a?.name);
   const cons = toList(review.cons);
-  const cover = heroArt(review);
+  const cover = heroArt(review, "1080p");
 
   const idByLine = new Map(toc.map((h) => [h.line, h.id]));
   const heading = (Tag) => function Heading({ node, children }) {
@@ -153,20 +125,13 @@ export default function ReviewDetail() {
     return (
       <>
         <p>{children}</p>
-        {shot && <figure className="review-shot"><FitArt src={igdbImage(shot, "720p")} className="shot-img" lazy /></figure>}
+        {shot && <figure className="review-shot"><FitArt src={igdbImage(shot, "1080p")} className="shot-img" lazy /></figure>}
       </>
     );
   };
 
-  const facts = [
-    review.platform && { label: "Played on", value: <><PlatformIcon platform={review.platform} />{review.platform}</> },
-    ACQUIRED[review.acquired] && { label: "How I got it", value: ACQUIRED[review.acquired] },
-    genres && { label: toList(review.genre).length === 1 ? "Genre" : "Genres", value: genres },
-    CONTENT_TYPES[review.contentType] && { label: "Type", value: CONTENT_TYPES[review.contentType] },
-    review.playTime && { label: "Play time", value: review.playTime },
-    review.recommended && { label: "Verdict", value: review.recommended === "no" ? "Not recommended" : "Recommended" },
-    awards.length > 0 && { label: awards.length === 1 ? "Award" : "Awards", value: awards.map((a) => <Link key={a.name} to="/awards" className="link">{a.name}</Link>) },
-  ].filter(Boolean);
+  // the hero's line of basics: when, on what, for how long, what kind of game, and what kind of release
+  const basics = [review.date, review.platform, review.playTime, genres, CONTENT_TYPES[review.contentType]].filter(Boolean);
   const tierName = tier === "★" ? "Favorite" : `${tier} · ${getTierLabel(tier)}`;
 
   return (
@@ -175,35 +140,28 @@ export default function ReviewDetail() {
         <article className="review-column">
           <Link to="/reviews" className="back-link"><ArrowLeft aria-hidden="true" />All reviews</Link>
 
-          {/* the review is a grading: a label like the one on a graded card's case, then the card's art under it */}
-          <header className="slab flipin d2">
-            <div className="slab-label">
-              <div className="slab-main">
-                {review.date && <p className="slab-kicker">{review.date}</p>}
-                <h1 className="slab-title">{review.title}</h1>
-                <dl className="slab-facts">
-                  {facts.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-                </dl>
-                {/* the short version, written on the label like a grader's note on the card */}
-                {DISCLOSURES[review.acquired] && <p className="slab-disclosure">{DISCLOSURES[review.acquired]}</p>}
-                {review.summary && (
-                  <div className="slab-notes">
-                    <small>Grader's notes</small>
-                    <p>{review.summary}</p>
-                  </div>
-                )}
-              </div>
-              <div className="slab-grade">
-                <small>Grade</small>
-                <b className="logo-type">{review.rating}</b>
-                <span>{tierName}</span>
-                <span className="slab-element"><ElementBadge element={element} />{element.name}</span>
-                <Link to="/guidelines" className="slab-how">How I score</Link>
-              </div>
+          {/* the game's art across the top, tinted, with the title, my notes and the basics set over it */}
+          <header className="review-hero flipin d2">
+            {cover && <img src={cover} alt="" className="review-hero-art" />}
+            {review.rating && <b className="review-hero-score logo-type" aria-label={`Grade ${review.rating} out of 10`}>{review.rating}</b>}
+            <div className="review-hero-text">
+              <span className="review-hero-tier"><ElementBadge element={element} />{tierName}</span>
+              <h1 className="review-hero-title">{review.title}</h1>
+              {review.summary && <p className="review-hero-notes">{review.summary}</p>}
+              <p className="review-hero-meta">{basics.join(" · ")}</p>
+              {awards.length > 0 && (
+                <ul className="review-hero-awards" aria-label="Awards">
+                  {awards.map((a) => {
+                    const { Icon, color } = awardBadge(a.name);
+                    return (
+                      <li key={a.name}>
+                        <Link to="/awards"><span className="badge" style={{ "--b": color }} aria-hidden="true"><Icon /></span>{a.name}</Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
             </div>
-            <figure className="slab-art">
-              <FitArt src={cover} className="slab-img" />
-            </figure>
           </header>
 
           {body && (
@@ -236,19 +194,10 @@ export default function ReviewDetail() {
               <div>
                 <span className="signoff-tier">{tierName}</span>
                 {review.recommended && <p>{review.recommended === "no" ? "I wouldn't recommend it." : "I'd recommend it."}</p>}
+                {ACQUIRED[review.acquired] && <small className="signoff-got">How I got it: {ACQUIRED[review.acquired]}</small>}
               </div>
-              {awards.length > 0 && (
-                <ul className="signoff-awards" aria-label="Awards">
-                  {awards.map((a) => {
-                    const { Icon, color } = awardBadge(a.name);
-                    return (
-                      <li key={a.name}>
-                        <Link to="/awards"><span className="badge" style={{ "--b": color }} aria-hidden="true"><Icon /></span>{a.name}</Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
+              <Link to="/guidelines" className="signoff-how">How I score</Link>
+              {DISCLOSURES[review.acquired] && <p className="signoff-disclosure">{DISCLOSURES[review.acquired]}</p>}
             </div>
           </section>
 
@@ -264,32 +213,6 @@ export default function ReviewDetail() {
           )}
         </article>
 
-        {(toc.length > 1 || seriesMates.length > 0) && (
-          <aside className="review-margin">
-            {toc.length > 1 && (
-              <nav className="toc" aria-label="On this page">
-                <b>On this page</b>
-                {toc.map((h) => (
-                  <a key={h.id} href={`#${h.id}`} className={`${h.level === 3 ? "is-sub " : ""}${activeId === h.id ? "is-on" : ""}`} aria-current={activeId === h.id ? "location" : undefined}>
-                    {h.text}
-                  </a>
-                ))}
-              </nav>
-            )}
-            {seriesMates.length > 0 && (
-              <nav className="series-list" aria-label={`More ${toList(review.series)[0]} reviews`}>
-                <b>More {toList(review.series)[0]}</b>
-                {seriesMates.map((r) => (
-                  <Link key={r.slug} to={`/reviews/${r.slug}`}>
-                    {cardArt(r, "cover_small") ? <img src={cardArt(r, "cover_small")} alt="" loading="lazy" /> : <span className="series-blank" />}
-                    <span>{r.title}</span>
-                    {r.rating && <b>{r.rating}</b>}
-                  </Link>
-                ))}
-              </nav>
-            )}
-          </aside>
-        )}
       </div>
 
       {related.length > 0 && (

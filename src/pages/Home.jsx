@@ -1,14 +1,12 @@
 import { useMemo } from "react";
-import { Link } from "react-router-dom";
 import { useReviews } from "../hooks/useReviews";
 import { useNowPlaying } from "../hooks/useNowPlaying";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { creator } from "../data/creator";
-import { ReviewCard } from "../components/ReviewCard";
 import { CreatorCard } from "../components/CreatorCard";
 import { PackOpener, PackWrapper } from "../components/PackOpener";
-import { SectionHeading, TextBox, PaperButton, Tag, SocialStickers } from "../components/paper";
-import { FeaturedSkeleton, ShowcaseSkeleton } from "../components/ui/skeleton";
+import { SectionHeading, TextBox, PaperButton, SocialStickers } from "../components/paper";
+import { ShowcaseSkeleton } from "../components/ui/skeleton";
 import { AwardsCountdown } from "../components/AwardsCountdown";
 import { Showcase } from "../components/Showcase";
 import { CardRow } from "../components/CardRow";
@@ -19,7 +17,6 @@ import { awardsReleaseDate } from "../lib/year";
 const SHOW_LIVE_CTA = false;
 
 const coverSrc = (url) => (!url ? null : url.startsWith("http") ? url : `https://${url}`);
-const toList = (v) => (Array.isArray(v) ? v : v ? [v] : []).filter(Boolean);
 const byNewest = (a, b) => new Date(b.created_at) - new Date(a.created_at);
 const scoreOf = (review) => parseFloat(review.rating);
 // how many cards each shelf holds
@@ -37,17 +34,17 @@ function useSlides(reviews, featured, nowPlaying) {
     }
     const newest = [...reviews].sort(byNewest)[0];
     if (newest) {
-      slides.push({ key: "new", art: heroArt(newest, "1080p"), score: newest.rating, kicker: "New review", title: newest.title, text: newest.summary, to: `/reviews/${newest.slug}`, cta: "Read the review" });
+      slides.push({ key: "new", slug: newest.slug, art: heroArt(newest, "1080p"), score: newest.rating, kicker: "New review", title: newest.title, text: newest.summary, to: `/reviews/${newest.slug}`, cta: "Read the review" });
     }
     // a line from one of my better-scored reviews, a different one each visit, picked from notes short enough to read
     // at a glance
     const quotable = reviews.filter((r) => r.slug !== newest?.slug && r.slug !== featured?.slug && r.hero_image && r.summary?.length <= QUOTE_MAX && scoreOf(r) >= QUOTE_MIN_SCORE);
     const quoted = quotable[Math.floor(Math.random() * quotable.length)];
     if (quoted) {
-      slides.push({ key: "quote", art: heroArt(quoted, "1080p"), quote: true, kicker: `${quoted.title}${quoted.rating ? ` · ${quoted.rating}/10` : ""}`, title: quoted.summary, to: `/reviews/${quoted.slug}`, cta: "Read the review" });
+      slides.push({ key: "quote", slug: quoted.slug, art: heroArt(quoted, "1080p"), quote: true, kicker: `${quoted.title}${quoted.rating ? ` · ${quoted.rating}/10` : ""}`, title: quoted.summary, to: `/reviews/${quoted.slug}`, cta: "Read the review" });
     }
     if (featured && featured.slug !== newest?.slug) {
-      slides.push({ key: "fav", art: heroArt(featured, "1080p"), score: featured.rating, kicker: "My favorite", title: featured.title, text: featured.summary, to: `/reviews/${featured.slug}`, cta: "Read the review" });
+      slides.push({ key: "fav", slug: featured.slug, art: heroArt(featured, "1080p"), score: featured.rating, kicker: "My favorite", title: featured.title, text: featured.summary, to: `/reviews/${featured.slug}`, cta: "Read the review" });
     }
     // this year's awards only get a slide in the last two weeks before they come out
     const year = new Date().getFullYear();
@@ -61,8 +58,6 @@ function useSlides(reviews, featured, nowPlaying) {
   }, [reviews, featured, nowPlaying]);
 }
 
-const reviewTags = (review) => [...toList(review.genre), review.platform].filter(Boolean).map((t) => t.toLowerCase());
-
 export default function Home() {
   usePageTitle(null);
   const { reviews, loading, error } = useReviews();
@@ -74,15 +69,20 @@ export default function Home() {
     return reviews.find((r) => r.isFeatured) || scored.find((r) => parseFloat(r.rating) === highest);
   }, [reviews]);
 
-  const latest = useMemo(() => [...reviews].sort(byNewest).slice(0, SHELF_SIZE), [reviews]);
-  const topRated = useMemo(
-    () => reviews.filter((r) => !Number.isNaN(scoreOf(r))).sort((a, b) => scoreOf(b) - scoreOf(a) || byNewest(a, b)).slice(0, SHELF_SIZE),
-    [reviews],
-  );
   const slides = useSlides(reviews, featured, nowPlaying);
+  // the shelves skip games the banner already shows, so nothing repeats on the page
+  const shelved = useMemo(() => {
+    const inBanner = new Set(slides.map((slide) => slide.slug).filter(Boolean));
+    return reviews.filter((r) => !inBanner.has(r.slug));
+  }, [reviews, slides]);
+  const latest = useMemo(() => [...shelved].sort(byNewest).slice(0, SHELF_SIZE), [shelved]);
+  const topRated = useMemo(
+    () => shelved.filter((r) => !Number.isNaN(scoreOf(r)) && !latest.includes(r)).sort((a, b) => scoreOf(b) - scoreOf(a) || byNewest(a, b)).slice(0, SHELF_SIZE),
+    [shelved, latest],
+  );
 
   return (
-    <div className="read">
+    <div className="home">
       {loading ? <ShowcaseSkeleton /> : <Showcase slides={slides} />}
 
       <section className="section hero">
@@ -112,17 +112,6 @@ export default function Home() {
         </section>
       ) : (
         <>
-          <section className="section">
-            <SectionHeading>Featured</SectionHeading>
-            {loading ? (
-              <FeaturedSkeleton />
-            ) : featured ? (
-              <FeaturedReview review={featured} />
-            ) : (
-              <TextBox>I haven't judged anything yet.</TextBox>
-            )}
-          </section>
-
           <CardRow title="Latest Reviews" reviews={latest} loading={loading} to="/reviews" />
           <CardRow title="Top Rated" reviews={topRated} loading={loading} to="/tier-list" />
 
@@ -170,27 +159,5 @@ function LiveStrip({ game }) {
         </div>
       </div>
     </section>
-  );
-}
-
-function FeaturedReview({ review }) {
-  const tags = reviewTags(review);
-  return (
-    <div className="featured load-in">
-      <div className="flipin d4">
-        <ReviewCard review={review} size="lg" />
-      </div>
-      <div>
-        <div className="meta">
-          {review.date && <span>{review.date}</span>}
-          {tags.map((t) => <Tag key={t}>{t}</Tag>)}
-        </div>
-        <h3 className="ftitle"><Link to={`/reviews/${review.slug}`}>{review.title}</Link></h3>
-        {review.summary && <TextBox name="My verdict">{review.summary}</TextBox>}
-        <div className="btnrow justify-start">
-          <PaperButton to={`/reviews/${review.slug}`}>Read the review</PaperButton>
-        </div>
-      </div>
-    </div>
   );
 }

@@ -2,7 +2,7 @@ import {
   BookOpen, Clapperboard, CloudRain, Flag, Gamepad2, Gem, Layers, Lightbulb, Music, Palette, PartyPopper, Repeat, Sparkles, Swords, Trophy,
 } from "lucide-react";
 
-const GOLD = "#FFD447";
+const GOLD = "#FFB93A";
 const PINK = "#DE5A94";
 const PINK_SOFT = "#E192B1";
 const BLUE = "#6FB1E0";
