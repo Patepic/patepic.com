@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-<polygon points="32,1 51.22,16.5 51.22,47.5 32,63 12.78,47.5 12.78,16.5" fill="#15365e"/>
-<polygon points="32,6 48.12,19.0 48.12,45.0 32,58 15.88,45.0 15.88,19.0" fill="#ffd447"/>
-<polygon points="32,6 48.12,19.0 48.12,45.0 32,58 15.88,45.0 15.88,19.0" fill="#c07a00" opacity=".18" clip-path="inset(0 50% 0 0)"/>
-<polygon points="32,17 41.30,24.5 41.30,39.5 32,47 22.70,39.5 22.70,24.5" fill="#fff4c6"/>
-<g transform="translate(32 33) scale(0.11)" fill="#f49ac1" stroke="#15365e" stroke-width="12" stroke-linejoin="round"><path d="M0 0C-34 -22 -46 -62 -20 -92L0 -76L20 -92C46 -62 34 -22 0 0Z" transform="rotate(0)"/><path d="M0 0C-34 -22 -46 -62 -20 -92L0 -76L20 -92C46 -62 34 -22 0 0Z" transform="rotate(72)"/><path d="M0 0C-34 -22 -46 -62 -20 -92L0 -76L20 -92C46 -62 34 -22 0 0Z" transform="rotate(144)"/><path d="M0 0C-34 -22 -46 -62 -20 -92L0 -76L20 -92C46 -62 34 -22 0 0Z" transform="rotate(216)"/><path d="M0 0C-34 -22 -46 -62 -20 -92L0 -76L20 -92C46 -62 34 -22 0 0Z" transform="rotate(288)"/><circle r="12" fill="#ffd447" stroke="none"/></g>
+<polygon points="32,1 51.22,16.5 51.22,47.5 32,63 12.78,47.5 12.78,16.5" fill="#262254"/>
+<polygon points="32,6 48.12,19.0 48.12,45.0 32,58 15.88,45.0 15.88,19.0" fill="#ffa45e"/>
+<polygon points="32,6 15.88,19 15.88,45 32,58" fill="#a13670" opacity=".22"/>
+<polygon points="32,17 41.30,24.5 41.30,39.5 32,47 22.70,39.5 22.70,24.5" fill="#ffe6d2"/>
+<g transform="translate(32 33) scale(0.075)" fill="#ec4176" stroke="#262254" stroke-width="14" stroke-linejoin="round"><path d="M0 0C-34 -22 -46 -62 -20 -92L0 -76L20 -92C46 -62 34 -22 0 0Z" transform="rotate(0)"/><path d="M0 0C-34 -22 -46 -62 -20 -92L0 -76L20 -92C46 -62 34 -22 0 0Z" transform="rotate(72)"/><path d="M0 0C-34 -22 -46 -62 -20 -92L0 -76L20 -92C46 -62 34 -22 0 0Z" transform="rotate(144)"/><path d="M0 0C-34 -22 -46 -62 -20 -92L0 -76L20 -92C46 -62 34 -22 0 0Z" transform="rotate(216)"/><path d="M0 0C-34 -22 -46 -62 -20 -92L0 -76L20 -92C46 -62 34 -22 0 0Z" transform="rotate(288)"/><circle r="13" fill="#ffa45e" stroke="none"/></g>
 </svg>
