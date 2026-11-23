@@ -5,7 +5,7 @@ import { Blossom } from "../components/ui/decor";
 import { TextBox, PaperButton, PageHead } from "../components/paper";
 import { usePageTitle } from "../hooks/usePageTitle";
 
-const MAX_MESSAGE = 2000;
+const MAX_MESSAGE = 300;
 const EMAIL = "contact@patepic.com";
 const EMPTY = { name: "", email: "", subject: "", message: "" };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
