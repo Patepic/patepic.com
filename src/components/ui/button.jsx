@@ -6,12 +6,12 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: "bg-navy text-white filter hover:brightness-90",
-        accent: "bg-orange text-navy filter hover:brightness-90",
+        accent: "bg-orange text-text filter hover:brightness-90",
         destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        outline: "border border-navy/10 text-navy hover:bg-navy/[0.06]",
-        secondary: "bg-white text-navy border border-purple-light hover:bg-navy/[0.06]",
-        ghost: "text-navy hover:bg-navy/[0.06]",
-        link: "text-navy underline-offset-4 hover:underline",
+        outline: "border border-navy/10 text-text hover:bg-navy/[0.06]",
+        secondary: "bg-white text-text border border-purple-light hover:bg-navy/[0.06]",
+        ghost: "text-text hover:bg-navy/[0.06]",
+        link: "text-text underline-offset-4 hover:underline",
       },
       size: {
         xs: "h-7 px-3 text-xs rounded-md",

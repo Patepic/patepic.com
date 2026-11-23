@@ -54,7 +54,9 @@
   --purple-pale: color-mix(in srgb, var(--purple-light) 20%, var(--white));
   --orange-light: color-mix(in srgb, var(--orange) 25%, var(--white));
   --orange-deep: color-mix(in srgb, var(--orange) 80%, var(--magenta));
-  --text-muted: color-mix(in srgb, var(--navy) 65%, var(--purple-light));
+  /* text is the navy taken most of the way to black, so reading isn't tinted purple; outlines stay navy */
+  --text: color-mix(in srgb, var(--navy) 35%, #121212);
+  --text-muted: color-mix(in srgb, var(--text) 70%, var(--purple-light));
   /* tier labels keep their own dark ink */
   --tier-ink: #171C1A;
   --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
@@ -66,7 +68,7 @@ html body[data-scroll-locked] { overflow: visible !important; margin-right: 0 !i
 body {
   position: relative;
   background-color: var(--page);
-  color: var(--navy);
+  color: var(--text);
 }
 body::before, body::after { content: ""; position: absolute; top: 0; left: 0; right: 0; z-index: -1; pointer-events: none; }
 body::before {
