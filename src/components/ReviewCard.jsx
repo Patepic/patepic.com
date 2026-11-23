@@ -83,7 +83,7 @@ export function VCardFace({ element: el, score, diamond = false, full = false, p
         <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
           <defs>
             <linearGradient id={id("silver")} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="821"><stop offset="0" stopColor="#fff" /><stop offset=".55" stopColor="#e6e9ee" /><stop offset="1" stopColor="#c8cfd9" /></linearGradient>
-            <linearGradient id={id("gold")} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="580" y2="821"><stop offset="0" stopColor="#fff1d6" /><stop offset=".4" stopColor="#ffb93a" /><stop offset=".6" stopColor="#ffd894" /><stop offset="1" stopColor="#db8f0c" /></linearGradient>
+            <linearGradient id={id("gold")} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="580" y2="821"><stop offset="0" stopColor="#ffe3cc" /><stop offset=".4" stopColor="#ffa45e" /><stop offset=".6" stopColor="#ffc492" /><stop offset="1" stopColor="#e88a4a" /></linearGradient>
             <radialGradient id={id("body")} cx=".5" cy=".45" r=".75"><stop offset="0" stopColor={c1} /><stop offset=".5" stopColor={c1} /><stop offset="1" stopColor={c2} /></radialGradient>
             <linearGradient id={id("bar")} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor={c2} /><stop offset=".45" stopColor={c1} /><stop offset="1" stopColor={`color-mix(in srgb, ${c1} 75%, #fff)`} /></linearGradient>
             <linearGradient id={id("pill")} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={`color-mix(in srgb, ${c1} 80%, #fff)`} /><stop offset="1" stopColor={c1} /></linearGradient>
@@ -164,7 +164,7 @@ export function VCardFace({ element: el, score, diamond = false, full = false, p
           {!full && (
             <>
               <path fill={url("silver")} d="M64 590H516L506 620H74Z" transform={`translate(0 ${statsDrop})`} />
-              <text x="290" y={606 + statsDrop} textAnchor="middle" dominantBaseline="central" fontFamily="Barlow Condensed" fontWeight="700" fontSize={Math.min(22, (22 * 46) / Math.max(stats.length, 1))} fill="#0e3f4d">{stats}</text>
+              <text x="290" y={606 + statsDrop} textAnchor="middle" dominantBaseline="central" fontFamily="Barlow Condensed" fontWeight="700" fontSize={Math.min(22, (22 * 46) / Math.max(stats.length, 1))} fill="#262254">{stats}</text>
             </>
           )}
           {body && <g transform={`translate(518 ${full ? 668 : 640})`}>
@@ -174,8 +174,8 @@ export function VCardFace({ element: el, score, diamond = false, full = false, p
 
           {/* pros and cons run out into the frame on both sides */}
           {!full && <rect x="31" y="705" width="518" height="46" fill={url("silver")} />}
-          <path d="M31 711H279Q285 711 285 717V739Q285 745 279 745H31Z" fill={full ? url("deck") : url("pill")} stroke={full ? "#ffb93a" : c2} strokeWidth="1.5" />
-          <path d="M301 711Q295 711 295 717V739Q295 745 301 745H549V711Z" fill={full ? url("dark") : url("pill")} stroke={full ? "#ffb93a" : c2} strokeWidth="1.5" />
+          <path d="M31 711H279Q285 711 285 717V739Q285 745 279 745H31Z" fill={full ? url("deck") : url("pill")} stroke={full ? "#ffa45e" : c2} strokeWidth="1.5" />
+          <path d="M301 711Q295 711 295 717V739Q295 745 301 745H549V711Z" fill={full ? url("dark") : url("pill")} stroke={full ? "#ffa45e" : c2} strokeWidth="1.5" />
           <path d="M290 718L296 728 290 738 284 728Z" fill={metal} />
           <text x="158" y="729" textAnchor="middle" dominantBaseline="central" fontFamily="Barlow" fontWeight="800" fontSize="22" fill={pillText}>{pills[0]}</text>
           <text x="422" y="729" textAnchor="middle" dominantBaseline="central" fontFamily="Barlow" fontWeight="800" fontSize="22" fill={pillText}>{pills[1]}</text>
@@ -185,9 +185,9 @@ export function VCardFace({ element: el, score, diamond = false, full = false, p
           {year && <text x="48" y="767" dominantBaseline="central" fontFamily="Barlow" fontWeight="700" fontSize="15" fill="#fff">©{year}, Patepic</text>}
           <path fill={metal} d="M402 769H549V783H395Z" />
           <rect x="452" y="762" width="60" height="4" rx="2" style={{ fill: "var(--deck-mid)" }} />
-          <text x="540" y="777" textAnchor="end" dominantBaseline="central" fontFamily="Barlow" fontWeight="800" fontSize="15" fill="#0e3f4d">{plate} {full ? "★" : "◆"}</text>
-          <g fill="#8fb4e6">
-            <Sparkle x={290} y={814} s={0.45} fill="#e05a4a" />
+          <text x="540" y="777" textAnchor="end" dominantBaseline="central" fontFamily="Barlow" fontWeight="800" fontSize="15" fill="#262254">{plate} {full ? "★" : "◆"}</text>
+          <g fill="#9a77cf">
+            <Sparkle x={290} y={814} s={0.45} fill="#ec4176" />
             <circle cx="268" cy="813" r="1.6" /><circle cx="312" cy="813" r="1.6" />
           </g>
         </svg>

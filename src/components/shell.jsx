@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { creator } from "../data/creator";
-import { Blossom, Petal } from "./ui/decor";
+import { Blossom } from "./ui/decor";
 import { PackWrapper } from "./PackOpener";
 import { SocialStickers } from "./paper";
 import { EMBLEM, ElementBadge, Rupee } from "../lib/elements";
@@ -18,17 +18,10 @@ const NAV = [
   { to: "/guidelines", label: "Guidelines" },
 ];
 
-const PETALS = [
-  { left: "6%", delay: "0s", size: 14 },
-  { left: "30%", delay: "-3s", size: 11 },
-  { left: "68%", delay: "-5s", size: 14 },
-  { left: "92%", delay: "-1.5s", size: 11 },
-];
-
-// blossoms resting on the banner's wavy edge, where its petals fall, and on the footer's: [left, how far down the
+// blossoms resting on the banner's wavy edge and on the footer's: [left, how far down the
 // banner's wave, size, colour]; the wave repeats every quarter of the width, so the spots line up with its dips and
 // crests at any width, and the footer's wave is the same one flipped
-const EDGE_BLOSSOMS = [["6.4%", 27, 30, "#f7b6d5"], ["18.5%", 16, 20, "#ffd1e6"], ["81.4%", 27, 30, "#ffd1e6"], ["93.5%", 16, 20, "#f7b6d5"]];
+const EDGE_BLOSSOMS = [["6.4%", 27, 30, "#ec4176"], ["18.5%", 16, 20, "#f590b1"], ["81.4%", 27, 30, "#f590b1"], ["93.5%", 16, 20, "#ec4176"]];
 
 export const EdgeBlossoms = ({ flipped = false }) => (
   <div className="edge-blossoms" aria-hidden="true">
@@ -47,12 +40,6 @@ export const Banner = () => {
 
   return (
     <header className="banner">
-      <div className="petals" aria-hidden="true">
-        {PETALS.map((p) => (
-          <Petal key={p.left} style={{ left: p.left, width: p.size, animationDelay: p.delay }} />
-        ))}
-      </div>
-
       <div className="bar">
         <Link to="/" className="logo logo-type flipin d1" data-text={creator.name.toUpperCase()} aria-label={`${creator.name} home`}>
           {creator.name.toUpperCase()}
@@ -89,10 +76,10 @@ const SheetTabs = () => (
 const TABLE_SCENE = [
   { kind: "pack", side: "left", x: 676, y: 100, r: -12 },
   { kind: "pile", side: "right", x: 688, y: 230 },
-  { kind: "blossom", color: "text-pink-dusty", side: "right", x: 694, y: 900 },
+  { kind: "blossom", color: "text-pink", side: "right", x: 694, y: 900 },
 ];
 const TABLE_REPEAT = [
-  { kind: "blossom", color: "text-pink-dusty", side: "left", x: 690, y: 520, size: 30 },
+  { kind: "blossom", color: "text-pink", side: "left", x: 690, y: 520, size: 30 },
 ];
 // the scene takes the first stretch of the page; the repeating pieces start below it, one set per band
 const SCENE_HEIGHT = 1500;

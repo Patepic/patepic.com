@@ -15,11 +15,11 @@ import { usePageTitle } from "../hooks/usePageTitle";
 import { YearSkeleton } from "../components/ui/skeleton";
 
 const HIGHLIGHTS = [
-  { key: "moments", title: "Favorite moments", color: "var(--color-blush)" },
-  { key: "changed", title: "How my gaming changed", color: "var(--color-ice)" },
-  { key: "surprises", title: "Biggest surprises", color: "#fbe7b8" },
-  { key: "disappointments", title: "Biggest disappointments", color: "#e7dcfb" },
-  { key: "nextYear", title: "What I want to play next", color: "#dff3d2" },
+  { key: "moments", title: "Favorite moments", color: "var(--orange-light)" },
+  { key: "changed", title: "How my gaming changed", color: "var(--purple-pale)" },
+  { key: "surprises", title: "Biggest surprises", color: "#ffe4cf" },
+  { key: "disappointments", title: "Biggest disappointments", color: "#e8e0f5" },
+  { key: "nextYear", title: "What I want to play next", color: "#fbd9e4" },
 ];
 
 const STAMPS = { met: "Met", partly: "Partly", missed: "Missed" };

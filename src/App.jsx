@@ -49,13 +49,13 @@ function App() {
           position="bottom-right"
           toastOptions={{
             style: {
-              background: "var(--color-plum)",
-              color: "var(--color-blush-white)",
-              border: "1px solid var(--color-plum)",
+              background: "var(--navy)",
+              color: "var(--white)",
+              border: "1px solid var(--navy)",
               borderRadius: "4px",
               fontFamily: "var(--font-sans)",
               fontSize: "14px",
-              boxShadow: "0 10px 28px -12px color-mix(in srgb, var(--color-plum) 35%, transparent)",
+              boxShadow: "0 10px 28px -12px color-mix(in srgb, var(--navy) 35%, transparent)",
             },
           }}
         />

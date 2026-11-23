@@ -33,7 +33,7 @@ export default function AdminLogin() {
 
   return (
     <form onSubmit={submit} className="admin-panel admin-narrow">
-      <Blossom detailed className="phc-blossom panel-blossom text-pink-dusty" />
+      <Blossom detailed className="phc-blossom panel-blossom text-pink" />
       <h1 className="h logo-type">Admin</h1>
       <p className="sub">Sign in to manage reviews.</p>
       <label className="alabel">

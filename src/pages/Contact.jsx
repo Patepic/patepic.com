@@ -69,7 +69,7 @@ export default function Contact() {
           <div className="sent flipin">
             <div className="envelope" aria-hidden="true">
               <span className="envelope-flap" />
-              <Blossom className="envelope-seal text-wisteria" stroke="var(--ink)" strokeWidth={10} />
+              <Blossom className="envelope-seal text-purple" stroke="var(--ink)" strokeWidth={10} />
             </div>
             <h2 className="h logo-type">Message sent!</h2>
             <TextBox className="sent-box">
@@ -81,7 +81,7 @@ export default function Contact() {
           </div>
         ) : (
           <form onSubmit={submit} noValidate className="letter flipin d4">
-            <span className="letter-stamp" aria-hidden="true"><Blossom className="text-pink-dusty" stroke="var(--ink)" strokeWidth={10} /></span>
+            <span className="letter-stamp" aria-hidden="true"><Blossom className="text-pink" stroke="var(--ink)" strokeWidth={10} /></span>
             <h2 className="letter-title logo-type">Send a message</h2>
             <div className="letter-row">
               <label>

@@ -2,13 +2,13 @@ import {
   BookOpen, Clapperboard, CloudRain, Flag, Gamepad2, Gem, Layers, Lightbulb, Music, Palette, PartyPopper, Repeat, Sparkles, Swords, Trophy,
 } from "lucide-react";
 
-const GOLD = "#FFB93A";
-const PINK = "#DE5A94";
-const PINK_SOFT = "#E192B1";
-const BLUE = "#6FB1E0";
-const BLUE_SOFT = "#B1DFF7";
-const PURPLE = "#A08FDD";
-const PURPLE_SOFT = "#b28ae0";
+const GOLD = "#FFA45E";
+const PINK = "#EC4176";
+const PINK_SOFT = "#F590B1";
+const BLUE = "#9A77CF";
+const BLUE_SOFT = "#CBB9EA";
+const PURPLE = "#A13670";
+const PURPLE_SOFT = "#C77BA6";
 
 /** Every award, in the admin's order, each with its own fixed badge: an icon and a colour from its family. */
 const AWARDS = [

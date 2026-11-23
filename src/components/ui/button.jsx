@@ -5,13 +5,13 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-plum text-white filter hover:brightness-90",
-        accent: "bg-sakura text-plum filter hover:brightness-90",
+        default: "bg-navy text-white filter hover:brightness-90",
+        accent: "bg-orange text-navy filter hover:brightness-90",
         destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        outline: "border border-plum/10 text-plum hover:bg-plum/[0.06]",
-        secondary: "bg-white text-plum border border-mauve hover:bg-plum/[0.06]",
-        ghost: "text-plum hover:bg-plum/[0.06]",
-        link: "text-plum underline-offset-4 hover:underline",
+        outline: "border border-navy/10 text-navy hover:bg-navy/[0.06]",
+        secondary: "bg-white text-navy border border-purple-light hover:bg-navy/[0.06]",
+        ghost: "text-navy hover:bg-navy/[0.06]",
+        link: "text-navy underline-offset-4 hover:underline",
       },
       size: {
         xs: "h-7 px-3 text-xs rounded-md",
