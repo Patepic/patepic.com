@@ -13,6 +13,7 @@ import { getTier, getTierLabel } from "../lib/tier";
 import { AWARDS_START_YEAR, buildYearRange, defaultYearInGamingYear } from "../lib/year";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { YearSkeleton } from "../components/ui/skeleton";
+import { goalProgress, goalStatus } from "../lib/goals";
 
 const HIGHLIGHTS = [
   { key: "moments", title: "Favorite moments", color: "var(--orange-light)" },
@@ -21,8 +22,6 @@ const HIGHLIGHTS = [
   { key: "disappointments", title: "Biggest disappointments", color: "#e8e0f5" },
   { key: "nextYear", title: "What I want to play next", color: "#fbd9e4" },
 ];
-
-const STAMPS = { met: "Met", partly: "Partly", missed: "Missed" };
 
 const filled = (text) => String(text || "").trim();
 
@@ -104,25 +103,15 @@ export default function YearInGaming() {
 
       {lastYearGoals.length > 0 && (
         <section className="section yig-block">
-          <SectionHeading sub="The goals from last year's page, and how they went.">Did I hit my {year - 1} goals?</SectionHeading>
-          {lastYearGoals.map((g) => (
-            <div key={g.id || g.text} className="goal">
-              <div>
-                <h3><Markdown>{g.text}</Markdown></h3>
-                {filled(g.note) && <Markdown>{g.note}</Markdown>}
-              </div>
-              {STAMPS[g.status] && <span className={`stamp is-${g.status}`}>{STAMPS[g.status]}</span>}
-            </div>
-          ))}
+          <SectionHeading sub={`Written on last year's page. They lock when the ${year} awards come out.`}>Did I hit my {year} goals?</SectionHeading>
+          <div className="goals">{lastYearGoals.map((g) => <GoalCard key={g.id || g.text} goal={g} targetYear={year} />)}</div>
         </section>
       )}
 
       {goals.length > 0 && (
         <section className="section yig-block">
-          <SectionHeading sub={`The ${year + 1} page looks back on these.`}>My {year} goals</SectionHeading>
-          <div className="goal-list">
-            <ol>{goals.map((g) => <li key={g.id || g.text}><Markdown>{g.text}</Markdown></li>)}</ol>
-          </div>
+          <SectionHeading sub={`The ${year + 1} page checks in on these.`}>My {year + 1} goals</SectionHeading>
+          <div className="goals">{goals.map((g) => <GoalCard key={g.id || g.text} goal={g} targetYear={year + 1} />)}</div>
         </section>
       )}
 
@@ -248,5 +237,35 @@ function TheJourney({ data }) {
         ))}
       </ol>
     </section>
+  );
+}
+
+/** A goal as a checklist: its steps ticked or not, a bar for how far along it is, its status, and my note on it. */
+function GoalCard({ goal, targetYear }) {
+  // a checklist lists its steps; a count lists the ones I named as I went; a yes or no lists nothing
+  const steps = goal.kind === "count"
+    ? (goal.names || []).filter(filled).map((text, k) => ({ id: k, text, done: true }))
+    : goal.kind === "once" ? [] : (goal.steps || []).filter((st) => filled(st.text));
+  const { done, total, pct } = goalProgress(goal);
+  const status = goalStatus(goal, targetYear);
+  return (
+    <article className="goal">
+      <div className="goal-head">
+        <h3>{goal.text}</h3>
+        <span className={`stamp is-${status.key}`}>{status.label}</span>
+      </div>
+      {steps.length > 0 && (
+        <ul className="goal-steps">
+          {steps.map((st) => <li key={st.id} className={st.done ? "is-done" : undefined}>{st.text}</li>)}
+        </ul>
+      )}
+      {total > 0 && (
+        <div className="goal-bar" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label={`${done} of ${total} done`}>
+          <span style={{ width: `${Math.round(pct * 100)}%` }} />
+          <small>{goal.kind === "once" ? (done ? "Done" : "Not yet") : `${done} / ${total} · ${Math.round(pct * 100)}%`}</small>
+        </div>
+      )}
+      {filled(goal.note) && <Markdown>{goal.note}</Markdown>}
+    </article>
   );
 }

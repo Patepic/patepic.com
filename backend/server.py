@@ -406,18 +406,26 @@ async def get_year_in_gaming(year: int, response: Response):
     return {"year": year, **year_in_gaming_view(this_year), "previousGoals": year_in_gaming_view(last_year)["goals"]}
 
 
+class GoalStepIn(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    id: str = Field(..., min_length=1, max_length=64)
+    text: str = Field("", max_length=300)
+    done: bool = False
+
+
 class GoalIn(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     id: str = Field(..., min_length=1, max_length=64)
     text: str = Field("", max_length=500)
-
-
-class GoalCheckIn(BaseModel):
-    model_config = ConfigDict(extra="ignore")
-
-    id: str = Field(..., min_length=1, max_length=64)
-    status: Optional[str] = None
+    # list: named steps to tick; count: a number toward a target, each optionally named; once: a single yes or no
+    kind: str = "list"
+    steps: List[GoalStepIn] = Field(default_factory=list, max_length=30)
+    target: int = Field(1, ge=1, le=100)
+    count: int = Field(0, ge=0, le=100)
+    names: List[str] = Field(default_factory=list, max_length=100)
+    done: bool = False
     note: str = Field("", max_length=4000)
 
 
@@ -426,15 +434,12 @@ class YearInGamingIn(BaseModel):
 
     highlights: dict = Field(default_factory=dict)
     goals: List[GoalIn] = Field(default_factory=list)
-    previousGoals: List[GoalCheckIn] = Field(default_factory=list)
 
 
 @api_router.get("/admin/year-in-gaming/{year}")
 async def admin_get_year_in_gaming(year: int, admin=Depends(require_admin)):
     check_year_in_gaming_year(year)
-    this_year = await db.year_in_gaming.find_one({"_id": year})
-    last_year = await db.year_in_gaming.find_one({"_id": year - 1}) if year > FIRST_AWARD_YEAR else None
-    return {"year": year, **year_in_gaming_view(this_year), "previousGoals": year_in_gaming_view(last_year)["goals"]}
+    return {"year": year, **year_in_gaming_view(await db.year_in_gaming.find_one({"_id": year}))}
 
 
 @api_router.put("/admin/year-in-gaming/{year}")
@@ -442,11 +447,19 @@ async def admin_save_year_in_gaming(year: int, payload: YearInGamingIn, admin=De
     check_year_in_gaming_year(year)
     highlights = {key: str(payload.highlights.get(key) or "")[:8000] for key in HIGHLIGHT_KEYS}
 
-    # this year's goals keep the status and note that next year's page gives them
-    existing = year_in_gaming_view(await db.year_in_gaming.find_one({"_id": year}))["goals"]
-    kept = {g.get("id"): g for g in existing}
+    # the goals written on this year's page are for next year: their steps, ticks and notes are all kept here
     goals = [
-        {"id": g.id, "text": g.text.strip(), "status": kept.get(g.id, {}).get("status"), "note": kept.get(g.id, {}).get("note", "")}
+        {
+            "id": g.id,
+            "text": g.text.strip(),
+            "kind": g.kind if g.kind in ("list", "count", "once") else "list",
+            "steps": [{"id": s.id, "text": s.text.strip(), "done": s.done} for s in g.steps if s.text.strip()],
+            "target": g.target,
+            "count": min(g.count, g.target),
+            "names": [n.strip()[:200] for n in g.names[: min(g.count, g.target)]],
+            "done": g.done,
+            "note": g.note.strip(),
+        }
         for g in payload.goals if g.text.strip()
     ]
     await db.year_in_gaming.update_one(
@@ -454,17 +467,6 @@ async def admin_save_year_in_gaming(year: int, payload: YearInGamingIn, admin=De
         {"$set": {"highlights": highlights, "goals": goals, "updated_at": now_iso()}},
         upsert=True,
     )
-
-    # how last year's goals went is written here but saved on last year's document
-    if year > FIRST_AWARD_YEAR and payload.previousGoals:
-        last = year_in_gaming_view(await db.year_in_gaming.find_one({"_id": year - 1}))["goals"]
-        checks = {c.id: c for c in payload.previousGoals}
-        for goal in last:
-            check = checks.get(goal.get("id"))
-            if check:
-                goal["status"] = check.status if check.status in ("met", "partly", "missed") else None
-                goal["note"] = check.note.strip()
-        await db.year_in_gaming.update_one({"_id": year - 1}, {"$set": {"goals": last, "updated_at": now_iso()}})
 
     return await admin_get_year_in_gaming(year, admin)
 

@@ -4,7 +4,8 @@ import remarkGfm from "remark-gfm";
 import { toast } from "sonner";
 import { Plus, X as XIcon } from "lucide-react";
 import { YearPicker } from "@/components/YearPicker";
-import { AWARDS_START_YEAR, buildYearRange, defaultYearInGamingYear } from "@/lib/year";
+import { buildYearRange, defaultYearInGamingYear } from "@/lib/year";
+import { GOAL_KINDS, goalProgress, goalStatus } from "@/lib/goals";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useUnsavedWarning } from "./useUnsavedWarning";
 import { adminFetchYearInGaming, adminSaveYearInGaming, errorMessage } from "./api";
@@ -16,8 +17,6 @@ const HIGHLIGHTS = [
   { key: "disappointments", label: "Biggest disappointments" },
   { key: "nextYear", label: "What I want to play next" },
 ];
-
-const STAMPS = [["met", "Met"], ["partly", "Partly"], ["missed", "Missed"]];
 
 const newId = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
 
@@ -44,7 +43,7 @@ function MarkdownBox({ label, value, onChange, rows = 4 }) {
   );
 }
 
-const emptyDoc = { highlights: {}, goals: [], previousGoals: [] };
+const emptyDoc = { highlights: {}, goals: [] };
 
 export default function YearInGamingEditor() {
   usePageTitle("Admin · Year in Gaming");
@@ -62,7 +61,6 @@ export default function YearInGamingEditor() {
       const next = {
         highlights: Object.fromEntries(HIGHLIGHTS.map(({ key }) => [key, data.highlights?.[key] || ""])),
         goals: data.goals || [],
-        previousGoals: data.previousGoals || [],
       };
       setDoc(next);
       saved.current = JSON.stringify(next);
@@ -83,18 +81,34 @@ export default function YearInGamingEditor() {
   };
 
   const setHighlight = (key, value) => setDoc((d) => ({ ...d, highlights: { ...d.highlights, [key]: value } }));
-  const setGoal = (i, text) => setDoc((d) => ({ ...d, goals: d.goals.map((g, j) => (j === i ? { ...g, text } : g)) }));
-  const addGoal = () => setDoc((d) => ({ ...d, goals: [...d.goals, { id: newId(), text: "" }] }));
+  const editGoal = (i, change) => setDoc((d) => ({ ...d, goals: d.goals.map((g, j) => (j === i ? change(g) : g)) }));
+  const setGoal = (i, text) => editGoal(i, (g) => ({ ...g, text }));
+  const addGoal = () => setDoc((d) => ({ ...d, goals: [...d.goals, { id: newId(), kind: "list", text: "", steps: [], target: 3, count: 0, names: [], done: false, note: "" }] }));
+  const setField = (i, patch) => editGoal(i, (g) => ({ ...g, ...patch }));
+  // counting one up or down keeps a name slot per counted one
+  const setCount = (i, count) => editGoal(i, (g) => {
+    const next = Math.max(0, Math.min(Number(g.target) || 1, count));
+    const names = (g.names || []).slice(0, next);
+    while (names.length < next) names.push("");
+    return { ...g, count: next, names };
+  });
+  const setName = (i, k, name) => editGoal(i, (g) => ({ ...g, names: (g.names || []).map((n, m) => (m === k ? name : n)) }));
   const removeGoal = (i) => setDoc((d) => ({ ...d, goals: d.goals.filter((_, j) => j !== i) }));
-  const setCheck = (i, patch) => setDoc((d) => ({ ...d, previousGoals: d.previousGoals.map((g, j) => (j === i ? { ...g, ...patch } : g)) }));
+  const setStep = (i, k, patch) => editGoal(i, (g) => ({ ...g, steps: (g.steps || []).map((st, m) => (m === k ? { ...st, ...patch } : st)) }));
+  const addStep = (i) => editGoal(i, (g) => ({ ...g, steps: [...(g.steps || []), { id: newId(), text: "", done: false }] }));
+  const removeStep = (i, k) => editGoal(i, (g) => ({ ...g, steps: (g.steps || []).filter((_, m) => m !== k) }));
+  const setNote = (i, note) => editGoal(i, (g) => ({ ...g, note }));
 
   const save = async () => {
     setSaving(true);
     try {
       await adminSaveYearInGaming(year, {
         highlights: doc.highlights,
-        goals: doc.goals.map(({ id, text }) => ({ id, text })),
-        previousGoals: doc.previousGoals.map(({ id, status, note }) => ({ id, status: status || null, note: note || "" })),
+        goals: doc.goals.map((g) => ({
+          id: g.id, kind: g.kind || "list", text: g.text, note: g.note || "",
+          steps: (g.steps || []).map(({ id: sid, text: st, done }) => ({ id: sid, text: st, done: !!done })),
+          target: Number(g.target) || 1, count: Number(g.count) || 0, names: g.names || [], done: !!g.done,
+        })),
       });
       toast.success(`Saved ${year}`);
       await load(year);
@@ -126,40 +140,68 @@ export default function YearInGamingEditor() {
             </div>
           </section>
 
-          {year > AWARDS_START_YEAR && (
-            <section className="admin-panel mt-4">
-              <h2 className="aph">Did I hit my {year - 1} goals? <small>Your {year - 1} goals are filled in for you.</small></h2>
-              {doc.previousGoals.length === 0 ? (
-                <p className="empty-note">There were no goals on the {year - 1} page, so this section stays hidden.</p>
-              ) : (
-                doc.previousGoals.map((g, i) => (
-                  <div key={g.id} className="gl">
-                    <b>{g.text}</b>
-                    <span className="stamps" role="group" aria-label={`How "${g.text}" went`}>
-                      {STAMPS.map(([value, text]) => (
-                        <button key={value} type="button" aria-pressed={g.status === value} className={`stamp is-${value}${g.status === value ? " is-on" : ""}`}
-                          onClick={() => setCheck(i, { status: g.status === value ? null : value })}>
-                          {text}
-                        </button>
-                      ))}
-                    </span>
-                    <MarkdownBox key={`${year}-note-${g.id}`} label="Note" value={g.note || ""} onChange={(v) => setCheck(i, { note: v })} rows={2} />
-                  </div>
-                ))
-              )}
-            </section>
-          )}
-
           <section className="admin-panel mt-4">
-            <h2 className="aph">My {year} goals <small>One per row. The {year + 1} page looks back on these.</small></h2>
+            <h2 className="aph">My {year + 1} goals <small>Pick how each goal is tracked, update it as you go, and add a note on how it went. They lock when the {year + 1} awards come out.</small></h2>
             {doc.goals.map((g, i) => (
-              <span key={g.id} className="flex items-center gap-2 mt-2">
-                <span className="font-black w-6 text-right">{i + 1}.</span>
-                <input className="in !mt-0" value={g.text} onChange={(e) => setGoal(i, e.target.value)} aria-label={`Goal ${i + 1}`} placeholder="Review 25 games" />
-                <button type="button" className="icon-btn" onClick={() => removeGoal(i)} aria-label={`Remove goal ${i + 1}`}><XIcon className="w-4 h-4" /></button>
-              </span>
+              <div key={g.id} className="goal-edit">
+                <span className="goal-edit-row">
+                  <span className="goal-edit-num">{i + 1}.</span>
+                  <input className="in !mt-0" value={g.text} onChange={(e) => setGoal(i, e.target.value)} aria-label={`Goal ${i + 1}`} placeholder="Goal" />
+                  <small className="goal-meta">{goalProgress(g).done} / {goalProgress(g).total} · {goalStatus(g, year + 1).label}</small>
+                  <button type="button" className="icon-btn" onClick={() => removeGoal(i)} aria-label={`Remove goal ${i + 1}`}><XIcon className="w-4 h-4" /></button>
+                </span>
+                <div className="goal-edit-steps">
+                  <span className="wp" role="group" aria-label={`How goal ${i + 1} is tracked`}>
+                    {GOAL_KINDS.map(([kind, label]) => (
+                      <button key={kind} type="button" aria-pressed={(g.kind || "list") === kind} className={(g.kind || "list") === kind ? "is-on" : undefined} onClick={() => setField(i, { kind })}>{label}</button>
+                    ))}
+                  </span>
+                  {(g.kind || "list") === "list" && (
+                    <>
+                      {(g.steps || []).map((st, k) => (
+                        <span key={st.id} className="goal-edit-row">
+                          <label className="tick !m-0">
+                            <input type="checkbox" checked={!!st.done} onChange={(e) => setStep(i, k, { done: e.target.checked })} aria-label={`Step ${k + 1} done`} />
+                            <span className="tick-box" aria-hidden="true">✓</span>
+                          </label>
+                          <span className="goal-edit-num">{k + 1}.</span>
+                          <input className="in !mt-0" value={st.text} onChange={(e) => setStep(i, k, { text: e.target.value })} aria-label={`Goal ${i + 1}, step ${k + 1}`} placeholder={`Step ${k + 1}`} />
+                          <button type="button" className="icon-btn" onClick={() => removeStep(i, k)} aria-label={`Remove step ${k + 1}`}><XIcon className="w-4 h-4" /></button>
+                        </span>
+                      ))}
+                      <button type="button" className="add" onClick={() => addStep(i)}><Plus className="w-3.5 h-3.5" /> Add step</button>
+                    </>
+                  )}
+                  {g.kind === "count" && (
+                    <>
+                      <span className="goal-edit-row">
+                        <span className="alabel !m-0">Target</span>
+                        <input className="in !mt-0 goal-edit-target" type="number" min="1" max="100" value={g.target ?? 3} onChange={(e) => { setField(i, { target: Math.max(1, Math.min(100, Number(e.target.value) || 1)) }); }} aria-label={`Goal ${i + 1} target`} />
+                        <span className="alabel !m-0">Done so far</span>
+                        <button type="button" className="icon-btn" onClick={() => setCount(i, (g.count || 0) - 1)} aria-label="One fewer">−</button>
+                        <b className="goal-edit-count">{g.count || 0}</b>
+                        <button type="button" className="icon-btn" onClick={() => setCount(i, (g.count || 0) + 1)} aria-label="One more">+</button>
+                      </span>
+                      {(g.names || []).map((name, k) => (
+                        <span key={k} className="goal-edit-row">
+                          <span className="goal-edit-num">{k + 1}.</span>
+                          <input className="in !mt-0" value={name} onChange={(e) => setName(i, k, e.target.value)} aria-label={`Goal ${i + 1}, number ${k + 1}`} placeholder={`What was #${k + 1}? (optional)`} />
+                        </span>
+                      ))}
+                    </>
+                  )}
+                  {g.kind === "once" && (
+                    <label className="tick">
+                      <input type="checkbox" checked={!!g.done} onChange={(e) => setField(i, { done: e.target.checked })} />
+                      <span className="tick-box" aria-hidden="true">✓</span>
+                      Done
+                    </label>
+                  )}
+                </div>
+                <MarkdownBox key={`${year}-note-${g.id}`} label="Why I hit or missed it (optional)" value={g.note || ""} onChange={(v) => setNote(i, v)} rows={2} />
+              </div>
             ))}
-            <button type="button" className="add" onClick={addGoal}><Plus className="w-3.5 h-3.5" /> Add goal</button>
+            <button type="button" className="btn is-alt is-small mt-4" onClick={addGoal}><Plus className="w-4 h-4" /> Add goal</button>
           </section>
         </>
       )}

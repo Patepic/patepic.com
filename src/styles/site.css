@@ -673,7 +673,8 @@ button.tab { cursor: pointer; }
 .marathon-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 18px; }
 /* each month starts at a divider, like the ones in a card storage box: its name on a tab the shape and colour of the nav tabs */
 .path { display: grid; gap: 58px; margin: 60px 0 0; padding: 0; list-style: none; }
-.month { --divider: color-mix(in srgb, var(--page) 78%, var(--stage)); position: relative; padding-top: 22px; border-top: 4px solid var(--divider); }
+/* each month opens on a tab in the lavender, so it stands off the white page */
+.month { --divider: var(--purple-light); position: relative; padding-top: 22px; border-top: 4px solid var(--divider); }
 .month h3, .marathon h3 { position: absolute; left: 0; bottom: 100%; display: inline-flex; align-items: center; gap: 10px; margin: 0; padding: 7px 16px 5px; border-radius: var(--r-md) var(--r-md) 0 0; background: var(--divider); font-family: var(--font-display); font-weight: 400; font-size: var(--fs-md); letter-spacing: var(--ls-display); color: var(--text); }
 .month h3 small, .marathon h3 small { font-family: "Nunito", sans-serif; font-weight: 800; font-size: var(--fs-xs); letter-spacing: 0; color: color-mix(in srgb, var(--text) 70%, transparent); }
 .month-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 18px; }
@@ -690,18 +691,29 @@ button.tab { cursor: pointer; }
 .say:nth-child(2n) .flag { left: auto; right: 18px; }
 
 /* last year's goals, each with a rubber stamp */
-.goal { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: start; margin-top: 14px; padding: 14px 16px; border: 3px solid var(--ink); border-radius: var(--r-md); background: var(--paper); box-shadow: var(--shadow-soft); }
-.goal h3 { margin: 0 0 4px; font-weight: 900; font-size: var(--fs-md); }
-.goal > div > .md:last-child { font-weight: 600; font-size: var(--fs-sm); line-height: 1.55; }
+/* goals: a checklist card each, with a progress bar under the steps */
+.goals { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 14px; }
+.goal { display: grid; align-content: start; gap: 12px; padding: 16px 18px; border: 2px solid var(--ink); border-radius: var(--r-md); background: var(--paper); box-shadow: var(--shadow-soft); }
+.goal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.goal-head h3 { margin: 0; font-weight: 900; font-size: var(--fs-md); line-height: 1.35; }
+.goal-head .stamp { flex: none; padding: 3px 9px; font-size: var(--fs-xs); white-space: nowrap; }
+.goal-steps { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-weight: 700; font-size: var(--fs-sm); }
+.goal-steps li { position: relative; padding-left: 26px; }
+.goal-steps li::before { content: ""; position: absolute; left: 0; top: 2px; width: 16px; height: 16px; border: 2px solid var(--ink); border-radius: 4px; background: var(--paper); }
+.goal-steps li.is-done { color: var(--text-muted); text-decoration: line-through; text-decoration-thickness: 2px; }
+.goal-steps li.is-done::before { content: "✓"; display: grid; place-items: center; background: var(--purple); color: #fff; font-size: 11px; font-weight: 900; text-decoration: none; }
+.goal-bar { position: relative; height: 22px; overflow: hidden; border: 2px solid var(--ink); border-radius: var(--r-pill); background: var(--purple-pale); }
+.goal-bar > span { position: absolute; inset: 0 auto 0 0; background: var(--orange); }
+.goal-bar small { position: relative; display: block; text-align: center; font-size: var(--fs-2xs); font-weight: 900; line-height: 18px; color: var(--text); }
+.goal > .md { font-weight: 600; font-size: var(--fs-sm); line-height: 1.55; }
+.goal-meta { flex: none; margin-left: 4px; font-size: var(--fs-xs); font-weight: 800; color: var(--text-muted); white-space: nowrap; }
 .stamp { --tilt: -8deg; padding: 6px 12px; border: 3px solid currentColor; border-radius: var(--r-sm); font-family: var(--font-display); font-size: var(--fs-md); letter-spacing: var(--ls-display); text-transform: uppercase; rotate: var(--tilt); background: #fff8; }
 .stamp.is-met { color: var(--purple); }
 .stamp.is-partly { color: var(--purple-light); --tilt: 6deg; }
 .stamp.is-missed { color: var(--pink); --tilt: -4deg; }
+.stamp.is-progress { color: var(--text-muted); --tilt: 0deg; }
 
 /* this year's goals on lined paper */
-.goal-list { position: relative; padding: 16px 18px 18px 20px; border: 3px solid var(--ink); border-radius: var(--r-md); background: repeating-linear-gradient(var(--paper) 0 27px, color-mix(in srgb, var(--ink) 13%, transparent) 27px 28px) 0 16px; box-shadow: var(--shadow-soft); }
-.goal-list ol { margin: 0; padding-left: 20px; list-style: decimal; font-weight: 800; line-height: 28px; }
-.goal-list .md p { margin: 0; }
 .closing { margin-top: 48px; text-align: center; }
 
 @media (max-width: 767px) {
@@ -977,9 +989,16 @@ textarea.in { resize: vertical; min-height: 120px; }
 .wp button.is-on { background: var(--ink); color: #fff; }
 .gl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; padding: 12px 0; border-top: 2px dashed color-mix(in srgb, var(--ink) 15%, transparent); }
 .gl .mdb { grid-column: 1 / -1; margin-top: 4px; }
-.stamps { display: inline-flex; gap: 8px; }
-.stamps .stamp { padding: 3px 10px; font-size: var(--fs-sm); rotate: 0deg; opacity: 0.4; cursor: pointer; }
-.stamps .stamp.is-on { opacity: 1; rotate: var(--tilt); }
+/* a goal being written: its own box, the title on top, then its steps in one column with the button to add another */
+.goal-edit { display: grid; gap: 12px; margin-top: 14px; padding: 14px 16px; border: 2px solid var(--ink); border-radius: var(--r-md); background: var(--paper); }
+.goal-edit-row { display: flex; align-items: center; gap: 8px; }
+.goal-edit-num { flex: none; width: 24px; text-align: right; font-weight: 900; }
+.goal-edit-steps { display: grid; gap: 8px; padding-left: 32px; }
+.goal-edit-steps .add { justify-self: start; margin-top: 0; }
+.goal-edit-steps .wp { justify-self: start; }
+.goal-edit-target { width: 80px; flex: none; }
+.goal-edit-count { min-width: 28px; text-align: center; font-size: var(--fs-lg); font-weight: 900; }
+.goal-edit-row .alabel { flex: none; }
 
 /* confirmation dialogs */
 .dialog { border: 3px solid var(--ink) !important; border-radius: var(--r-lg) !important; background: var(--paper) !important; color: var(--text) !important; box-shadow: var(--shadow-soft) !important; }
