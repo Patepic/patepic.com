@@ -3,7 +3,7 @@ import { useReviews } from "../hooks/useReviews";
 import { useNowPlaying } from "../hooks/useNowPlaying";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { creator } from "../data/creator";
-import { CreatorCard } from "../components/CreatorCard";
+import modelImg from "../assets/model.png";
 import { PackOpener, PackWrapper } from "../components/PackOpener";
 import { SectionHeading, TextBox, PaperButton, SocialStickers } from "../components/paper";
 import { ShowcaseSkeleton } from "../components/ui/skeleton";
@@ -12,9 +12,6 @@ import { Showcase } from "../components/Showcase";
 import { CardRow } from "../components/CardRow";
 import { heroArt } from "../lib/igdb";
 import { awardsReleaseDate } from "../lib/year";
-
-// Flip on when streaming again.
-const SHOW_LIVE_CTA = false;
 
 const coverSrc = (url) => (!url ? null : url.startsWith("http") ? url : `https://${url}`);
 const byNewest = (a, b) => new Date(b.created_at) - new Date(a.created_at);
@@ -70,6 +67,16 @@ export default function Home() {
   }, [reviews]);
 
   const slides = useSlides(reviews, featured, nowPlaying);
+  // the numbers under the pitch: how many reviews, on how many platforms, and the average score
+  const stats = useMemo(() => {
+    if (!reviews.length) return null;
+    const scores = reviews.map(scoreOf).filter((n) => !Number.isNaN(n));
+    return {
+      reviews: reviews.length,
+      platforms: new Set(reviews.map((r) => r.platform).filter(Boolean)).size,
+      average: scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : "–",
+    };
+  }, [reviews]);
   // the shelves skip games the banner already shows, so nothing repeats on the page
   const shelved = useMemo(() => {
     const inBanner = new Set(slides.map((slide) => slide.slug).filter(Boolean));
@@ -83,23 +90,36 @@ export default function Home() {
 
   return (
     <div className="home">
-      {loading ? <ShowcaseSkeleton /> : <Showcase slides={slides} />}
-
-      <section className="section hero">
-        <div className="hero-card">
-          <div className="flipin d2">
-            <CreatorCard reviews={reviews} loading={loading} />
+      {/* who I am, first: the pitch on one side, the model stepping out of a card panel on the other */}
+      <section className="landing">
+        <div className="landing-text">
+          <p className="landing-kicker flipin d1">VTuber · Streamer · Game reviewer</p>
+          <h1 className="landing-title logo-type flipin d2">Every game, finished and graded.</h1>
+          <p className="landing-pitch flipin d3">
+            Hi, I'm {creator.name}! I play every game start to finish, usually live on stream, and only then does it get a
+            score and a tier. Every review becomes a card in my collection.
+          </p>
+          <div className="landing-actions flipin d4">
+            <PaperButton to="/reviews">Browse the reviews</PaperButton>
+            <PaperButton href={creator.twitch.url} alt>Watch on Twitch</PaperButton>
           </div>
-        </div>
-        <div className="hero-text">
-          <h1 className="hero-title logo-type flipin d3">Hi! I'm {creator.name}!</h1>
-          <TextBox className="flipin d4">
-            I review every game off a full playthrough, no early calls. Pull up a chair and pick a card.
-          </TextBox>
+          {stats && (
+            <dl className="landing-stats flipin d5">
+              <div><dt>Reviews</dt><dd>{stats.reviews}</dd></div>
+              <div><dt>Platforms</dt><dd>{stats.platforms}</dd></div>
+              <div><dt>Average</dt><dd>{stats.average}</dd></div>
+            </dl>
+          )}
           <SocialStickers email className="flipin d5" />
-          {SHOW_LIVE_CTA && <PaperButton href={creator.twitch.url} className="mt-5">Watch me live</PaperButton>}
+        </div>
+        <div className="landing-art flipin d3" aria-hidden="true">
+          <span className="landing-panel" />
+          <img src={modelImg} alt="" className="landing-model" />
         </div>
       </section>
+
+      {loading ? <ShowcaseSkeleton /> : <Showcase slides={slides} />}
+
 
       {/* the home page only counts down the last two weeks; the Awards page counts down all year */}
       <AwardsCountdown lastDays={14} link className="section" />

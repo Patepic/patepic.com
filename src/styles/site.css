@@ -348,7 +348,7 @@ button.tab { cursor: pointer; }
   box-shadow: var(--shadow-hard);
   transition: translate 0.2s;
 }
-.btn.is-alt { background: var(--orange); }
+.btn.is-alt { background: var(--paper); }
 .btn:hover, .btn:focus-visible { translate: 0 -3px; }
 .btnrow { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
 .btnrow.is-spaced { margin-top: 44px; }
@@ -367,16 +367,7 @@ button.tab { cursor: pointer; }
 .sheet .creator-flipper { transform: rotateY(var(--flip)); transition: --flip 0.7s cubic-bezier(0.3, 0.7, 0.2, 1); }
 
 /* ---------- Home ---------- */
-.hero { position: relative; display: grid; grid-template-columns: 300px 1fr; gap: 40px; align-items: center; }
-.hero-card { position: relative; }
-.hero-card .creator-card { position: relative; z-index: 1; }
-.hero-title { margin: 0; font-size: clamp(1.8rem, 4vw, 2.4rem); line-height: 1.1; color: var(--title); }
 @media (max-width: 767px) {
-  .hero { grid-template-columns: 1fr; justify-items: center; gap: 28px; }
-  .hero-card { width: min(300px, 100%); }
-  .hero-text { width: 100%; }
-  .hero-title { text-align: center; }
-  .hero-text .socials { justify-content: center; }
 }
 
 /* live strip (only while live on Twitch) */
@@ -454,7 +445,7 @@ button.tab { cursor: pointer; }
 /* ---------- inner pages: shared ---------- */
 .page-title { font-size: clamp(2.2rem, 5vw, 2.6rem); }
 .intro { max-width: 560px; margin-inline: auto; }
-.link { color: var(--purple); font-weight: 900; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.link { color: var(--text); font-weight: 900; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .link:hover, .prose a:hover { color: var(--link-hover); }
 
 /* paper fields: text inputs and dropdowns */
@@ -567,7 +558,7 @@ button.tab { cursor: pointer; }
 .prose ul { list-style: disc; } .prose ol { list-style: decimal; }
 .prose li { margin: 4px 0; }
 .prose li::marker { color: var(--purple); }
-.prose a { color: var(--purple); font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.prose a { color: var(--text); font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .prose strong { color: var(--text); font-weight: 900; }
 .prose blockquote { margin: 18px 0; padding: 4px 0 4px 16px; border-left: 4px solid var(--tier, var(--purple)); font-weight: 700; }
 /* images written into the review text; the framed screenshots between paragraphs style themselves */
@@ -683,8 +674,8 @@ button.tab { cursor: pointer; }
 .md > :first-child { margin-top: 0; } .md > :last-child { margin-bottom: 0; }
 .md p { margin: 0.5em 0; }
 .md ul, .md ol { margin: 0.5em 0; padding-left: 1.3em; list-style: revert; }
-.md a { color: var(--purple); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
-.md em { font-style: normal; color: var(--purple); }
+.md a { color: var(--text); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.md em { font-style: normal; font-weight: 800; }
 .talk { display: grid; gap: 18px; margin-top: 8px; }
 .say { max-width: 78%; font-size: var(--fs-sm); font-weight: 700; }
 .say:nth-child(2n) { justify-self: end; }
@@ -1374,3 +1365,29 @@ mark.overused { padding: 0 2px; border-radius: 3px; background: color-mix(in srg
 .shelf-row > * { scroll-snap-align: start; }
 @media (max-width: 899px) { .shelf-row { grid-auto-columns: calc((100% - 2 * 18px) / 3); gap: 18px; } }
 @media (max-width: 639px) { .shelf-row { grid-auto-columns: 68%; gap: 14px; } .shelf-arrow { display: none; } }
+
+/* ---------- Home: the landing, who I am before anything else ---------- */
+.landing { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 32px; align-items: center; margin-bottom: 56px; }
+/* one even rhythm down the pitch: the kicker hugs the headline, everything else sits the same distance apart */
+.landing-text { display: grid; justify-items: start; gap: 22px; }
+.landing-kicker + .landing-title { margin-top: -14px; }
+.landing-kicker { margin: 0; font: 700 var(--fs-sm) "Barlow Condensed", sans-serif; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--text); }
+.landing-title { margin: 0; font-size: clamp(2rem, 3.4vw, 2.6rem); line-height: 1.05; color: var(--title); text-wrap: balance; }
+.landing-pitch { max-width: 52ch; margin: 0; font-size: var(--fs-lg); font-weight: 700; line-height: 1.6; }
+.landing-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.landing-stats { display: flex; gap: 28px; margin: 0; padding-top: 20px; border-top: 2px dashed color-mix(in srgb, var(--ink) 18%, transparent); }
+.landing-stats dt { font: 700 var(--fs-xs) "Barlow Condensed", sans-serif; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--text-muted); }
+/* the numbers wear the titles' orange with a navy outline, like the counts on the cards */
+.landing-stats dd { margin: 4px 0 0; font-family: var(--font-display); font-size: 2rem; line-height: 1; letter-spacing: 0.14em; color: var(--title); -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; }
+.landing .socials { margin: 0; }
+/* the model steps up out of a purple card panel */
+.landing-art { position: relative; height: 460px; }
+.landing-panel { position: absolute; left: 6%; right: 6%; bottom: 0; height: 62%; border: 3px solid var(--ink); border-radius: var(--r-lg); background: var(--card-pattern) 0 0 / 90px, var(--deck); box-shadow: var(--shadow-hard); outline: 6px solid var(--orange); outline-offset: -12px; }
+.landing-model { position: absolute; left: 50%; bottom: 4px; height: 100%; width: auto; max-width: none; translate: -50% 0; filter: drop-shadow(5px 5px 0 color-mix(in srgb, var(--ink) 30%, transparent)); }
+@media (max-width: 899px) {
+  .landing { grid-template-columns: 1fr; gap: 20px; }
+  .landing-art { order: -1; height: 340px; }
+  .landing-text { justify-items: center; text-align: center; }
+  .landing-pitch { margin-inline: auto; }
+  .landing-actions, .landing-stats, .landing .socials { justify-content: center; }
+}

@@ -56,7 +56,7 @@
   --orange-deep: color-mix(in srgb, var(--orange) 80%, var(--magenta));
   /* text is the navy taken most of the way to black, so reading isn't tinted purple; outlines stay navy */
   --text: color-mix(in srgb, var(--navy) 35%, #121212);
-  --text-muted: color-mix(in srgb, var(--text) 70%, var(--purple-light));
+  --text-muted: color-mix(in srgb, var(--text) 72%, var(--white));
   /* tier labels keep their own dark ink */
   --tier-ink: #171C1A;
   --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
