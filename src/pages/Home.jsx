@@ -119,7 +119,6 @@ export default function Home() {
       <section className="band">
       <div className="band-inner landing">
         <div className="landing-text">
-          <p className="landing-kicker flipin d1">VTuber · Streamer · Game reviewer</p>
           <h1 className="landing-title logo-type flipin d2">Hi, I'm {creator.name}!</h1>
           <p className="landing-sub flipin d2">Every game, finished and graded.</p>
           <p className="landing-pitch flipin d3">

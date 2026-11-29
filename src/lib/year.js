@@ -21,19 +21,22 @@ export function defaultAwardsYear() {
   return years.includes(preferred) ? preferred : years[0];
 }
 
-/** The second Saturday of December in a given year. */
-const secondSaturdayOfDecember = (year) => {
-  const firstDay = new Date(year, 11, 1).getDay();
-  return new Date(year, 11, 1 + ((6 - firstDay + 7) % 7) + 7);
+// the awards go out at 10am Eastern; December is always on standard time (EST, UTC-5), so that's 15:00 UTC
+const RELEASE_HOUR_UTC = 15;
+
+/**
+ * The year's awards come out at 10am EST on the second Saturday of December, the same moment for everyone wherever
+ * they are, and the same moment its Year in Gaming page opens.
+ */
+export const awardsReleaseDate = (year) => {
+  const firstDay = new Date(Date.UTC(year, 11, 1)).getUTCDay();
+  return new Date(Date.UTC(year, 11, 1 + ((6 - firstDay + 7) % 7) + 7, RELEASE_HOUR_UTC));
 };
 
-/** The year's awards come out on the second Saturday of December, the same day its Year in Gaming page opens. */
-export const awardsReleaseDate = (year) => secondSaturdayOfDecember(year);
-
-/** Last year's page, until the second Saturday of December, when this year's opens. Never before the first year. */
+/** Last year's page, until this year's awards come out, when this year's opens. Never before the first year. */
 export function defaultYearInGamingYear(today = new Date()) {
   const year = today.getFullYear();
-  const showThisYear = today >= secondSaturdayOfDecember(year);
+  const showThisYear = today >= awardsReleaseDate(year);
   return Math.max(AWARDS_START_YEAR, showThisYear ? year : year - 1);
 }
 

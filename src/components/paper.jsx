@@ -2,18 +2,15 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Twitch, Youtube, Mail } from "lucide-react";
 import { creator } from "../data/creator";
+import { Blossom } from "./ui/decor";
 
-/** A small four-point sparkle in the title orange with an ink outline, set either side of a section heading. */
-const Spark = () => (
-  <svg className="spark" viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M12 1C13 8.5 15.5 11 23 12C15.5 13 13 15.5 12 23C11 15.5 8.5 13 1 12C8.5 11 11 8.5 12 1Z" />
-  </svg>
-);
+/** A small pink sakura blossom with an ink outline, set either side of a section heading. */
+const HeadingBlossom = () => <Blossom className="heading-blossom" stroke="var(--ink)" strokeWidth={14} />;
 
-/** A section heading between two sparkles, with an optional one-line tagline under it. */
+/** A section heading between two blossoms, with an optional one-line tagline under it. */
 export const SectionHeading = ({ children, sub, as: Tag = "h2", className = "" }) => (
   <>
-    <Tag className={`h logo-type ${className}`}><Spark />{children}<Spark /></Tag>
+    <Tag className={`h logo-type ${className}`}><HeadingBlossom />{children}<HeadingBlossom /></Tag>
     {sub && <p className="sub">{sub}</p>}
   </>
 );

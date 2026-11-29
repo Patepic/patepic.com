@@ -10,7 +10,7 @@ import { SectionHeading, TextBox, PaperButton, PageHead } from "../components/pa
 import { YearPicker } from "../components/YearPicker";
 import { fetchYearInGaming } from "../lib/api";
 import { getTier, getTierLabel } from "../lib/tier";
-import { AWARDS_START_YEAR, buildYearRange, defaultYearInGamingYear } from "../lib/year";
+import { AWARDS_START_YEAR, awardsReleaseDate, buildYearRange, defaultYearInGamingYear } from "../lib/year";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { YearSkeleton } from "../components/ui/skeleton";
 import { goalProgress, goalStatus, goalStretch } from "../lib/goals";
@@ -133,6 +133,9 @@ function GameOfTheYear({ data }) {
   const goty = data.gameOfTheYear;
   if (!goty) return null;
   const tier = getTier(goty.rating, goty);
+  // until the year's awards are out, the pick isn't final: it's just my highest-reviewed game so far
+  const release = awardsReleaseDate(data.year);
+  const final = new Date() >= release;
   const facts = [
     { label: "Score", value: goty.rating },
     { label: "Tier", value: `${tier} ${getTierLabel(tier)}` },
@@ -142,11 +145,13 @@ function GameOfTheYear({ data }) {
   ].filter(Boolean);
   return (
     <section className="section yig-block">
-      <SectionHeading>Game of the Year</SectionHeading>
+      <SectionHeading sub={final ? undefined : `Not final yet: this is my highest-reviewed game of ${data.year} so far. The real pick comes with the awards on ${release.toLocaleDateString("en-US", { month: "long", day: "numeric" })}.`}>
+        {final ? "Game of the Year" : "Game of the Year so far"}
+      </SectionHeading>
       <div className="goty flipin d4">
         <div className="goty-card"><ReviewCard review={goty} size="lg" /></div>
         <div className="min-w-0">
-          <span className="crown">★ Game of the Year {data.year}</span>
+          <span className="crown">★ {final ? `Game of the Year ${data.year}` : `Leading ${data.year} so far`}</span>
           <h3>{goty.title}</h3>
           <dl className="goty-facts">
             {facts.map((f) => <div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}

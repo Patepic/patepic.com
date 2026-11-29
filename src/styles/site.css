@@ -287,8 +287,8 @@ button.tab { cursor: pointer; }
 
 /* ---------- paper pieces ---------- */
 .h { margin: 0 0 6px; font-size: var(--fs-2xl); line-height: 1.1; color: var(--title); text-align: center; }
-/* section headings sit between two small sparkles */
-.spark { display: inline-block; width: 0.55em; height: 0.55em; margin-inline: 0.4em; vertical-align: 0.12em; fill: var(--title); stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; overflow: visible; }
+/* section headings sit between two small sakura blossoms */
+.heading-blossom { display: inline-block; width: 0.65em; height: 0.65em; margin-inline: 0.35em; vertical-align: 0.08em; color: var(--pink); overflow: visible; }
 .sub { margin-bottom: 16px; text-align: center; font-weight: 700; font-size: var(--fs-sm); color: color-mix(in srgb, var(--text) 69%, transparent); }
 .section + .section { margin-top: 42px; }
 .read { max-width: 900px; margin-inline: auto; }
@@ -584,6 +584,8 @@ button.tab { cursor: pointer; }
 .tier-label { padding: 10px 6px; text-align: center; border-right: 3px solid var(--ink); border-radius: calc(var(--r-md) - 3px) 0 0 calc(var(--r-md) - 3px); background: var(--tier); }
 /* the sticker sits still at the top of its row */
 .tier-sticker { display: grid; justify-items: center; gap: 2px; padding-top: 22px; }
+/* the tier letters' outline scales with the letter, and the shadow is drawn from the outlined shape so it sits square under it */
+.tier-letter, .key-sticker span { -webkit-text-stroke-width: 0.13em; text-shadow: none; filter: drop-shadow(0 0.08em 0 var(--ink)); }
 .tier-letter { font-size: 2.4rem; line-height: 1; color: #fff; }
 .tier-label small { font-size: var(--fs-2xs); font-weight: 900; letter-spacing: var(--ls-label); text-transform: uppercase; color: #2b2422; }
 .tier-count { font-size: var(--fs-2xs); font-weight: 800; color: color-mix(in srgb, #2b2422 69%, transparent); }
@@ -645,7 +647,7 @@ button.tab { cursor: pointer; }
 
 /* Game of the Year: a pink spotlight panel */
 .goty { position: relative; display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 30px; align-items: center; margin-top: 14px; }
-.crown { display: inline-block; padding: 4px 12px; border: 3px solid var(--ink); border-radius: var(--r-sm); background: var(--orange); rotate: -3deg; box-shadow: var(--shadow-hard); font-family: "Nunito", sans-serif; font-weight: 900; text-transform: uppercase; font-size: var(--fs-sm); letter-spacing: var(--ls-display); }
+.crown { display: inline-block; padding: 4px 12px; border: 3px solid var(--ink); border-radius: var(--r-sm); background: var(--orange); box-shadow: var(--shadow-hard); font-family: "Nunito", sans-serif; font-weight: 900; text-transform: uppercase; font-size: var(--fs-sm); letter-spacing: var(--ls-display); }
 .goty h3 { margin: 14px 0 12px; font-size: var(--fs-2xl); font-weight: 900; line-height: 1.1; }
 .goty-facts { display: grid; grid-template-columns: repeat(3, auto); gap: 8px 22px; justify-content: start; margin: 0; font-size: var(--fs-sm); }
 .goty-facts dt { font-size: var(--fs-2xs); font-weight: 900; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--text-muted); }
@@ -656,8 +658,8 @@ button.tab { cursor: pointer; }
 /* By the Numbers: nine icon stickers, no hover */
 
 /* The Journey: months as stops on a dashed path */
-/* a series I finished 5+ games of this year starts at a divider like the months below it, in yellow so it stands out */
-.marathon { --divider: color-mix(in srgb, var(--orange) 75%, var(--page)); position: relative; margin: 60px 0 0; padding-top: 22px; border-top: 4px solid var(--divider); }
+/* a series I finished 5+ games of this year starts at a divider like the months below it, in the same lavender */
+.marathon { --divider: var(--purple-light); position: relative; margin: 60px 0 0; padding-top: 22px; border-top: 4px solid var(--divider); }
 .marathon-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 18px; }
 /* each month starts at a divider, like the ones in a card storage box: its name on a tab the shape and colour of the nav tabs */
 .path { display: grid; gap: 58px; margin: 60px 0 0; padding: 0; list-style: none; }
@@ -1087,7 +1089,8 @@ textarea.in { resize: vertical; min-height: 120px; }
 .collection-el.is-on { border-color: var(--orange); background: rgba(253, 194, 62, 0.16); }
 .collection-el.is-empty { opacity: 0.45; }
 .collection-el .el-badge { width: 50px; height: 56px; }
-.collection-el b { font-family: "Luckiest Guy", var(--font-sans); font-size: var(--fs-lg); line-height: 1; color: #fff; }
+/* each element's count is in the body font, white, so it reads cleanly on the purple */
+.collection-el b { font-size: var(--fs-lg); font-weight: 900; line-height: 1; color: #fff; }
 .collection-el small { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: var(--fs-2xs); letter-spacing: var(--ls-display); text-transform: uppercase; color: color-mix(in srgb, var(--purple-light) 35%, var(--white)); }
 @media (max-width: 639px) { .collection-els { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 /* the flipping creator and profile cards keep their own transforms; the tilt is only for review cards */
@@ -1403,7 +1406,7 @@ mark.overused { padding: 0 2px; border-radius: 3px; background: color-mix(in srg
 .intro + .shelf { margin-top: 44px; }
 .shelf-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
 .shelf-head .h { margin: 0; text-align: left; }
-.shelf-head .h .spark:first-child { margin-left: 0; }
+.shelf-head .h .heading-blossom:first-child { margin-left: 0; }
 .shelf-head .sub { margin: 2px 0 0; text-align: left; }
 .shelf-nav { display: flex; align-items: center; gap: 8px; }
 .shelf-more { margin-top: 22px; }
@@ -1420,8 +1423,6 @@ mark.overused { padding: 0 2px; border-radius: 3px; background: color-mix(in srg
 .landing { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 32px; align-items: center; margin-bottom: 56px; }
 /* one even rhythm down the pitch: the kicker hugs the headline, everything else sits the same distance apart */
 .landing-text { display: grid; justify-items: start; gap: 22px; }
-.landing-kicker + .landing-title { margin-top: -14px; }
-.landing-kicker { margin: 0; font: 700 var(--fs-sm) "Barlow Condensed", sans-serif; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--text); }
 .landing-title { margin: 0; font-size: clamp(2.4rem, 4.4vw, 3.4rem); line-height: 1; color: var(--title); text-wrap: balance; }
 /* the old title, now a line under the greeting */
 .landing-title + .landing-sub { margin-top: -12px; }

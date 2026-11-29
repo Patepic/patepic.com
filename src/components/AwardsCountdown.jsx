@@ -57,7 +57,8 @@ export function AwardsCountdown({ lastDays, link = false, className = "" }) {
     ["Min", Math.floor((rest % HOUR) / MINUTE)],
     ["Sec", Math.floor((rest % MINUTE) / SECOND)],
   ];
-  const day = release.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+  // shown in the visitor's own time, so 10am EST reads as whatever that is where they are
+  const day = release.toLocaleString(undefined, { weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
   return (
     <section className={`countdown ${className}`} aria-label={`The ${release.getFullYear()} awards come out ${day}`}>
       <Trophy className="countdown-icon" aria-hidden="true" />
