@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { fetchReview, fetchReviews } from "../lib/api";
-import { NO_FLAWS, getTier, getTierColor, getTierLabel } from "../lib/tier";
+import { NO_FLAWS, getTier, getTierColor, getTierLabel, getRecommendLine } from "../lib/tier";
 import { getElement, ElementBadge } from "../lib/elements";
 import { ReviewCard } from "../components/ReviewCard";
 import { heroArt, igdbImage } from "../lib/igdb";
@@ -112,7 +112,7 @@ export default function ReviewDetail() {
   const tier = getTier(review.rating, review);
   const tierColor = getTierColor(tier);
   const element = getElement(tier);
-  const genres = toList(review.genre).join(", ");
+  const genres = toList(review.genre);
   const awards = toList(review.awards).map((a) => (typeof a === "string" ? { name: a } : a)).filter((a) => a?.name);
   const cons = toList(review.cons);
   const cover = heroArt(review, "1080p");
@@ -132,9 +132,17 @@ export default function ReviewDetail() {
     );
   };
 
-  // the hero's line of basics: when, on what, for how long, what kind of game, what kind of release, and how long the read is
-  const basics = [review.date, review.platform, review.playTime, genres, CONTENT_TYPES[review.contentType], body && `${readMinutes(body)} min read`].filter(Boolean);
+  // the hero's basics, each under a small label: when, on what, how I got it, for how long, what kind of release, and how long the read is
+  const basics = [
+    ["Played", review.date],
+    ["On", review.platform],
+    ["Got it", ACQUIRED[review.acquired]],
+    ["Time", review.playTime],
+    ["Release", CONTENT_TYPES[review.contentType]],
+    ["Read", body && `${readMinutes(body)} min`],
+  ].filter(([, value]) => value);
   const tierName = tier === "★" ? "Favorite" : `${tier} · ${getTierLabel(tier)}`;
+  const recommendLine = getRecommendLine(tier, review.recommended);
 
   return (
     <div className="load-in" style={{ "--tier": tierColor }}>
@@ -152,7 +160,14 @@ export default function ReviewDetail() {
               <span className="review-hero-tier"><ElementBadge element={element} />{tierName}</span>
               <h1 className="review-hero-title logo-type">{review.title}</h1>
               {review.summary && <p className="review-hero-notes">{review.summary}</p>}
-              <p className="review-hero-meta">{basics.join(" · ")}</p>
+              <dl className="review-hero-facts">
+                {basics.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+              </dl>
+              {genres.length > 0 && (
+                <ul className="review-hero-genres" aria-label="Genres">{genres.map((g) => <li key={g}>{g}</li>)}</ul>
+              )}
+              {/* a free key or a gift is said up front, before the review starts */}
+              {DISCLOSURES[review.acquired] && <p className="review-disclosure">{DISCLOSURES[review.acquired]}</p>}
               {awards.length > 0 && (
                 <ul className="review-hero-awards" aria-label="Awards">
                   {awards.map((a) => {
@@ -193,11 +208,9 @@ export default function ReviewDetail() {
               <b className="logo-type">{review.rating}</b>
               <div>
                 <span className="signoff-tier">{tierName}</span>
-                {review.recommended && <p>{review.recommended === "no" ? "I wouldn't recommend it." : "I'd recommend it."}</p>}
-                {ACQUIRED[review.acquired] && <small className="signoff-got">How I got it: {ACQUIRED[review.acquired]}</small>}
+                {recommendLine && <p>{recommendLine}</p>}
               </div>
               <Link to="/guidelines" className="signoff-how">How I score</Link>
-              {DISCLOSURES[review.acquired] && <p className="signoff-disclosure">{DISCLOSURES[review.acquired]}</p>}
             </div>
           </section>
 

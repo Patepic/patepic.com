@@ -536,7 +536,12 @@ button.tab { cursor: pointer; }
 .review-hero-tier .el-badge { width: 24px; height: 27px; }
 .review-hero-title { margin: 0; font-size: clamp(2.2rem, 5vw, 3rem); line-height: 1.05; text-wrap: balance; color: var(--title); }
 .review-hero-notes { margin: 0; font-size: var(--fs-lg); font-weight: 700; line-height: 1.5; text-wrap: pretty; }
-.review-hero-meta { margin: 0; font: 700 var(--fs-sm) "Barlow Condensed", sans-serif; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--text-muted); }
+/* the basics read like a card's stats: a small muted label over each value, with the genres as tags under them */
+.review-hero-facts { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 4px 0 0; }
+.review-hero-facts dt { font: 700 var(--fs-xs) "Barlow Condensed", sans-serif; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--text-muted); }
+.review-hero-facts dd { margin: 0; font-weight: 900; }
+.review-hero-genres { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.review-hero-genres li { padding: 2px 10px; border: 2px solid var(--ink); border-radius: 999px; background: var(--page); font-size: var(--fs-xs); font-weight: 800; }
 .review-hero-awards { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 4px 0 0; padding: 0; list-style: none; }
 .review-hero-awards a { display: inline-flex; align-items: center; gap: 8px; font-weight: 900; }
 .review-hero-awards a:hover { color: var(--link-hover); }
@@ -1312,10 +1317,9 @@ button.pack-side:hover, button.pack-side:focus-visible { translate: 0 -6px; }
 .signoff b { font-size: 4.2rem; line-height: 0.9; color: var(--tier); }
 .signoff-tier { display: block; font: 700 var(--fs-lg) "Barlow Condensed", sans-serif; letter-spacing: var(--ls-display); text-transform: uppercase; color: var(--text-muted); }
 .signoff p { margin: 2px 0 0; font-size: var(--fs-lg); font-weight: 800; }
-.signoff-got { display: block; margin-top: 4px; font-weight: 800; color: var(--text-muted); }
 .signoff-how { margin-left: auto; font: 700 var(--fs-sm) "Barlow Condensed", sans-serif; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--text); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .signoff-how:hover { color: var(--link-hover); }
-.signoff-disclosure { flex-basis: 100%; margin: 0; padding: 8px 12px; border: 2px solid var(--ink); border-radius: var(--r-sm); background: var(--orange-light); font-size: var(--fs-sm); font-weight: 700; }
+.review-disclosure { margin: 0; padding: 8px 12px; border: 2px solid var(--ink); border-radius: var(--r-sm); background: var(--orange-light); font-size: var(--fs-sm); font-weight: 700; }
 /* back to the list, above the slab */
 .back-link { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 14px; font-weight: 900; font-size: var(--fs-sm); color: var(--text); }
 .back-link:hover { color: var(--link-hover); }

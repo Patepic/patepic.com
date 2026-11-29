@@ -40,6 +40,23 @@ const TIER_DESCRIPTIONS = {
 
 export const getTierDescription = (tier) => TIER_DESCRIPTIONS[tier] || "";
 
+// how strongly I recommend a game, by its tier; a "no" always makes it F, so a yes there is only a low score
+const RECOMMEND_LINES = {
+  "★": "One of my favorites. Play it.",
+  "S+": "A must-play. Drop what you're doing.",
+  "S": "A must-play. I can't recommend it enough.",
+  "A": "Easy to recommend. You'll have a great time.",
+  "B": "Worth playing if it's your kind of game.",
+  "C": "Worth a look, maybe on sale.",
+  "D": "Only if you really love this kind of game.",
+  "F": "Only if you're curious.",
+};
+
+export const getRecommendLine = (tier, recommended) => {
+  if (recommended === "no") return "I wouldn't recommend it.";
+  return recommended ? RECOMMEND_LINES[tier] || "" : "";
+};
+
 export const NO_FLAWS = "Hard to point to any real flaws";
 
 export const getTier = (rating, { recommended, cons, isFeatured } = {}) => {
