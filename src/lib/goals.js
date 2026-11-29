@@ -6,7 +6,7 @@ import { awardsReleaseDate } from "./year";
  */
 export const GOAL_KINDS = [["list", "Checklist"], ["count", "Count"], ["once", "Yes/No"]];
 
-/** How far along a goal is: how many are done out of how many. */
+/** How far along a goal is: how many are done out of how many. A count past its target doesn't overfill the bar. */
 export function goalProgress(goal) {
   if (goal?.kind === "count") {
     const total = Math.max(1, Number(goal.target) || 1);
@@ -17,6 +17,24 @@ export function goalProgress(goal) {
   const steps = (goal?.steps || []).filter((s) => String(s.text || "").trim());
   const done = steps.filter((s) => s.done).length;
   return { done, total: steps.length, pct: steps.length ? done / steps.length : 0 };
+}
+
+/**
+ * A goal's optional stretch, the extra to go for once the main goal is hit: for a count it's a higher target (play a
+ * 3rd game after the 2), otherwise a single extra I tick off. Null when the goal has none. It never changes the
+ * goal's status, it just shows as a bonus.
+ */
+export function goalStretch(goal) {
+  const text = String(goal?.stretch || "").trim();
+  if (goal?.kind === "count") {
+    const target = Number(goal.stretchTarget) || 0;
+    const main = Math.max(1, Number(goal.target) || 1);
+    if (target <= main) return null;
+    const count = Math.max(0, Number(goal.count) || 0);
+    return { text: text || `Reach ${target}`, met: count >= target, progress: `${Math.min(count, target)} / ${target}` };
+  }
+  if (!text) return null;
+  return { text, met: !!goal.stretchDone, progress: null };
 }
 
 /**

@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Plus, X as XIcon } from "lucide-react";
 import { YearPicker } from "@/components/YearPicker";
 import { buildYearRange, defaultYearInGamingYear } from "@/lib/year";
-import { GOAL_KINDS, goalProgress, goalStatus } from "@/lib/goals";
+import { GOAL_KINDS, goalProgress, goalStatus, goalStretch } from "@/lib/goals";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useUnsavedWarning } from "./useUnsavedWarning";
 import { adminFetchYearInGaming, adminSaveYearInGaming, errorMessage } from "./api";
@@ -87,7 +87,8 @@ export default function YearInGamingEditor() {
   const setField = (i, patch) => editGoal(i, (g) => ({ ...g, ...patch }));
   // counting one up or down keeps a name slot per counted one
   const setCount = (i, count) => editGoal(i, (g) => {
-    const next = Math.max(0, Math.min(Number(g.target) || 1, count));
+    // a stretch target lets the count keep going past the main one
+    const next = Math.max(0, Math.min(Math.max(Number(g.target) || 1, Number(g.stretchTarget) || 0), count));
     const names = (g.names || []).slice(0, next);
     while (names.length < next) names.push("");
     return { ...g, count: next, names };
@@ -108,6 +109,7 @@ export default function YearInGamingEditor() {
           id: g.id, kind: g.kind || "list", text: g.text, note: g.note || "",
           steps: (g.steps || []).map(({ id: sid, text: st, done }) => ({ id: sid, text: st, done: !!done })),
           target: Number(g.target) || 1, count: Number(g.count) || 0, names: g.names || [], done: !!g.done,
+          stretch: g.stretch || "", stretchTarget: Number(g.stretchTarget) || 0, stretchDone: !!g.stretchDone,
         })),
       });
       toast.success(`Saved ${year}`);
@@ -147,7 +149,7 @@ export default function YearInGamingEditor() {
                 <span className="goal-edit-row">
                   <span className="goal-edit-num">{i + 1}.</span>
                   <input className="in !mt-0" value={g.text} onChange={(e) => setGoal(i, e.target.value)} aria-label={`Goal ${i + 1}`} placeholder="Goal" />
-                  <small className="goal-meta">{goalProgress(g).done} / {goalProgress(g).total} · {goalStatus(g, year + 1).label}</small>
+                  <small className="goal-meta">{goalProgress(g).done} / {goalProgress(g).total} · {goalStatus(g, year + 1).label}{goalStretch(g)?.met ? " · Stretch hit" : ""}</small>
                   <button type="button" className="icon-btn" onClick={() => removeGoal(i)} aria-label={`Remove goal ${i + 1}`}><XIcon className="w-4 h-4" /></button>
                 </span>
                 <div className="goal-edit-steps">
@@ -197,6 +199,26 @@ export default function YearInGamingEditor() {
                       Done
                     </label>
                   )}
+                  {/* the optional stretch, for once the main goal is hit */}
+                  <div className="goal-edit-stretch">
+                    <span className="alabel !m-0">Stretch goal (optional)</span>
+                    <span className="goal-edit-row">
+                      {g.kind !== "count" && (
+                        <label className="tick !m-0">
+                          <input type="checkbox" checked={!!g.stretchDone} onChange={(e) => setField(i, { stretchDone: e.target.checked })} aria-label="Stretch goal done" />
+                          <span className="tick-box" aria-hidden="true">✓</span>
+                        </label>
+                      )}
+                      <input className="in !mt-0" value={g.stretch || ""} onChange={(e) => setField(i, { stretch: e.target.value })} aria-label={`Goal ${i + 1} stretch`} placeholder={g.kind === "count" ? "Play a 3rd one" : "One more thing to go for"} />
+                      {g.kind === "count" && (
+                        <>
+                          <span className="alabel !m-0">Stretch target</span>
+                          <input className="in !mt-0 goal-edit-target" type="number" min="0" max="100" value={g.stretchTarget || ""} placeholder={`${(Number(g.target) || 1) + 1}`}
+                            onChange={(e) => setField(i, { stretchTarget: Math.max(0, Math.min(100, Number(e.target.value) || 0)) })} aria-label={`Goal ${i + 1} stretch target`} />
+                        </>
+                      )}
+                    </span>
+                  </div>
                 </div>
                 <MarkdownBox key={`${year}-note-${g.id}`} label="Why I hit or missed it (optional)" value={g.note || ""} onChange={(v) => setNote(i, v)} rows={2} />
               </div>

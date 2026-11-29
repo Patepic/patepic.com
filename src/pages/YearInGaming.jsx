@@ -13,7 +13,7 @@ import { getTier, getTierLabel } from "../lib/tier";
 import { AWARDS_START_YEAR, buildYearRange, defaultYearInGamingYear } from "../lib/year";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { YearSkeleton } from "../components/ui/skeleton";
-import { goalProgress, goalStatus } from "../lib/goals";
+import { goalProgress, goalStatus, goalStretch } from "../lib/goals";
 
 const HIGHLIGHTS = [
   { key: "moments", title: "Favorite moments", color: "var(--orange-light)" },
@@ -248,6 +248,7 @@ function GoalCard({ goal, targetYear }) {
     : goal.kind === "once" ? [] : (goal.steps || []).filter((st) => filled(st.text));
   const { done, total, pct } = goalProgress(goal);
   const status = goalStatus(goal, targetYear);
+  const stretch = goalStretch(goal);
   return (
     <article className="goal">
       <div className="goal-head">
@@ -264,6 +265,12 @@ function GoalCard({ goal, targetYear }) {
           <span style={{ width: `${Math.round(pct * 100)}%` }} />
           <small>{goal.kind === "once" ? (done ? "Done" : "Not yet") : `${done} / ${total} · ${Math.round(pct * 100)}%`}</small>
         </div>
+      )}
+      {stretch && (
+        <p className={`goal-stretch${stretch.met ? " is-met" : ""}`}>
+          <b>Stretch</b> {stretch.text}{stretch.progress && <small> · {stretch.progress}</small>}
+          {stretch.met && <span className="goal-stretch-hit">Hit!</span>}
+        </p>
       )}
       {filled(goal.note) && <Markdown>{goal.note}</Markdown>}
     </article>

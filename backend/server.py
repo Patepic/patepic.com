@@ -426,6 +426,10 @@ class GoalIn(BaseModel):
     count: int = Field(0, ge=0, le=100)
     names: List[str] = Field(default_factory=list, max_length=100)
     done: bool = False
+    # an optional stretch for after the main goal: a higher target for a count, or one extra to tick off
+    stretch: str = Field("", max_length=300)
+    stretchTarget: int = Field(0, ge=0, le=100)
+    stretchDone: bool = False
     note: str = Field("", max_length=4000)
 
 
@@ -455,9 +459,12 @@ async def admin_save_year_in_gaming(year: int, payload: YearInGamingIn, admin=De
             "kind": g.kind if g.kind in ("list", "count", "once") else "list",
             "steps": [{"id": s.id, "text": s.text.strip(), "done": s.done} for s in g.steps if s.text.strip()],
             "target": g.target,
-            "count": min(g.count, g.target),
-            "names": [n.strip()[:200] for n in g.names[: min(g.count, g.target)]],
+            "count": min(g.count, max(g.target, g.stretchTarget)),
+            "names": [n.strip()[:200] for n in g.names[: min(g.count, max(g.target, g.stretchTarget))]],
             "done": g.done,
+            "stretch": g.stretch.strip(),
+            "stretchTarget": g.stretchTarget if g.stretchTarget > g.target else 0,
+            "stretchDone": g.stretchDone,
             "note": g.note.strip(),
         }
         for g in payload.goals if g.text.strip()

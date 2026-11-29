@@ -697,6 +697,12 @@ button.tab { cursor: pointer; }
 .goal-bar > span { position: absolute; inset: 0 auto 0 0; background: var(--orange); }
 .goal-bar small { position: relative; display: block; text-align: center; font-size: var(--fs-2xs); font-weight: 900; line-height: 18px; color: var(--text); }
 .goal > .md { font-weight: 600; font-size: var(--fs-sm); line-height: 1.55; }
+/* the stretch: a dashed line under the bar, an extra to go for, turning orange once it's hit */
+.goal-stretch { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; padding: 8px 12px; border: 2px dashed color-mix(in srgb, var(--ink) 30%, transparent); border-radius: var(--r-sm); font-size: var(--fs-sm); font-weight: 700; }
+.goal-stretch b { font: 700 var(--fs-xs) "Barlow Condensed", sans-serif; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--text-muted); }
+.goal-stretch small { color: var(--text-muted); font-weight: 800; }
+.goal-stretch.is-met { border-style: solid; border-color: var(--ink); background: var(--orange-light); }
+.goal-stretch-hit { margin-left: auto; padding: 1px 8px; border: 2px solid var(--ink); border-radius: var(--r-pill); background: var(--orange); font-size: var(--fs-xs); font-weight: 900; }
 .goal-meta { flex: none; margin-left: 4px; font-size: var(--fs-xs); font-weight: 800; color: var(--text-muted); white-space: nowrap; }
 .stamp { --tilt: -8deg; padding: 6px 12px; border: 3px solid currentColor; border-radius: var(--r-sm); font-family: var(--font-display); font-size: var(--fs-md); letter-spacing: var(--ls-display); text-transform: uppercase; rotate: var(--tilt); background: #fff8; }
 .stamp.is-met { color: var(--purple); }
@@ -990,6 +996,7 @@ textarea.in { resize: vertical; min-height: 120px; }
 .goal-edit-target { width: 80px; flex: none; }
 .goal-edit-count { min-width: 28px; text-align: center; font-size: var(--fs-lg); font-weight: 900; }
 .goal-edit-row .alabel { flex: none; }
+.goal-edit-stretch { display: grid; gap: 8px; margin-top: 4px; padding-top: 12px; border-top: 2px dashed color-mix(in srgb, var(--ink) 15%, transparent); }
 
 /* confirmation dialogs */
 .dialog { border: 3px solid var(--ink) !important; border-radius: var(--r-lg) !important; background: var(--paper) !important; color: var(--text) !important; box-shadow: var(--shadow-soft) !important; }
