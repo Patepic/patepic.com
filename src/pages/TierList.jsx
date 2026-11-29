@@ -27,7 +27,7 @@ export default function TierList() {
         {TIERS.map((tier, i) => {
           const entries = grouped[tier] || [];
           return (
-            <section key={tier} className={`tier-row${!loading && entries.length === 1 ? " is-single" : ""} flipin d${(i % 6) + 1}`} style={{ "--tier": getTierColor(tier) }} aria-label={`${tier} tier, ${getTierLabel(tier)}`}>
+            <section key={tier} className={`tier-row flipin d${(i % 6) + 1}`} style={{ "--tier": getTierColor(tier) }} aria-label={`${tier} tier, ${getTierLabel(tier)}`}>
               <div className="tier-label">
                 <div className="tier-sticker">
                   <span className="tier-letter logo-type">{tier}</span>

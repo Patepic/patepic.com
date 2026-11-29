@@ -21,6 +21,29 @@ const SHELF_SIZE = 8;
 const QUOTE_MAX = 140;
 const QUOTE_MIN_SCORE = 8;
 
+/*
+ * Where the tags around the model go, in pixels from the art's centre line (the model is centred and always the
+ * art's full height, so these land on the same spots on her at any width): the tag's near edge, where its line
+ * bends, and the dot on her.
+ */
+const CALLOUT_SPOTS = [
+  // favorite: from the top left down to her hair, clear of her face
+  { side: "left", tag: [-96, 22], bend: [-66, 22], dot: [-32, 48] },
+  // plays most on: from the right, above the panel, to her jacket
+  { side: "right", tag: [112, 138], bend: [88, 138], dot: [40, 124] },
+  // top genre: from the lower right, inside the panel, down to her boots
+  { side: "right", tag: [86, 318], bend: [68, 318], dot: [28, 402] },
+];
+
+/** The value that turns up most often, or null when there's none. */
+function mostCommon(values) {
+  const counts = new Map();
+  values.forEach((v) => counts.set(v, (counts.get(v) || 0) + 1));
+  let best = null;
+  counts.forEach((n, v) => { if (best === null || n > counts.get(best)) best = v; });
+  return best;
+}
+
 /** The banner's slides: live now (when streaming), the newest review, a quote from another, and my favorite. The awards countdown has its own spot further down. */
 function useSlides(reviews, featured, nowPlaying) {
   return useMemo(() => {
@@ -68,6 +91,16 @@ export default function Home() {
       average: scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : "–",
     };
   }, [reviews]);
+  // the tags pointing at the model, like a character sheet: my favorite, and where and what I play most
+  const callouts = useMemo(() => {
+    if (!reviews.length) return [];
+    const genres = reviews.flatMap((r) => (Array.isArray(r.genre) ? r.genre : String(r.genre || "").split(","))).map((g) => g.trim()).filter(Boolean);
+    return [
+      featured && { label: "Favorite", value: featured.title },
+      { label: "Plays most on", value: mostCommon(reviews.map((r) => r.platform).filter(Boolean)) },
+      { label: "Top genre", value: mostCommon(genres) },
+    ].filter((c) => c?.value);
+  }, [reviews, featured]);
   // the shelves skip games the banner already shows, so nothing repeats on the page
   const shelved = useMemo(() => {
     const inBanner = new Set(slides.map((slide) => slide.slug).filter(Boolean));
@@ -87,10 +120,11 @@ export default function Home() {
       <div className="band-inner landing">
         <div className="landing-text">
           <p className="landing-kicker flipin d1">VTuber · Streamer · Game reviewer</p>
-          <h1 className="landing-title logo-type flipin d2">Every game, finished and graded.</h1>
+          <h1 className="landing-title logo-type flipin d2">Hi, I'm {creator.name}!</h1>
+          <p className="landing-sub flipin d2">Every game, finished and graded.</p>
           <p className="landing-pitch flipin d3">
-            Hi, I'm {creator.name}! I play every game start to finish, usually live on stream, and only then does it get a
-            score and a tier. Every review becomes a card in my collection.
+            I play every game start to finish, usually live on stream, and only then does it get a score and a tier. Every
+            review becomes a card in my collection.
           </p>
           <div className="landing-actions flipin d4">
             <PaperButton to="/reviews">Browse the reviews</PaperButton>
@@ -108,6 +142,23 @@ export default function Home() {
         <div className="landing-art flipin d3" aria-hidden="true">
           <span className="landing-panel" />
           <img src={modelImg} alt="" className="landing-model" />
+          {/* tags on thin lines pointing at the model, like a reference sheet */}
+          <svg className="callout-lines" aria-hidden="true">
+            {callouts.map((c, i) => {
+              const { tag, bend, dot } = CALLOUT_SPOTS[i];
+              return (
+                <g key={c.label}>
+                  <polyline points={`${tag[0]},${tag[1]} ${bend[0]},${bend[1]} ${dot[0]},${dot[1]}`} />
+                  <circle cx={dot[0]} cy={dot[1]} r="5" />
+                </g>
+              );
+            })}
+          </svg>
+          {callouts.map((c, i) => {
+            const { side, tag: [x, y] } = CALLOUT_SPOTS[i];
+            const place = side === "left" ? { right: `calc(50% + ${-x}px)`, top: y } : { left: `calc(50% + ${x}px)`, top: y };
+            return <span key={c.label} className="callout" style={place}><small>{c.label}</small>{c.value}</span>;
+          })}
         </div>
       </div>
       </section>
@@ -132,8 +183,8 @@ export default function Home() {
             </section>
           ) : (
             <>
-              <CardRow title="Latest Reviews" reviews={latest} loading={loading} to="/reviews" />
-              <CardRow title="Top Rated" reviews={topRated} loading={loading} to="/tier-list" />
+              <CardRow title="Latest Reviews" sub="Fresh off stream" reviews={latest} loading={loading} to="/reviews" />
+              <CardRow title="Top Rated" sub="The top of the tier list" reviews={topRated} loading={loading} to="/tier-list" />
             </>
           )}
         </div>
@@ -143,14 +194,16 @@ export default function Home() {
       <section className="band is-deep">
         <div className="band-inner">
           <section className="section">
-            <SectionHeading>Open a Pack</SectionHeading>
+            <SectionHeading sub="Five cards, one pull">Open a Pack</SectionHeading>
             <PackOpener reviews={reviews}>
               {(open) => (
                 <div className="pack-promo">
                   <button type="button" className="pack-promo-art" onClick={open} disabled={loading} aria-label="Open a pack">
                     <PackWrapper />
                   </button>
-                  <div>
+                  <div className="pack-promo-text">
+                    {/* the model peeks over the top of the box */}
+                    <span className="peek" aria-hidden="true"><img src={modelImg} alt="" /></span>
                     <TextBox>
                       Every pack deals five of my reviews as cards. Flip them over one by one, then click any card to read the review. Pull a 9 or 10 and it comes out in gold.
                     </TextBox>

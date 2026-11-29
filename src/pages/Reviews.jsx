@@ -137,24 +137,28 @@ export default function Reviews() {
     <div>
       <PageHead title="Reviews">
         Every game I've finished, written up in full.
-        {latestReview?.date && (
+        {latestReview?.date ? (
           <> The latest one is <Link to={`/reviews/${latestReview.slug}`} className="link">{latestReview.title}</Link>, from {latestReview.date}.</>
+        ) : loading && (
+          // a stand-in for the latest review's line, so the intro is already its full height
+          <> The latest one is <span className="skel-line is-inline" />.</>
         )}
       </PageHead>
 
-      {!loading && allReviews.length > 0 && (
+      {/* while loading, the panel already shows with blank counts, so the page below doesn't drop when it fills in */}
+      {(loading || allReviews.length > 0) && (
         <section className="collection flipin d3" aria-label="My collection">
-          <p className="collection-total"><b className="logo-type">{allReviews.length}</b> cards in my collection</p>
+          <p className="collection-total"><b className="logo-type">{loading ? "–" : allReviews.length}</b> cards in my collection</p>
           <div className="collection-els">
             {collection.map(({ tier, count }) => {
               const element = getElement(tier);
               const on = tierFiltered && selectedTiers.includes(tier);
               return (
-                <button key={tier} type="button" onClick={() => toggleTier(tier)} aria-pressed={on}
+                <button key={tier} type="button" onClick={() => toggleTier(tier)} aria-pressed={on} disabled={loading}
                   title={`${count} ${element.name} ${count === 1 ? "card" : "cards"} (${getTierLabel(tier)})`}
-                  className={`collection-el${on ? " is-on" : ""}${count === 0 ? " is-empty" : ""}`}>
+                  className={`collection-el${on ? " is-on" : ""}${count === 0 && !loading ? " is-empty" : ""}`}>
                   <ElementBadge element={element} />
-                  <b>{count}</b>
+                  <b>{loading ? "–" : count}</b>
                   <small>{element.name}</small>
                 </button>
               );
@@ -216,6 +220,8 @@ export default function Reviews() {
           </div>
           <div className="chips" role="group" aria-label="Filter by platform">
             <span className="lbl">Platform</span>
+            {/* the platforms come from the reviews, so blank chips hold their two rows until they arrive */}
+            {loading && Array.from({ length: 14 }, (_, i) => <span key={i} className="chip-platform is-loading" aria-hidden="true" />)}
             {PLATFORMS.map((platform) => {
               const on = platformFiltered && pickedPlatforms.includes(platform);
               return (

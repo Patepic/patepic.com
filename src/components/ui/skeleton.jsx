@@ -30,7 +30,7 @@ export const ShowcaseSkeleton = () => (
 export const ReviewSkeleton = () => (
   <div className="review skel-wait" aria-label="Loading the review">
     <div className="review-column" style={UNKNOWN_TIER}>
-      <div className="review-hero skel-deck" />
+      <div className="review-hero-frame skel-deck" />
       <div className="skel-prose">
         <Lines widths={["98%", "95%", "97%", "60%"]} />
         <Lines widths={["96%", "98%", "92%", "94%", "45%"]} />

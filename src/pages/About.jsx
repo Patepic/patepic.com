@@ -7,7 +7,7 @@ import { CardBack, LoadingCard, ReviewCard, VCardFace } from "../components/Revi
 import { ELEMENTS, PROFILE_ELEMENT, ElementBadge } from "../lib/elements";
 import { useReviews } from "../hooks/useReviews";
 import { getTier } from "../lib/tier";
-import { TextBox, PageHead } from "../components/paper";
+import { PageHead } from "../components/paper";
 import { WATCH_LINKS } from "../components/WatchLinks";
 import modelImg from "../assets/model.png";
 import { usePageTitle } from "../hooks/usePageTitle";
@@ -99,7 +99,9 @@ export default function About() {
     <div>
       <PageHead title={`Who is ${creator.name}?`}>The person behind the reviews.</PageHead>
 
+      {/* the intro section sits over a big faint copy of the model, cropped to the section */}
       <section className="about-intro">
+        <span className="about-ghost" aria-hidden="true"><img src={modelImg} alt="" /></span>
         {/* the model breaks out of a gold full art panel, with three of my best games fanned out behind like a hand */}
         <div className="spread flipin d3">
           <div className="spread-fan">
@@ -115,9 +117,9 @@ export default function About() {
           </div>
           <span className="spread-panel" aria-hidden="true" />
           <img src={modelImg} alt={`${creator.name}'s VTuber model`} className="spread-model" />
-          <span className="flag spread-plate">Reviewer · Streamer · VTuber</span>
         </div>
-        <TextBox className="about-text flipin d4">
+        {/* the intro sits straight on the stage */}
+        <div className="about-text flipin d4">
           <p>
             Hey, I'm {creator.name}! Every game I finish becomes a card in my collection. I started reviewing because I kept
             seeing games judged off a few hours, or off whatever the internet was saying that week, and I wanted a place that
@@ -134,7 +136,7 @@ export default function About() {
             Browse the <Link to="/reviews" className="link">reviews</Link> to see the cards, the <Link to="/tier-list" className="link">tier list</Link> to
             see the whole collection ranked, and the <Link to="/guidelines" className="link">guidelines</Link> for the rules of the game.
           </p>
-        </TextBox>
+        </div>
       </section>
 
       <section className="about-two">

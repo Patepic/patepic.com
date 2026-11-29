@@ -2,18 +2,18 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useReviews } from "../hooks/useReviews";
 import { cardArt } from "../lib/igdb";
-import { TextBox, PageHead } from "../components/paper";
+import { TextBox, PageHead, SectionHeading } from "../components/paper";
 import { YearPicker } from "../components/YearPicker";
-import { getTier, getTierColor } from "../lib/tier";
+import { TIERS, getTier, getTierColor, compareReviewsByRank } from "../lib/tier";
 import { awardBadge, normalizeAwards } from "../lib/awards";
 import { CURRENT_YEAR, buildYearRange, defaultAwardsYear, getYearFromDate } from "../lib/year";
 import { AwardsCountdown } from "../components/AwardsCountdown";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { AwardSkeleton } from "../components/ui/skeleton";
-import { CardRow } from "../components/CardRow";
+import { ReviewCard } from "../components/ReviewCard";
 
-// how many of the year's best games show as contenders before the awards are out
-const CONTENDERS = 8;
+// before the awards are out, every game of the year from this tier up shows, so the list grows with the year
+const TOP_TIER_CUTOFF = "A";
 
 export default function Awards() {
   const { reviews, loading, error } = useReviews();
@@ -35,11 +35,14 @@ export default function Awards() {
     .filter((r) => r.awards.length > 0)
     .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0)), [reviews, year]);
   const badgeCount = games.reduce((n, g) => n + g.awards.length, 0);
-  // until a year's awards are handed out, its best-scored games show as the contenders so far
-  const contenders = useMemo(() => reviews
-    .filter((r) => getYearFromDate(r.date) === year && !Number.isNaN(parseFloat(r.rating)))
-    .sort((a, b) => parseFloat(b.rating) - parseFloat(a.rating))
-    .slice(0, CONTENDERS), [reviews, year]);
+  // until a year's awards are handed out, that year's games in A tier or better show instead, in tier list order
+  const topOfYear = useMemo(() => {
+    const cutoff = TIERS.indexOf(TOP_TIER_CUTOFF);
+    return reviews
+      .filter((r) => getYearFromDate(r.date) === year)
+      .filter((r) => { const rank = TIERS.indexOf(getTier(r.rating, r)); return rank !== -1 && rank <= cutoff; })
+      .sort(compareReviewsByRank);
+  }, [reviews, year]);
 
   usePageTitle(`Awards ${year}`);
 
@@ -66,13 +69,36 @@ export default function Awards() {
       ) : games.length === 0 ? (
         <>
           <TextBox className="intro mt-10">I hand out awards once the year's reviews are in.</TextBox>
-          {contenders.length > 0 && <CardRow title="Contenders so far" reviews={contenders} />}
+          {topOfYear.length > 0 && (
+            <section className="section mt-10">
+              <SectionHeading sub="Everything A tier or better, in tier list order, until the awards are out">Top of the year so far</SectionHeading>
+              {/* the top three stand on a podium, #1 raised in the middle; the rest follow smaller, still numbered */}
+              <div className="podium">
+                {topOfYear.slice(0, 3).map((r, i) => <RankedCard key={r.slug} review={r} rank={i + 1} />)}
+              </div>
+              {topOfYear.length > 3 && (
+                <div className="ranked-grid">
+                  {topOfYear.slice(3).map((r, i) => <RankedCard key={r.slug} review={r} rank={i + 4} />)}
+                </div>
+              )}
+            </section>
+          )}
         </>
       ) : (
         <div className="award-grid">
           {games.map((game, i) => <AwardPanel key={game.slug} game={game} delay={(i % 3) + 4} />)}
         </div>
       )}
+    </div>
+  );
+}
+
+/** A review card with its place in the running on an orange badge at its corner. */
+function RankedCard({ review, rank }) {
+  return (
+    <div className={`ranked rank-${rank} flipin d${((rank - 1) % 6) + 1}`}>
+      <b className="rank-badge logo-type" aria-label={`Number ${rank}`}>#{rank}</b>
+      <ReviewCard review={review} />
     </div>
   );
 }

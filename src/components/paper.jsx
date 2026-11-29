@@ -3,9 +3,17 @@ import { Link } from "react-router-dom";
 import { Twitch, Youtube, Mail } from "lucide-react";
 import { creator } from "../data/creator";
 
+/** A small four-point sparkle in the title orange with an ink outline, set either side of a section heading. */
+const Spark = () => (
+  <svg className="spark" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 1C13 8.5 15.5 11 23 12C15.5 13 13 15.5 12 23C11 15.5 8.5 13 1 12C8.5 11 11 8.5 12 1Z" />
+  </svg>
+);
+
+/** A section heading between two sparkles, with an optional one-line tagline under it. */
 export const SectionHeading = ({ children, sub, as: Tag = "h2", className = "" }) => (
   <>
-    <Tag className={`h logo-type ${className}`}>{children}</Tag>
+    <Tag className={`h logo-type ${className}`}><Spark />{children}<Spark /></Tag>
     {sub && <p className="sub">{sub}</p>}
   </>
 );
@@ -58,9 +66,21 @@ export function FitArt({ src, className = "", lazy = false }) {
 
 
 const socialLinks = () => [
-  { href: creator.twitch.url, label: "Twitch", Icon: Twitch },
-  ...creator.youtubeChannels.map((c) => ({ href: c.url, label: `YouTube: ${c.name}`, Icon: Youtube })),
+  { href: creator.twitch.url, label: "Twitch", Icon: Twitch, platform: "Twitch", handle: creator.twitch.handle },
+  ...creator.youtubeChannels.map((c) => ({ href: c.url, label: `YouTube: ${c.name}`, Icon: Youtube, platform: "YouTube", handle: c.handle })),
 ];
+
+/** Larger social tiles for the footer: the icon, the platform's name and my handle there. */
+export const SocialTiles = () => (
+  <div className="soc-tiles">
+    {socialLinks().map(({ href, label, Icon, platform, handle }) => (
+      <a key={label} href={href} target="_blank" rel="noopener noreferrer" className="soc-tile">
+        <Icon aria-hidden="true" />
+        <span><small>{platform}</small>{handle}</span>
+      </a>
+    ))}
+  </div>
+);
 
 /** Paper sticker buttons for Twitch, YouTube and (optionally) email. */
 export const SocialStickers = ({ email = false, className = "" }) => (

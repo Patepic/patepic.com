@@ -76,7 +76,9 @@ export default function ReviewDetail() {
         navigate(`/reviews/${fetched.slug}`, { replace: true });
         return;
       }
+      // the review shows as soon as it's here; the next and previous links and the picks below fill in after
       setReview(fetched);
+      setLoading(false);
       const all = await fetchReviews();
       const byDate = [...all].sort(byReviewDate);
       const at = byDate.findIndex((r) => r.slug === fetched.slug);
@@ -130,8 +132,8 @@ export default function ReviewDetail() {
     );
   };
 
-  // the hero's line of basics: when, on what, for how long, what kind of game, and what kind of release
-  const basics = [review.date, review.platform, review.playTime, genres, CONTENT_TYPES[review.contentType]].filter(Boolean);
+  // the hero's line of basics: when, on what, for how long, what kind of game, what kind of release, and how long the read is
+  const basics = [review.date, review.platform, review.playTime, genres, CONTENT_TYPES[review.contentType], body && `${readMinutes(body)} min read`].filter(Boolean);
   const tierName = tier === "★" ? "Favorite" : `${tier} · ${getTierLabel(tier)}`;
 
   return (
@@ -140,13 +142,15 @@ export default function ReviewDetail() {
         <article className="review-column">
           <Link to="/reviews" className="back-link"><ArrowLeft aria-hidden="true" />All reviews</Link>
 
-          {/* the game's art across the top, tinted, with the title, my notes and the basics set over it */}
+          {/* the game's art across the top in its own colours with just the grade on it; the title, my notes and the basics sit under it */}
           <header className="review-hero flipin d2">
-            {cover && <img src={cover} alt="" className="review-hero-art" />}
-            {review.rating && <b className="review-hero-score logo-type" aria-label={`Grade ${review.rating} out of 10`}>{review.rating}</b>}
+            <div className="review-hero-frame">
+              {cover && <img src={cover} alt="" className="review-hero-art" />}
+              {review.rating && <b className="review-hero-score logo-type" aria-label={`Grade ${review.rating} out of 10`}>{review.rating}</b>}
+            </div>
             <div className="review-hero-text">
               <span className="review-hero-tier"><ElementBadge element={element} />{tierName}</span>
-              <h1 className="review-hero-title">{review.title}</h1>
+              <h1 className="review-hero-title logo-type">{review.title}</h1>
               {review.summary && <p className="review-hero-notes">{review.summary}</p>}
               <p className="review-hero-meta">{basics.join(" · ")}</p>
               {awards.length > 0 && (
@@ -165,13 +169,9 @@ export default function ReviewDetail() {
           </header>
 
           {body && (
-            <>
-              {/* marks where the writing starts, set like the slab's kicker */}
-              <p className="review-kicker">{readMinutes(body)} min read</p>
-              <div className="prose">
-                <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ h1: heading("h2"), h2: heading("h2"), h3: heading("h3"), p: paragraph }}>{body}</ReactMarkdown>
-              </div>
-            </>
+            <div className="prose">
+              <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ h1: heading("h2"), h2: heading("h2"), h3: heading("h3"), p: paragraph }}>{body}</ReactMarkdown>
+            </div>
           )}
 
           {/* the pros and cons, then the review signs off with the big score, the tier, whether I'd recommend it and any awards */}
