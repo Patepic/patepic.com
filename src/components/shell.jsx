@@ -45,6 +45,13 @@ export const Banner = () => {
           {creator.name.toUpperCase()}
           <small>Reviewer · Streamer · VTuber</small>
         </Link>
+        {/* the pages, across the top bar on a wide screen; phones get the menu button instead */}
+        <nav className="topnav" aria-label="Main">
+          {NAV.map((item) => (
+            <NavLink key={item.to} to={item.to} end={item.to === "/"} className={navClass("topnav-link")}>{item.label}</NavLink>
+          ))}
+        </nav>
+        <a href={creator.twitch.url} target="_blank" rel="noopener noreferrer" className="btn is-small topnav-live">Watch live</a>
         <button type="button" className="menu-toggle" aria-expanded={open} aria-controls="menu" onClick={() => setOpen((o) => !o)}>
           {open ? <X className="w-4 h-4" aria-hidden="true" /> : <Menu className="w-4 h-4" aria-hidden="true" />}
           Menu
@@ -61,14 +68,6 @@ export const Banner = () => {
 };
 
 /** The pages as binder index tabs along the top edge of the sheet; the current one is joined to it. */
-const SheetTabs = () => (
-  <nav className="tabs" aria-label="Main">
-    {NAV.map((item) => (
-      <NavLink key={item.to} to={item.to} end={item.to === "/"} className={navClass("tab")}>{item.label}</NavLink>
-    ))}
-  </nav>
-);
-
 /*
  * The stage is a card table, kept calm: the top of every page has a torn-open pack and a small pile of cards, and
  * further down a single blossom repeats so long pages never go bare.
@@ -158,12 +157,15 @@ const TossedCards = () => {
   return <div ref={ref} className="toss-layer" aria-hidden="true">{pieces}</div>;
 };
 
-/** Brown stage with spotlights and tossed cards, holding the wide rounded cream sheet. */
-export const PageBody = ({ children }) => (
+/**
+ * The lavender stage with tossed cards, holding the page. Most pages sit on a white sheet; `bare` drops the sheet so a
+ * page can lay out full-width bands of its own.
+ */
+export const PageBody = ({ children, bare = false }) => (
   <div className="page">
-    <TossedCards />
-    <SheetTabs />
-    <div className="sheet">{children}</div>
+    {/* the tossed cards sit beside the sheet, so a page without one has none */}
+    {!bare && <TossedCards />}
+    <div className={`sheet${bare ? " is-bare" : ""}`}>{children}</div>
   </div>
 );
 

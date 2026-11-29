@@ -101,8 +101,7 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
   position: relative;
   z-index: 4;
   margin-bottom: -50px;
-  padding: 26px 16px 62px;
-  text-align: center;
+  padding: 18px 24px 62px;
   -webkit-mask: linear-gradient(#000, #000) top / 100% calc(100% - 50px) no-repeat, var(--wave-curve) bottom / 100% 51px no-repeat;
   mask: linear-gradient(#000, #000) top / 100% calc(100% - 50px) no-repeat, var(--wave-curve) bottom / 100% 51px no-repeat;
   perspective: 1200px;;
@@ -117,9 +116,9 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
 .edge-blossoms svg { position: absolute; translate: -50% -50%; filter: drop-shadow(0 2px 0 #00000033); }
 
 
-/* the banner holds just the logo; the pages are tabs on the sheet below */
-.bar { position: relative; z-index: 1; display: grid; justify-items: center; gap: 4px; }
-.logo { font-size: 3.4rem; line-height: 0.85; position: relative; color: var(--orange); }
+/* the top bar: the logo on the left, the pages across the middle, the live button on the right */
+.bar { position: relative; z-index: 1; display: flex; align-items: center; gap: 28px; max-width: 1240px; margin: 0 auto; }
+.logo { flex: none; font-size: 2.4rem; line-height: 0.85; position: relative; color: var(--orange); }
 .banner.is-slim .logo { font-size: 2.6rem; }
 /* the tier elements under the logo, in a gentle arc */
 /* a foil glint sweeps across the name every few seconds, like a rare card catching the light */
@@ -140,7 +139,7 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
 @keyframes foil { 0% { background-position: 150% 0; } 28%, 100% { background-position: -50% 0; } }
 @media (prefers-reduced-motion: reduce) { .logo::after { display: none; } }
 .banner.is-slim .logo small { margin-top: 11px; font-size: var(--fs-xs); }
-.logo small { display: block; margin-top: 14px; font-size: var(--fs-sm); color: #fff; -webkit-text-stroke: 3px var(--ink); text-shadow: none; }
+.logo small { display: block; margin-top: 8px; font-size: var(--fs-2xs); color: #fff; -webkit-text-stroke: 3px var(--ink); text-shadow: none; }
 /* ---------- nav: binder index tabs poking out from behind the page ---------- */
 /* the tabs sit under the cream sheet, which covers their bottom 12px */
 .tabs { position: relative; z-index: 0; display: flex; justify-content: center; align-items: flex-end; gap: 6px; max-width: 1160px; margin: 10px auto -12px; padding: 0 48px; }
@@ -167,16 +166,22 @@ button.tab { cursor: pointer; }
 .tabs + .sheet { margin-top: 0; }
 
 /* phones: the tabs don't fit, so a Menu button opens the pages as a paper list */
+.topnav { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-left: auto; }
+.topnav-link { padding: 6px 12px; border-radius: var(--r-pill); color: #fff; font-weight: 900; font-size: var(--fs-xs); letter-spacing: var(--ls-label); text-transform: uppercase; white-space: nowrap; }
+.topnav-link:hover { background: color-mix(in srgb, var(--white) 14%, transparent); }
+.topnav-link.is-on { background: var(--orange); color: var(--text); box-shadow: 0 3px 0 var(--ink); }
+.topnav-live { flex: none; }
 .menu-toggle { display: none; }
 .menu { display: none; }
-@media (max-width: 1099px) { .tab { padding-inline: 9px; font-size: var(--fs-xs); } .tabs { gap: 4px; padding: 0 20px; } }
+@media (max-width: 1099px) { .tab { padding-inline: 9px; font-size: var(--fs-xs); } .tabs { gap: 4px; padding: 0 20px; } .topnav-link { padding-inline: 8px; } .logo { font-size: 2rem; } }
 @media (max-width: 899px) {
-  .tabs { display: none; }
+  .tabs, .topnav, .bar .topnav-live { display: none; }
+  .bar { justify-content: space-between; }
   .tabs + .sheet { margin-top: 8px; }
   .logo, .banner.is-slim .logo { font-size: 2.4rem; }
   .menu-toggle { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px 7px; border: 3px solid var(--ink); border-radius: var(--r-md); background: var(--page); color: var(--text); font-family: "Nunito", sans-serif; font-weight: 900; text-transform: uppercase; font-size: var(--fs-sm); letter-spacing: var(--ls-display); box-shadow: var(--shadow-hard); }
   .menu.is-open { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 420px; margin: 14px auto 0; }
-  .menu-link { padding: 9px 0 10px; border: 3px solid var(--ink); border-radius: var(--r-md); background: var(--page); color: var(--text); font-family: "Nunito", sans-serif; font-weight: 900; text-transform: uppercase; font-size: var(--fs-sm); letter-spacing: var(--ls-display); box-shadow: var(--shadow-hard); }
+  .menu-link { padding: 9px 0 10px; text-align: center; border: 3px solid var(--ink); border-radius: var(--r-md); background: var(--page); color: var(--text); font-family: "Nunito", sans-serif; font-weight: 900; text-transform: uppercase; font-size: var(--fs-sm); letter-spacing: var(--ls-display); box-shadow: var(--shadow-hard); }
   .menu-link.is-on { background: var(--purple); color: #fff; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }
 }
 
@@ -1398,3 +1403,19 @@ mark.overused { padding: 0 2px; border-radius: 3px; background: color-mix(in srg
   .landing-pitch { margin-inline: auto; }
   .landing-actions, .landing-stats, .landing .socials { justify-content: center; }
 }
+
+/* ---------- full-width bands: a page laid out straight on the stage, without the sheet (Home for now) ---------- */
+.sheet.is-bare { max-width: none; margin: 0 -16px; padding: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+.band { position: relative; padding: 40px 16px 56px; }
+.band-inner { max-width: 1080px; margin: 0 auto; }
+/* deeper lavender bands lift off the stage on the same wave as the banner and footer */
+.band.is-deep { --band: color-mix(in srgb, var(--purple-light) 60%, var(--white)); margin: 50px 0; background: var(--band); }
+.band.is-deep::before, .band.is-deep::after { content: ""; position: absolute; left: 0; right: 0; height: 51px; background: var(--band); -webkit-mask: var(--wave-curve) 0 0 / 100% 100% no-repeat; mask: var(--wave-curve) 0 0 / 100% 100% no-repeat; }
+.band.is-deep::before { top: -50px; transform: scaleY(-1); }
+.band.is-deep::after { bottom: -50px; }
+.band .showcase { margin-bottom: 0; }
+.band .landing { margin-bottom: 0; }
+.band:last-child { margin-bottom: 70px; }
+/* a deep band at the bottom runs straight into the footer, so the footer's wave rises out of it with no gap */
+.band.is-deep:last-child { margin-bottom: 0; padding-bottom: 106px; }
+.band.is-deep:last-child::after { display: none; }

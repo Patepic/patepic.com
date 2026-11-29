@@ -12,7 +12,8 @@ export const Layout = () => {
       <Banner key={pathname} />
       <EdgeBlossoms />
       <main className="flex-1 relative">
-        <PageBody>
+        {/* Home lays out its own full-width bands; the other pages sit on the sheet */}
+        <PageBody bare={pathname === "/"}>
           <PageErrorBoundary key={pathname}>
             <div key={pathname}>
               <Outlet />

@@ -11,18 +11,17 @@ import { AwardsCountdown } from "../components/AwardsCountdown";
 import { Showcase } from "../components/Showcase";
 import { CardRow } from "../components/CardRow";
 import { heroArt } from "../lib/igdb";
-import { awardsReleaseDate } from "../lib/year";
+import { TIERS, getTier, compareReviewsByRank } from "../lib/tier";
 
 const coverSrc = (url) => (!url ? null : url.startsWith("http") ? url : `https://${url}`);
 const byNewest = (a, b) => new Date(b.created_at) - new Date(a.created_at);
 const scoreOf = (review) => parseFloat(review.rating);
 // how many cards each shelf holds
 const SHELF_SIZE = 8;
-const AWARDS_SLIDE_DAYS = 14;
 const QUOTE_MAX = 140;
 const QUOTE_MIN_SCORE = 8;
 
-/** The banner's slides: live now (when streaming), the newest review, a quote from another, my favorite, and the awards when they're close. */
+/** The banner's slides: live now (when streaming), the newest review, a quote from another, and my favorite. The awards countdown has its own spot further down. */
 function useSlides(reviews, featured, nowPlaying) {
   return useMemo(() => {
     const slides = [];
@@ -42,14 +41,6 @@ function useSlides(reviews, featured, nowPlaying) {
     }
     if (featured && featured.slug !== newest?.slug) {
       slides.push({ key: "fav", slug: featured.slug, art: heroArt(featured, "1080p"), score: featured.rating, kicker: "My favorite", title: featured.title, text: featured.summary, to: `/reviews/${featured.slug}`, cta: "Read the review" });
-    }
-    // this year's awards only get a slide in the last two weeks before they come out
-    const year = new Date().getFullYear();
-    const release = awardsReleaseDate(year);
-    const daysLeft = (release - new Date()) / 86400000;
-    if (daysLeft > 0 && daysLeft <= AWARDS_SLIDE_DAYS) {
-      const day = release.toLocaleDateString("en-US", { month: "long", day: "numeric" });
-      slides.push({ key: "awards", kicker: `Out ${day}`, title: `The ${year} Awards`, text: "My picks for the best games I finished this year, each with a note on why.", to: "/awards", cta: "See the awards" });
     }
     return slides;
   }, [reviews, featured, nowPlaying]);
@@ -83,15 +74,17 @@ export default function Home() {
     return reviews.filter((r) => !inBanner.has(r.slug));
   }, [reviews, slides]);
   const latest = useMemo(() => [...shelved].sort(byNewest).slice(0, SHELF_SIZE), [shelved]);
+  // the top of the tier list, in the tier list's own order, leaving out what Latest Reviews already shows
   const topRated = useMemo(
-    () => shelved.filter((r) => !Number.isNaN(scoreOf(r)) && !latest.includes(r)).sort((a, b) => scoreOf(b) - scoreOf(a) || byNewest(a, b)).slice(0, SHELF_SIZE),
+    () => shelved.filter((r) => TIERS.includes(getTier(r.rating, r)) && !latest.includes(r)).sort(compareReviewsByRank).slice(0, SHELF_SIZE),
     [shelved, latest],
   );
 
   return (
     <div className="home">
       {/* who I am, first: the pitch on one side, the model stepping out of a card panel on the other */}
-      <section className="landing">
+      <section className="band">
+      <div className="band-inner landing">
         <div className="landing-text">
           <p className="landing-kicker flipin d1">VTuber · Streamer · Game reviewer</p>
           <h1 className="landing-title logo-type flipin d2">Every game, finished and graded.</h1>
@@ -116,25 +109,39 @@ export default function Home() {
           <span className="landing-panel" />
           <img src={modelImg} alt="" className="landing-model" />
         </div>
+      </div>
       </section>
 
-      {loading ? <ShowcaseSkeleton /> : <Showcase slides={slides} />}
+      <section className="band is-deep">
+        <div className="band-inner">
+          {loading ? <ShowcaseSkeleton /> : <Showcase slides={slides} />}
+        </div>
+      </section>
 
 
-      {/* the home page only counts down the last two weeks; the Awards page counts down all year */}
-      <AwardsCountdown lastDays={14} link className="section" />
+      <section className="band">
+        <div className="band-inner">
+          {/* the home page only counts down the last two weeks; the Awards page counts down all year */}
+          <AwardsCountdown lastDays={14} link className="section" />
 
-      {nowPlaying && <LiveStrip game={nowPlaying} />}
+          {nowPlaying && <LiveStrip game={nowPlaying} />}
 
-      {error ? (
-        <section className="section">
-          <TextBox>I couldn't load the reviews just now. Try refreshing in a moment.</TextBox>
-        </section>
-      ) : (
-        <>
-          <CardRow title="Latest Reviews" reviews={latest} loading={loading} to="/reviews" />
-          <CardRow title="Top Rated" reviews={topRated} loading={loading} to="/tier-list" />
+          {error ? (
+            <section className="section">
+              <TextBox>I couldn't load the reviews just now. Try refreshing in a moment.</TextBox>
+            </section>
+          ) : (
+            <>
+              <CardRow title="Latest Reviews" reviews={latest} loading={loading} to="/reviews" />
+              <CardRow title="Top Rated" reviews={topRated} loading={loading} to="/tier-list" />
+            </>
+          )}
+        </div>
+      </section>
 
+      {!error && (
+      <section className="band is-deep">
+        <div className="band-inner">
           <section className="section">
             <SectionHeading>Open a Pack</SectionHeading>
             <PackOpener reviews={reviews}>
@@ -155,7 +162,8 @@ export default function Home() {
               )}
             </PackOpener>
           </section>
-        </>
+        </div>
+      </section>
       )}
 
 
