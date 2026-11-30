@@ -115,8 +115,6 @@ export function VCardFace({ element: el, score, diamond = false, full = false, h
             <linearGradient id={id("silver")} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="821"><stop offset="0" stopColor="#fff" /><stop offset=".55" stopColor="#e6e9ee" /><stop offset="1" stopColor="#c8cfd9" /></linearGradient>
             <linearGradient id={id("gold")} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="580" y2="821"><stop offset="0" stopColor="#ffe3cc" /><stop offset=".4" stopColor="#ffa875" /><stop offset=".6" stopColor="#ffc492" /><stop offset="1" stopColor="#e88a4a" /></linearGradient>
             <linearGradient id={id("rainbow")} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="580" y2="821"><stop offset="0" stopColor="#ffc2d4" /><stop offset=".2" stopColor="#ffe3a3" /><stop offset=".4" stopColor="#c4f2d2" /><stop offset=".6" stopColor="#b3dcff" /><stop offset=".8" stopColor="#dcc4ff" /><stop offset="1" stopColor="#ffc2d4" /></linearGradient>
-            <radialGradient id={id("body")} cx=".5" cy=".45" r=".75"><stop offset="0" stopColor={c1} /><stop offset=".5" stopColor={c1} /><stop offset="1" stopColor={c2} /></radialGradient>
-            <linearGradient id={id("bar")} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor={c2} /><stop offset=".45" stopColor={c1} /><stop offset="1" stopColor={`color-mix(in srgb, ${c1} 75%, #fff)`} /></linearGradient>
             <linearGradient id={id("shade")} x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stopColor="#000" stopOpacity="0" /><stop offset=".85" stopColor="#000" stopOpacity=".55" /></linearGradient>
             <pattern id={id("streak")} width="60" height="60" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><rect width="22" height="60" fill="#fff" opacity=".08" /></pattern>
             <clipPath id={id("art")}><rect x="53" y={ART_Y} width="474" height={artEnd - ART_Y} rx="4" /></clipPath>
@@ -126,13 +124,14 @@ export function VCardFace({ element: el, score, diamond = false, full = false, h
           {/* the body: element colour on regular cards, the cover itself on full art */}
           {full ? (
             <g clipPath={url("inner")}>
-              <rect x="31" y="30" width="518" height={innerEnd - 30} fill={url("body")} />
+              <rect x="31" y="30" width="518" height={innerEnd - 30} fill={c1} />
               {cover && <image href={cover} x="31" y="30" width="518" height={innerEnd - 30} preserveAspectRatio={fit} />}
               <rect x="31" y="30" width="518" height={innerEnd - 30} fill={url("shade")} />
             </g>
           ) : (
             <>
-              <rect x="31" y="30" width="518" height={innerEnd - 30} fill={plain ? url("silver") : url("body")} />
+              {/* a regular card is its tier's own colour, with faint diagonal streaks */}
+              <rect x="31" y="30" width="518" height={innerEnd - 30} fill={plain ? url("silver") : c1} />
               {!plain && <rect x="31" y="30" width="518" height={innerEnd - 30} fill={url("streak")} />}
               {body && <Sparkle x={70} y={655} s={1.1} fill="rgba(255,255,255,.35)" />}
               {body && <Sparkle x={505} y={690} s={0.8} fill="rgba(255,255,255,.3)" />}
@@ -148,7 +147,7 @@ export function VCardFace({ element: el, score, diamond = false, full = false, h
           {/* the metal frame runs right up to the thin dark border, with clipped corners */}
           <path fillRule="evenodd" fill={metal} d={`M28 14H552L566 28V793L552 807H28L14 793V28Z M31 30V${innerEnd}H549V30Z`} />
           {/* accent bars in the element colour, sitting on the frame's outer edge */}
-          <g fill={full ? c2 : plain ? url("silver") : url("body")}>
+          <g fill={plain ? url("silver") : c1}>
             <rect x="11" y="130" width="7" height="420" rx="3.5" /><rect x="562" y="110" width="7" height="480" rx="3.5" />
           </g>
           {/* raised tab over the score */}
@@ -160,7 +159,7 @@ export function VCardFace({ element: el, score, diamond = false, full = false, h
           {!full && !plain && (
             <>
               {/* the element bar from the badge to the score, with a silver shelf under it */}
-              <path d="M88 30H284V69H95Q88 69 88 62Z" fill={url("bar")} />
+              <path d="M88 30H284V69H95Q88 69 88 62Z" fill={c1} />
               <path fill={url("silver")} d="M114 59H272L280 76H106Z" />
               <rect x="136" y="65" width="60" height="5" rx="2.5" style={{ fill: "var(--deck-mid)" }} />
             </>
@@ -197,7 +196,7 @@ export function VCardFace({ element: el, score, diamond = false, full = false, h
           </g>}
 
           {/* the bottom row: the wordmark, then pros and cons, three cells filling the row edge to edge with no gaps; only the
-              wordmark is metal, and pros and cons are open outlines over what's behind them */}
+              wordmark is metal, and pros and cons are open windows over what's behind them */}
           <rect x="31" y={rowY} width="172" height={rowH} fill={metal} {...cellLine} />
           <text x="117" y={rowY + rowH / 2} textAnchor="middle" dominantBaseline="central" fontFamily="Luckiest Guy" fontSize="27" letterSpacing="1" fill="#382b29">PATEPIC</text>
           {/* pros and cons are two rounded windows cut into a strip of the frame's metal, so their corners stay filled */}

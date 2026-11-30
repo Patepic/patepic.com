@@ -11,7 +11,7 @@ const SAKURA_PETAL = "M12 12C9.6 9.2 9.4 5.6 10.9 3.8L12 5 13.1 3.8C14.6 5.6 14.
 
 export const ELEMENTS = {
   heart: {
-    name: "Heart", c: ["#e8305f", "#8a1033", "#ffe0e9"], ink: "#fff", viewBox: "2 1.2 20 20.4",
+    name: "Heart", c: ["#e87c8e", "#a8445a", "#fde3e8"], ink: "#382b29", viewBox: "2 1.2 20 20.4",
     Glyph: ({ D, L }) => (
       <>
         <path fill={D} d="M12 20.8s-8.3-5-8.3-11.2A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8.3 2.6c0 6.2-8.3 11.2-8.3 11.2z" />
@@ -22,7 +22,7 @@ export const ELEMENTS = {
     ),
   },
   diamond: {
-    name: "Diamond", c: ["#bfe4f4", "#3f7fab", "#ffffff"], ink: "#262254", viewBox: "1.4 1.6 21.2 20.8",
+    name: "Diamond", c: ["#9fd3d3", "#4f8f8e", "#ffffff"], ink: "#382b29", viewBox: "1.4 1.6 21.2 20.8",
     Glyph: ({ D, L }) => (
       <>
         <path fill={D} d="M6.2 4h11.6l4 5.4L12 21.2 2.2 9.4z" />
@@ -34,7 +34,7 @@ export const ELEMENTS = {
     ),
   },
   water: {
-    name: "Water", c: ["#3d97ea", "#14468f", "#dcedfd"], ink: "#fff", viewBox: "2.6 1.6 19.6 21",
+    name: "Water", c: ["#7fa5d6", "#3d6497", "#e6eef9"], ink: "#382b29", viewBox: "2.6 1.6 19.6 21",
     Glyph: ({ D, L }) => (
       <>
         <path fill={D} d="M11.4 2.3c-2.5 3.6-6.6 8-6.6 12.2a6.6 6.6 0 0 0 13.2 0c0-4.2-4.1-8.6-6.6-12.2z" />
@@ -46,7 +46,7 @@ export const ELEMENTS = {
     ),
   },
   sakura: {
-    name: "Sakura", c: ["#f59ab9", "#c2457a", "#fff0f5"], ink: "#262254", viewBox: "3.6 3.6 17 17.4",
+    name: "Sakura", c: ["#f3a8d3", "#b9558e", "#fff0f8"], ink: "#382b29", viewBox: "3.6 3.6 17 17.4",
     Glyph: ({ D, L }) => (
       <>
         <g fill={D}>{[0, 72, 144, 216, 288].map((a) => <path key={a} d={SAKURA_PETAL} transform={`rotate(${a} 12 12.4)`} />)}</g>
@@ -59,7 +59,7 @@ export const ELEMENTS = {
     ),
   },
   grass: {
-    name: "Grass", c: ["#62c24f", "#226f27", "#e4f5d9"], ink: "#262254", viewBox: "1.4 1.2 21.4 21.4",
+    name: "Grass", c: ["#9dc48a", "#4f7a3e", "#eef6e7"], ink: "#382b29", viewBox: "1.4 1.2 21.4 21.4",
     Glyph: ({ D, L }) => (
       <>
         <path d="M12 21V11.4" stroke={D} strokeWidth="2.4" strokeLinecap="round" />
@@ -71,7 +71,7 @@ export const ELEMENTS = {
     ),
   },
   lightning: {
-    name: "Lightning", c: ["#f6c21c", "#c07a00", "#fff4c6"], ink: "#262254", viewBox: "1.4 1 21.6 22",
+    name: "Lightning", c: ["#f4c77a", "#b07a1f", "#fff6e2"], ink: "#382b29", viewBox: "1.4 1 21.6 22",
     Glyph: ({ D, L }) => (
       <>
         <path fill={D} d="M15.2 1.8 6.4 13h5L8.6 22.2l9.6-12.4H13l2.2-8z" />
@@ -81,7 +81,7 @@ export const ELEMENTS = {
     ),
   },
   fire: {
-    name: "Fire", c: ["#f5832e", "#c4261e", "#fde0cf"], ink: "#262254", viewBox: "2.6 1.6 19.6 20",
+    name: "Fire", c: ["#ffa875", "#c25a33", "#ffe9dc"], ink: "#382b29", viewBox: "2.6 1.6 19.6 20",
     Glyph: ({ D, L }) => (
       <>
         <path fill={D} d="M12 2.2c.6 2.6 2.4 3.9 3.8 5.4 1.8 1.9 2.9 4 2.9 6.6A6.7 6.7 0 0 1 12 21a6.7 6.7 0 0 1-6.7-6.8c0-2.4 1-4.3 2.6-5.8.1 1.6.8 2.8 2 3.4-.5-3.3.4-6.8 2.1-9.6z" />
@@ -93,7 +93,7 @@ export const ELEMENTS = {
     ),
   },
   glitch: {
-    name: "Glitch", c: ["#b847e0", "#43208f", "#f3e4ff"], ink: "#fff", viewBox: "0 1.2 23.6 22",
+    name: "Glitch", c: ["#b79cd9", "#6a4c94", "#f3ecfb"], ink: "#382b29", viewBox: "0 1.2 23.6 22",
     Glyph: ({ D, L }) => (
       <>
         <g fill={D}>

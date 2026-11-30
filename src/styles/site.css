@@ -1248,6 +1248,8 @@ button.pack-side:hover, button.pack-side:focus-visible { translate: 0 -6px; }
 .rank-badge { position: absolute; z-index: 7; top: -28px; left: -8px; display: grid; place-items: center; min-width: 40px; height: 40px; transition: translate 0.25s ease; padding: 0 8px; rotate: -8deg; border: 3px solid var(--ink); border-radius: var(--r-md); background: var(--orange); box-shadow: var(--shadow-hard); font-size: 1.4rem; line-height: 1; color: #fff; -webkit-text-stroke-width: 4px; }
 .podium .rank-badge { top: -34px; min-width: 52px; height: 52px; font-size: 1.8rem; }
 .ranked:hover .rank-badge { translate: 0 -6px; }
+/* a ranked card's New sticker moves to the other corner, clear of its rank number */
+.ranked .new-sticker { left: auto; right: -3%; rotate: 12deg; }
 @media (max-width: 899px) {
   .ranked-grid > .ranked { width: calc((100% - 20px) / 2); }
 }

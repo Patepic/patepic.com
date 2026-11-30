@@ -1,16 +1,16 @@
 export const TIERS = ["★", "S+", "S", "A", "B", "C", "D", "F"];
 
-// each tier's colour comes from its card element (Heart, Diamond, Water, Sakura, Grass, Lightning, Fire, Glitch),
-// softened a step toward the page so it sits with the garden's pastels
+// each tier's colour comes from its card element (Heart, Diamond, Water, Sakura, Grass, Lightning, Fire, Glitch), each
+// kept its own hue but warmed and softened to sit with the site's peach palette
 const TIER_COLOR = {
-  "★": "#F15F79",
-  "S+": "#96CCE7",
-  "S": "#5A95E0",
-  "A": "#F395B6",
-  "B": "#73BF66",
-  "C": "#F5C257",
-  "D": "#F58A59",
-  "F": "#B96BDE",
+  "★": "#E87C8E",
+  "S+": "#9FD3D3",
+  "S": "#7FA5D6",
+  "A": "#F3A8D3",
+  "B": "#9DC48A",
+  "C": "#F4C77A",
+  "D": "#FFA875",
+  "F": "#B79CD9",
 };
 
 const TIER_META = {
