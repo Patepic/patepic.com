@@ -6,6 +6,7 @@ import { ProtectedRoute } from "./ProtectedRoute";
 import Admin from "./Admin";
 import AdminLogin from "./AdminLogin";
 import YearInGamingEditor from "./YearInGamingEditor";
+import HomeEditor from "./HomeEditor";
 
 const Toaster = lazy(() =>
   import("sonner").then((m) => ({ default: m.Toaster }))
@@ -29,6 +30,7 @@ export default function AdminApp() {
               <Route path="/admin/login" element={<AdminLogin />} />
               <Route path="/admin" element={<ProtectedRoute><Admin /></ProtectedRoute>} />
               <Route path="/admin/year-in-gaming" element={<ProtectedRoute><YearInGamingEditor /></ProtectedRoute>} />
+              <Route path="/admin/home" element={<ProtectedRoute><HomeEditor /></ProtectedRoute>} />
             </Route>
             <Route path="*" element={<LeaveAdmin />} />
           </Routes>
@@ -41,13 +43,13 @@ export default function AdminApp() {
           position="bottom-right"
           toastOptions={{
             style: {
-              background: "var(--navy)",
+              background: "var(--cocoa)",
               color: "var(--white)",
-              border: "1px solid var(--navy)",
+              border: "1px solid var(--cocoa)",
               borderRadius: "4px",
               fontFamily: "var(--font-sans)",
               fontSize: "14px",
-              boxShadow: "0 10px 28px -12px color-mix(in srgb, var(--navy) 35%, transparent)",
+              boxShadow: "0 10px 28px -12px color-mix(in srgb, var(--cocoa) 35%, transparent)",
             },
           }}
         />

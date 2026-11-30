@@ -5,7 +5,7 @@ import { creator } from "../data/creator";
 import { useNowPlaying } from "../hooks/useNowPlaying";
 import { Blossom } from "./ui/decor";
 import { SocialTiles } from "./paper";
-import { EMBLEM, Rupee } from "../lib/elements";
+import { EMBLEM, Coin } from "../lib/elements";
 
 const NAV = [
   { to: "/", label: "Home" },
@@ -21,7 +21,7 @@ const NAV = [
 // blossoms resting on the banner's wavy edge and on the footer's: [left, how far down the
 // banner's wave, size, colour]; the wave repeats every quarter of the width, so the spots line up with its dips and
 // crests at any width, and the footer's wave is the same one flipped
-const EDGE_BLOSSOMS = [["6.4%", 27, 30, "#ec4176"], ["18.5%", 16, 20, "#f590b1"], ["81.4%", 27, 30, "#f590b1"], ["93.5%", 16, 20, "#ec4176"]];
+const EDGE_BLOSSOMS = [["6.4%", 27, 30, "#f3a8d3"], ["18.5%", 16, 20, "#ffa875"], ["81.4%", 27, 30, "#ffa875"], ["93.5%", 16, 20, "#f3a8d3"]];
 
 export const EdgeBlossoms = ({ flipped = false }) => (
   <div className="edge-blossoms" aria-hidden="true">
@@ -116,7 +116,7 @@ export const Footer = () => (
   </footer>
 );
 
-/** The yellow rupee in the corner that takes you back to the top; appears after scrolling. */
+/** The orange coin in the corner that takes you back to the top; appears after scrolling. */
 export const BackToTopChip = () => {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
@@ -127,13 +127,13 @@ export const BackToTopChip = () => {
   }, []);
   return (
     <button type="button" onClick={scrollTop} aria-label="Back to top" tabIndex={visible ? 0 : -1} className={`to-top${visible ? " is-visible" : ""}`}>
-      {/* a rupee waiting to be picked up, with an up chevron on its centre facet */}
+      {/* a coin waiting to be picked up, with an up chevron in its middle */}
       <svg viewBox="0 0 100 100" aria-hidden="true">
-        <Rupee cx={50} cy={50} r={48} c={EMBLEM.c}>
-          {/* a small up chevron on the centre facet: a plum stroke under a white one */}
+        <Coin cx={50} cy={50} r={48} c={EMBLEM.c}>
+          {/* a small up chevron: a dark stroke under a white one */}
           <path d="M43.5 54 L50 47 L56.5 54" fill="none" stroke="var(--ink)" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
           <path d="M43.5 54 L50 47 L56.5 54" fill="none" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-        </Rupee>
+        </Coin>
       </svg>
     </button>
   );

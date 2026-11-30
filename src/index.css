@@ -41,22 +41,23 @@
 @tailwind utilities;
 
 :root {
-  /* the six site colours */
-  --navy: #262254;
-  --purple: #543884;
-  --purple-light: #9a77cf;
-  --magenta: #a13670;
-  --pink: #ec4176;
-  --orange: #ffa45e;
+  /* the site's palette */
+  --orange: #ffa875; /* peach orange: buttons, titles, active nav */
+  --pink: #f3a8d3; /* sakura pink: blossoms and highlights */
+  --peach-soft: #ffe4c7; /* soft peach: hovers and the deeper bands */
+  --warm-white: #fff8eb; /* the page */
+  --chestnut: #874e42; /* links, and the dark panels: banner, footer, card frames */
+  --cocoa: #382b29; /* text and every outline */
+  --muted-brown: #796660; /* dates, labels and other quiet text */
+  --sand: #ead8cc; /* borders and dividers */
   --white: #ffffff;
   /* light and muted versions mixed from them */
-  --page: color-mix(in srgb, var(--purple-light) 3%, var(--white));
-  --purple-pale: color-mix(in srgb, var(--purple-light) 20%, var(--white));
+  --chestnut-light: color-mix(in srgb, var(--chestnut) 45%, var(--sand));
+  --page: var(--warm-white);
   --orange-light: color-mix(in srgb, var(--orange) 25%, var(--white));
-  --orange-deep: color-mix(in srgb, var(--orange) 80%, var(--magenta));
-  /* text is the navy taken most of the way to black, so reading isn't tinted purple; outlines stay navy */
-  --text: color-mix(in srgb, var(--navy) 35%, #121212);
-  --text-muted: color-mix(in srgb, var(--text) 72%, var(--white));
+  --orange-deep: color-mix(in srgb, var(--orange) 80%, var(--chestnut));
+  --text: var(--cocoa);
+  --text-muted: var(--muted-brown);
   /* tier labels keep their own dark ink */
   --tier-ink: #171C1A;
   --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
@@ -73,7 +74,7 @@ body {
 body::before, body::after { content: ""; position: absolute; top: 0; left: 0; right: 0; z-index: -1; pointer-events: none; }
 body::before {
   height: 1200px;
-  background: linear-gradient(180deg, var(--purple-pale) 0%, transparent 100%);
+  background: linear-gradient(180deg, var(--peach-soft) 0%, transparent 100%);
 }
 body::after {
   height: 30%;
@@ -85,22 +86,22 @@ body::after {
 input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus, textarea:-webkit-autofill, select:-webkit-autofill {
   -webkit-box-shadow: 0 0 0 1000px var(--white) inset;
   box-shadow: 0 0 0 1000px var(--white) inset;
-  -webkit-text-fill-color: var(--navy);
-  caret-color: var(--navy);
+  -webkit-text-fill-color: var(--cocoa);
+  caret-color: var(--cocoa);
 }
 input:autofill, textarea:autofill, select:autofill {
   box-shadow: 0 0 0 1000px var(--white) inset;
-  -webkit-text-fill-color: var(--navy);
+  -webkit-text-fill-color: var(--cocoa);
 }
 input:-webkit-autofill:focus-visible, input:autofill:focus-visible {
-  -webkit-box-shadow: 0 0 0 1000px var(--white) inset, 0 0 0 2px var(--navy);
-  box-shadow: 0 0 0 1000px var(--white) inset, 0 0 0 2px var(--navy);
+  -webkit-box-shadow: 0 0 0 1000px var(--white) inset, 0 0 0 2px var(--cocoa);
+  box-shadow: 0 0 0 1000px var(--white) inset, 0 0 0 2px var(--cocoa);
 }
 
 body::-webkit-scrollbar { width: 10px; }
 body::-webkit-scrollbar-track { background: var(--page); }
 body::-webkit-scrollbar-thumb { background: var(--orange); border: 2px solid var(--page); }
-body::-webkit-scrollbar-thumb:hover { background: var(--navy); }
+body::-webkit-scrollbar-thumb:hover { background: var(--cocoa); }
 
 h1, h2, h3, h4, h5, h6 { font-family: var(--font-sans); font-weight: 900; }
 
@@ -115,7 +116,7 @@ strong, b { font-weight: 700; color: var(--tier-ink); }
 .pc-platform-img img + img { margin-left: -12px; }
 .pride-flags { display: inline-flex; align-items: center; gap: 0.4rem; }
 .pride-flags img { display: block; width: 32px; height: 32px; image-rendering: pixelated; }
-.phc-blossom { position: absolute; z-index: 4; stroke: var(--phc-paper); stroke-width: 9; filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--navy) 25%, transparent)); }
+.phc-blossom { position: absolute; z-index: 4; stroke: var(--phc-paper); stroke-width: 9; filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--cocoa) 25%, transparent)); }
 @property --flip { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
 .creator-flipper {
   --flip: 0deg;
@@ -128,11 +129,11 @@ strong, b { font-weight: 700; color: var(--tier-ink); }
   cursor: pointer;
 }
 .creator-flipper.is-flipped { --flip: 180deg; }
-.creator-flipper:focus-visible { outline: 2px solid var(--navy); outline-offset: 4px; }
+.creator-flipper:focus-visible { outline: 2px solid var(--cocoa); outline-offset: 4px; }
 .creator-side { grid-area: 1 / 1; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
 .creator-back { position: absolute; inset: 0; transform: rotateY(180deg); }
 .creator-card { height: auto; }
-*:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+*:focus-visible { outline: 2px solid var(--cocoa); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
 [data-reveal] { opacity: 0; translate: 0 32px; transition: opacity 0.7s ease, translate 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }

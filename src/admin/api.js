@@ -74,6 +74,17 @@ export const adminFetchIgdbGame = async (id) => {
   return data;
 };
 
+export const adminFetchHome = async () => {
+  const { data } = await api.get("/admin/home");
+  return data;
+};
+
+export const adminSaveHome = async (payload) => {
+  const { data } = await api.put("/admin/home", payload);
+  await refreshSite();
+  return data;
+};
+
 export const adminFetchYearInGaming = async (year) => {
   const { data } = await api.get(`/admin/year-in-gaming/${year}`);
   return data;

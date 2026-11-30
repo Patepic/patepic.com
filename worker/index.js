@@ -73,10 +73,13 @@ async function saveShareImage(env, slug, version) {
   return png;
 }
 
-/** Updates the saved copy from the API: the reviews and the given Year in Gaming years. */
+const loadHome = async () => (await fromApi("/home")).json();
+
+/** Updates the saved copy from the API: the reviews, Home's currently playing and schedule, and the given Year in Gaming years. */
 async function refresh(env, years) {
   const reviews = await loadReviews();
   await env.SNAPSHOT.put("reviews", JSON.stringify(reviews));
+  await env.SNAPSHOT.put("home", JSON.stringify(await loadHome()));
   for (const year of years.filter(isYear)) await env.SNAPSHOT.put(yearKey(year), JSON.stringify(await loadYear(year)));
   return reviews;
 }
@@ -129,6 +132,14 @@ async function reviewDetail(env, slug) {
     return review ? json(review) : json({ detail: "Review not found" }, { status: 404 });
   } catch {
     return json({ detail: "Couldn't load the review" }, { status: 502, maxAge: 0 });
+  }
+}
+
+async function home(env) {
+  try {
+    return json(await saved(env, "home", loadHome));
+  } catch {
+    return json({ playing: null, schedule: [] }, { maxAge: 0 });
   }
 }
 
@@ -280,6 +291,7 @@ async function api(request, env, ctx, pathname) {
   if (request.method !== "GET") return json({ detail: "Not found" }, { status: 404, maxAge: 0 });
   if (pathname === "/api/reviews") return reviewList(env);
   if (pathname === "/api/now-playing") return nowPlaying(env, ctx);
+  if (pathname === "/api/home") return home(env);
   let match = pathname.match(API_REVIEW);
   if (match) return reviewDetail(env, decodeURIComponent(match[1]));
   match = pathname.match(API_YEAR);

@@ -1,7 +1,7 @@
 import { useCallback, useId, useLayoutEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { NO_FLAWS, getTier, getTierLabel } from "../lib/tier";
-import { EMBLEM, ElementBadge, Rupee, getElement } from "../lib/elements";
+import { Coin, EMBLEM, ElementBadge, getElement } from "../lib/elements";
 import { getYearFromDate } from "../lib/year";
 import { creator } from "../data/creator";
 import { cardArt } from "../lib/igdb";
@@ -18,15 +18,20 @@ const W = 580;
 const H = 821;
 const box = (x, y, w, h) => ({ left: `${(x / W) * 100}%`, top: `${(y / H) * 100}%`, width: `${(w / W) * 100}%`, height: `${(h / H) * 100}%` });
 
+/** A rounded rectangle as path data, for cutting rounded windows out of a shape. */
+const roundedRect = (x, y, w, h, r) =>
+  `M${x + r} ${y}H${x + w - r}A${r} ${r} 0 0 1 ${x + w} ${y + r}V${y + h - r}A${r} ${r} 0 0 1 ${x + w - r} ${y + h}H${x + r}A${r} ${r} 0 0 1 ${x} ${y + h - r}V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`;
+
 const Sparkle = ({ x, y, s, fill }) => (
   <path transform={`translate(${x} ${y}) scale(${s})`} d="M0-10C.7-4.5 4.5-.7 10 0 4.5.7.7 4.5 0 10-.7 4.5-4.5.7-10 0-4.5-.7-.7-4.5 0-10z" fill={fill} />
 );
 
 /**
- * Every title prints at one size in the top-right plate, like a real card set: it wraps to two balanced lines, and a
- * name too long even for that gets narrower letters, never smaller ones.
+ * The name prints big on one line in the top-right banner, like a real card. A longer name shrinks to fit that line; one
+ * too long even at the smallest size wraps to two balanced lines, and if that still overflows its letters get narrower.
  */
-const TITLE_SIZE = 13;
+const TITLE_SIZE = 18;
+const TITLE_MIN = 0.62;
 
 function useFitTitle(ref, text) {
   useLayoutEffect(() => {
@@ -34,14 +39,29 @@ function useFitTitle(ref, text) {
     if (!el) return undefined;
     const fit = () => {
       const span = el.firstElementChild;
-      el.style.fontSize = `${(TITLE_SIZE * el.parentElement.clientWidth) / 300}px`;
+      const base = (TITLE_SIZE * el.parentElement.clientWidth) / 300;
+      let size = base;
       let squeeze = 1;
       const apply = () => {
+        el.style.fontSize = `${size}px`;
         span.style.width = `${el.clientWidth / squeeze}px`;
         span.style.transform = squeeze < 1 ? `scaleX(${squeeze})` : "none";
       };
+      // one line first, as big as fits
+      span.style.whiteSpace = "nowrap";
+      span.style.width = "auto";
+      span.style.transform = "none";
+      el.style.fontSize = `${size}px`;
+      while (size > base * TITLE_MIN && span.scrollWidth > el.clientWidth) {
+        size -= base * 0.03;
+        el.style.fontSize = `${size}px`;
+      }
+      if (span.scrollWidth <= el.clientWidth) return;
+      // too long for one line: two lines at the smallest size, never three, narrowing the letters if even that won't fit
+      span.style.whiteSpace = "";
       apply();
-      while (squeeze > 0.4 && span.offsetHeight > el.clientHeight) {
+      const twoLines = Math.min(el.clientHeight, size * 2.1);
+      while (squeeze > 0.4 && span.offsetHeight > twoLines) {
         squeeze -= 0.04;
         apply();
       }
@@ -62,7 +82,7 @@ const ART_Y = 81;
  * art filling the card; the score shows in a circle, or a diamond when `diamond` is set. `coverTop` keeps the top of tall art in view.
  * `plain` swaps the element-coloured body for silver, for cards that are mostly text.
  */
-export function VCardFace({ element: el, score, diamond = false, full = false, plain = false, title, cover, coverTop = false, stats = "", body, pills, year, plate, footer }) {
+export function VCardFace({ element: el, score, diamond = false, full = false, holoFrame = false, plain = false, title, cover, coverTop = false, stats = "", body, pills, year, plate, footer }) {
   const uid = useId().replace(/:/g, "");
   const titleRef = useRef(null);
   useFitTitle(titleRef, title);
@@ -70,52 +90,52 @@ export function VCardFace({ element: el, score, diamond = false, full = false, p
   const [c1, c2] = el.c;
   const id = (name) => `${name}-${uid}`;
   const url = (name) => `url(#${id(name)})`;
-  const metal = full ? url("gold") : url("silver");
+  // the frame's metal: rainbow holo for favorites, gold for full art, silver for the rest
+  const metal = holoFrame ? url("rainbow") : full ? url("gold") : url("silver");
   const pillText = full ? "#fff" : el.ink;
   const scoreText = String(score);
   // with no text box the art runs down into its space, and the stats bar moves down with it
   const artEnd = body || full ? 596 : 666;
   const statsDrop = artEnd - 596;
   const fit = coverTop ? "xMidYMin slice" : "xMidYMid slice";
+  // the body runs all the way down to a thin frame edge, so the credit and tier print on the card itself, not on metal
+  const innerEnd = 801;
+  // the bottom row sits just above the credit line
+  const rowH = full ? 42 : 44;
+  const rowY = 779 - rowH;
+  // the three cells are outlined in the frame's own metal, so the lines blend into the frame rather than standing out
+  const cellLine = { stroke: metal, strokeWidth: 4 };
+  // words printed straight over full art get a dark outline so they read on any picture
+  const overArt = full ? { stroke: "#382b29", strokeWidth: 3, paintOrder: "stroke", strokeLinejoin: "round" } : {};
 
   return (
     <>
         <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
           <defs>
             <linearGradient id={id("silver")} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="821"><stop offset="0" stopColor="#fff" /><stop offset=".55" stopColor="#e6e9ee" /><stop offset="1" stopColor="#c8cfd9" /></linearGradient>
-            <linearGradient id={id("gold")} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="580" y2="821"><stop offset="0" stopColor="#ffe3cc" /><stop offset=".4" stopColor="#ffa45e" /><stop offset=".6" stopColor="#ffc492" /><stop offset="1" stopColor="#e88a4a" /></linearGradient>
+            <linearGradient id={id("gold")} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="580" y2="821"><stop offset="0" stopColor="#ffe3cc" /><stop offset=".4" stopColor="#ffa875" /><stop offset=".6" stopColor="#ffc492" /><stop offset="1" stopColor="#e88a4a" /></linearGradient>
+            <linearGradient id={id("rainbow")} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="580" y2="821"><stop offset="0" stopColor="#ffc2d4" /><stop offset=".2" stopColor="#ffe3a3" /><stop offset=".4" stopColor="#c4f2d2" /><stop offset=".6" stopColor="#b3dcff" /><stop offset=".8" stopColor="#dcc4ff" /><stop offset="1" stopColor="#ffc2d4" /></linearGradient>
             <radialGradient id={id("body")} cx=".5" cy=".45" r=".75"><stop offset="0" stopColor={c1} /><stop offset=".5" stopColor={c1} /><stop offset="1" stopColor={c2} /></radialGradient>
             <linearGradient id={id("bar")} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor={c2} /><stop offset=".45" stopColor={c1} /><stop offset="1" stopColor={`color-mix(in srgb, ${c1} 75%, #fff)`} /></linearGradient>
-            <linearGradient id={id("pill")} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={`color-mix(in srgb, ${c1} 80%, #fff)`} /><stop offset="1" stopColor={c1} /></linearGradient>
-            <linearGradient id={id("deck")} x1="0" y1="0" x2="0" y2="1"><stop offset="0" style={{ stopColor: "var(--deck-top)" }} /><stop offset="1" style={{ stopColor: "var(--deck-bottom)" }} /></linearGradient>
-            <linearGradient id={id("dark")} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={`color-mix(in srgb, ${c2} 75%, #fff)`} /><stop offset="1" stopColor={c2} /></linearGradient>
-            <linearGradient id={id("credit")} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor={c2} stopOpacity=".95" /><stop offset=".7" stopColor={c2} stopOpacity=".6" /><stop offset="1" stopColor={c2} stopOpacity="0" /></linearGradient>
             <linearGradient id={id("shade")} x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stopColor="#000" stopOpacity="0" /><stop offset=".85" stopColor="#000" stopOpacity=".55" /></linearGradient>
             <pattern id={id("streak")} width="60" height="60" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><rect width="22" height="60" fill="#fff" opacity=".08" /></pattern>
             <clipPath id={id("art")}><rect x="53" y={ART_Y} width="474" height={artEnd - ART_Y} rx="4" /></clipPath>
-            <clipPath id={id("inner")}><rect x="31" y="30" width="518" height="759" /></clipPath>
+            <clipPath id={id("inner")}><rect x="31" y="30" width="518" height={innerEnd - 30} /></clipPath>
           </defs>
-
-          {/* slivers of the element colour peeking out around the frame */}
-          <g fill={full ? c2 : plain ? url("silver") : url("body")}>
-            <rect x="18" y="120" width="10" height="440" rx="3" /><rect x="552" y="96" width="10" height="500" rx="3" />
-            <rect x="62" y="792" width="150" height="10" rx="3" /><rect x="380" y="792" width="150" height="10" rx="3" />
-          </g>
 
           {/* the body: element colour on regular cards, the cover itself on full art */}
           {full ? (
             <g clipPath={url("inner")}>
-              <rect x="31" y="30" width="518" height="759" fill={url("body")} />
-              {cover && <image href={cover} x="31" y="30" width="518" height="759" preserveAspectRatio={fit} />}
-              <rect x="31" y="30" width="518" height="759" fill={url("shade")} />
+              <rect x="31" y="30" width="518" height={innerEnd - 30} fill={url("body")} />
+              {cover && <image href={cover} x="31" y="30" width="518" height={innerEnd - 30} preserveAspectRatio={fit} />}
+              <rect x="31" y="30" width="518" height={innerEnd - 30} fill={url("shade")} />
             </g>
           ) : (
             <>
-              <rect x="31" y="30" width="518" height="759" fill={plain ? url("silver") : url("body")} />
-              {!plain && <rect x="31" y="30" width="518" height="759" fill={url("streak")} />}
+              <rect x="31" y="30" width="518" height={innerEnd - 30} fill={plain ? url("silver") : url("body")} />
+              {!plain && <rect x="31" y="30" width="518" height={innerEnd - 30} fill={url("streak")} />}
               {body && <Sparkle x={70} y={655} s={1.1} fill="rgba(255,255,255,.35)" />}
               {body && <Sparkle x={505} y={690} s={0.8} fill="rgba(255,255,255,.3)" />}
-              <Sparkle x={150} y={760} s={0.7} fill="rgba(255,255,255,.3)" />
               {body && <Sparkle x={470} y={640} s={0.6} fill="rgba(255,255,255,.25)" />}
               {/* the art's thin silver frame, tucked under the top bar */}
               <rect x="49" y="74" width="482" height={artEnd + 4 - 74} rx="6" fill={url("silver")} />
@@ -125,14 +145,18 @@ export function VCardFace({ element: el, score, diamond = false, full = false, p
             </>
           )}
 
-          {/* frame line, thicker along the bottom, with the notch at the bottom centre */}
-          <path fillRule="evenodd" fill={metal} d="M33 23H547L555 31V787L547 795H305L290 809 275 795H33L25 787V31Z M31 30V783H549V30Z" />
+          {/* the metal frame runs right up to the thin dark border, with clipped corners */}
+          <path fillRule="evenodd" fill={metal} d={`M28 14H552L566 28V793L552 807H28L14 793V28Z M31 30V${innerEnd}H549V30Z`} />
+          {/* accent bars in the element colour, sitting on the frame's outer edge */}
+          <g fill={full ? c2 : plain ? url("silver") : url("body")}>
+            <rect x="11" y="130" width="7" height="420" rx="3.5" /><rect x="562" y="110" width="7" height="480" rx="3.5" />
+          </g>
           {/* raised tab over the score */}
-          <path fill={metal} d="M192 24 L203 13 H377 L388 24Z" />
-          <rect x="221" y="15.5" width="54" height="6.5" rx="3.25" style={{ fill: "var(--deck-mid)" }} />
-          <rect x="305" y="15.5" width="54" height="6.5" rx="3.25" style={{ fill: "var(--deck-mid)" }} />
-          {/* title plate in the top-right corner; the element strip beside the art meets it with a rounded corner, like the real card; on regular cards it also runs under the score to meet the shelf */}
-          <path fill={metal} d={full ? "M296 23H547L555 31V97H549A18 18 0 0 0 531 79H332L320 67H296Z" : "M290 23H547L555 31V97H549A18 18 0 0 0 531 79H330L322 76H262V68H290Z"} />
+          <path fill={metal} d="M186 15 L199 4 H381 L394 15Z" />
+          <rect x="221" y="7" width="54" height="5" rx="2.5" style={{ fill: "var(--deck-mid)" }} />
+          <rect x="305" y="7" width="54" height="5" rx="2.5" style={{ fill: "var(--deck-mid)" }} />
+          {/* the name banner: a deep strip across the top right, with one slanted end by the score and a curved corner where it meets the frame; on regular cards it also runs under the score to meet the shelf */}
+          <path fill={metal} d={full ? "M290 23H552V102H549A18 18 0 0 0 531 84H332L316 68H290Z" : "M290 23H552V102H549A18 18 0 0 0 531 84H332L322 76H262V68H290Z"} />
           {!full && !plain && (
             <>
               {/* the element bar from the badge to the score, with a silver shelf under it */}
@@ -156,15 +180,15 @@ export function VCardFace({ element: el, score, diamond = false, full = false, p
           )}
           <text x="290" y="48" textAnchor="middle" dominantBaseline="central" fontFamily="Barlow" fontWeight="800" fontSize={scoreText.length > 1 ? 27 : 31} fill="#fff">{scoreText}</text>
 
-          {/* element badge */}
-          <Rupee cx={73} cy={76} r={42} c={el.c} facet={0.75}>
-            <svg x="58" y="61" width="30" height="30" viewBox={el.viewBox}><el.Glyph D={c2} L="#fff" /></svg>
-          </Rupee>
+          {/* the element badge: a hexagon coin with a dark edge, a ring of the frame's metal, and the element's colour in the middle */}
+          <Coin cx={79} cy={74} r={40} c={el.c} rim={metal}>
+            <svg x="63" y="58" width="32" height="32" viewBox={el.viewBox}><el.Glyph D={c2} L="#fff" /></svg>
+          </Coin>
 
           {!full && (
             <>
               <path fill={url("silver")} d="M64 590H516L506 620H74Z" transform={`translate(0 ${statsDrop})`} />
-              <text x="290" y={606 + statsDrop} textAnchor="middle" dominantBaseline="central" fontFamily="Barlow Condensed" fontWeight="700" fontSize={Math.min(22, (22 * 46) / Math.max(stats.length, 1))} fill="#262254">{stats}</text>
+              <text x="290" y={606 + statsDrop} textAnchor="middle" dominantBaseline="central" fontFamily="Barlow Condensed" fontWeight="700" fontSize={Math.min(22, (22 * 46) / Math.max(stats.length, 1))} fill="#382b29">{stats}</text>
             </>
           )}
           {body && <g transform={`translate(518 ${full ? 668 : 640})`}>
@@ -172,27 +196,25 @@ export function VCardFace({ element: el, score, diamond = false, full = false, p
             <Sparkle x={9} y={9} s={0.45} fill={pillText} />
           </g>}
 
-          {/* pros and cons run out into the frame on both sides */}
-          {!full && <rect x="31" y="705" width="518" height="46" fill={url("silver")} />}
-          <path d="M31 711H279Q285 711 285 717V739Q285 745 279 745H31Z" fill={full ? url("deck") : url("pill")} stroke={full ? "#ffa45e" : c2} strokeWidth="1.5" />
-          <path d="M301 711Q295 711 295 717V739Q295 745 301 745H549V711Z" fill={full ? url("dark") : url("pill")} stroke={full ? "#ffa45e" : c2} strokeWidth="1.5" />
-          <path d="M290 718L296 728 290 738 284 728Z" fill={metal} />
-          <text x="158" y="729" textAnchor="middle" dominantBaseline="central" fontFamily="Barlow" fontWeight="800" fontSize="22" fill={pillText}>{pills[0]}</text>
-          <text x="422" y="729" textAnchor="middle" dominantBaseline="central" fontFamily="Barlow" fontWeight="800" fontSize="22" fill={pillText}>{pills[1]}</text>
+          {/* the bottom row: the wordmark, then pros and cons, three cells filling the row edge to edge with no gaps; only the
+              wordmark is metal, and pros and cons are open outlines over what's behind them */}
+          <rect x="31" y={rowY} width="172" height={rowH} fill={metal} {...cellLine} />
+          <text x="117" y={rowY + rowH / 2} textAnchor="middle" dominantBaseline="central" fontFamily="Luckiest Guy" fontSize="27" letterSpacing="1" fill="#382b29">PATEPIC</text>
+          {/* pros and cons are two rounded windows cut into a strip of the frame's metal, so their corners stay filled */}
+          <path fillRule="evenodd" fill={metal} d={`M201 ${rowY - 2}H551V${rowY + rowH + 2}H201Z ${roundedRect(205, rowY + 2, 169, rowH - 4, 6)} ${roundedRect(378, rowY + 2, 169, rowH - 4, 6)}`} />
+          {/* on the line between pros and cons, in the frame's metal: a small diamond, with a triangle pointing down at it from
+              the top and one pointing up at it from the bottom */}
+          <rect x="370" y={rowY + rowH / 2 - 6} width="12" height="12" transform={`rotate(45 376 ${rowY + rowH / 2})`} fill={metal} />
+          <path d={`M366 ${rowY}H386L376 ${rowY + 10}Z M366 ${rowY + rowH}H386L376 ${rowY + rowH - 10}Z`} fill={metal} />
+          <text x="289.5" y={rowY + rowH / 2} textAnchor="middle" dominantBaseline="central" fontFamily="Barlow" fontWeight="800" fontSize="20" fill={pillText} {...overArt}>{pills[0]}</text>
+          <text x="462.5" y={rowY + rowH / 2} textAnchor="middle" dominantBaseline="central" fontFamily="Barlow" fontWeight="800" fontSize="20" fill={pillText} {...overArt}>{pills[1]}</text>
 
-          {/* credit strip and tier plate */}
-          <rect x="36" y="755" width="400" height="23" rx="5" fill={full ? url("credit") : c2} opacity={full ? 1 : 0.55} />
-          {year && <text x="48" y="767" dominantBaseline="central" fontFamily="Barlow" fontWeight="700" fontSize="15" fill="#fff">©{year}, Patepic</text>}
-          <path fill={metal} d="M402 769H549V783H395Z" />
-          <rect x="452" y="762" width="60" height="4" rx="2" style={{ fill: "var(--deck-mid)" }} />
-          <text x="540" y="777" textAnchor="end" dominantBaseline="central" fontFamily="Barlow" fontWeight="800" fontSize="15" fill="#262254">{plate} {full ? "★" : "◆"}</text>
-          <g fill="#9a77cf">
-            <Sparkle x={290} y={814} s={0.45} fill="#ec4176" />
-            <circle cx="268" cy="813" r="1.6" /><circle cx="312" cy="813" r="1.6" />
-          </g>
+          {/* the credit on the left and the tier and its rarity on the right, printed on the card under the bottom row */}
+          {year && <text x="44" y="790" dominantBaseline="central" fontFamily="Barlow" fontWeight="700" fontSize="15" fill={full ? "#fff" : el.ink} {...overArt}>©{year}, Patepic</text>}
+          <text x="536" y="790" textAnchor="end" dominantBaseline="central" fontFamily="Barlow" fontWeight="800" fontSize="15" fill={full ? "#fff" : el.ink} {...overArt}>{plate} {full ? "★" : "◆"}</text>
         </svg>
 
-        <span ref={titleRef} className="vcard-title" style={box(336, 27, 194, 50)}><span>{title}</span></span>
+        <span ref={titleRef} className="vcard-title" style={box(338, 18, 198, 62)}><span>{title}</span></span>
         {full ? (
           <span className="vcard-fa-text" style={box(58, 560, 440, 138)}>
             {stats && <small>{stats}</small>}
@@ -203,7 +225,7 @@ export function VCardFace({ element: el, score, diamond = false, full = false, p
             {body && <span className="vcard-sum">{body}</span>}
           </span>
         )}
-        {footer && <span className="vcard-footer" style={box(year ? 190 : 48, 756, 200, 21)}>{footer}</span>}
+        {footer && <span className="vcard-footer" style={box(48, 698, 260, 26)}>{footer}</span>}
     </>
   );
 }
@@ -297,6 +319,7 @@ export function ReviewCard({ review, size = "sm" }) {
           stats={[review.platform, genres.join(", "), year, review.playTime].filter(Boolean).join(" · ")}
           body={review.summary}
           pills={[`Pros: ${pros > 0 ? `+${pros}` : 0}`, `Cons: ${cons > 0 ? `−${cons}` : 0}`]}
+          holoFrame={tier === "★"}
           year={year}
           plate={tier === "★" ? "Favorite" : `${tier} · ${getTierLabel(tier)}`}
         />

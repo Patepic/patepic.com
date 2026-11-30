@@ -478,6 +478,62 @@ async def admin_save_year_in_gaming(year: int, payload: YearInGamingIn, admin=De
     return await admin_get_year_in_gaming(year, admin)
 
 
+class PlayingIn(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    title: str = Field(..., min_length=1, max_length=200)
+    igdb_id: Optional[int] = None
+    cover: str = Field("", max_length=64)
+    note: str = Field("", max_length=200)
+
+
+class StreamDayIn(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    # 0 is Monday; the time is Eastern, as "HH:MM"
+    day: int = Field(..., ge=0, le=6)
+    time: str = Field(..., pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+
+
+class HomeIn(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    playing: Optional[PlayingIn] = None
+    schedule: List[StreamDayIn] = Field(default_factory=list, max_length=7)
+
+
+def home_view(doc: Optional[dict]) -> dict:
+    doc = doc or {}
+    return {"playing": doc.get("playing"), "schedule": doc.get("schedule") or []}
+
+
+# what I'm playing now and my stream days, shown on Home; the site hides the game once a review of it is up
+@api_router.get("/home")
+async def get_home(response: Response):
+    response.headers["Cache-Control"] = "no-cache"
+    return home_view(await db.site.find_one({"_id": "home"}))
+
+
+@api_router.get("/admin/home")
+async def admin_get_home(admin=Depends(require_admin)):
+    return home_view(await db.site.find_one({"_id": "home"}))
+
+
+@api_router.put("/admin/home")
+async def admin_save_home(payload: HomeIn, admin=Depends(require_admin)):
+    playing = None
+    if payload.playing and payload.playing.title.strip():
+        playing = {**payload.playing.model_dump(), "title": payload.playing.title.strip(), "note": payload.playing.note.strip()}
+    # one stream a day, Monday first
+    schedule = sorted({s.day: {"day": s.day, "time": s.time} for s in payload.schedule}.values(), key=lambda s: s["day"])
+    await db.site.update_one(
+        {"_id": "home"},
+        {"$set": {"playing": playing, "schedule": schedule, "updated_at": now_iso()}},
+        upsert=True,
+    )
+    return await admin_get_home(admin)
+
+
 @api_router.get("/og/{slug}.png")
 async def share_image(slug: str):
     doc = await find_review(slug)

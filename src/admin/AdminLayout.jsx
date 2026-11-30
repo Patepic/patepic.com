@@ -22,6 +22,7 @@ export function AdminLayout() {
             <nav className="tabs" aria-label="Admin">
               <NavLink to="/admin" end className={tab}>Reviews</NavLink>
               <NavLink to="/admin/year-in-gaming" className={tab}>Year in Gaming</NavLink>
+              <NavLink to="/admin/home" className={tab}>Home</NavLink>
               <a href="/" target="_blank" rel="noopener noreferrer" className="tab is-action">View site ↗</a>
               <button type="button" onClick={logout} className="tab">Log out</button>
             </nav>

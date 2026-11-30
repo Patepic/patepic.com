@@ -17,10 +17,10 @@ import { goalProgress, goalStatus, goalStretch } from "../lib/goals";
 
 const HIGHLIGHTS = [
   { key: "moments", title: "Favorite moments", color: "var(--orange-light)" },
-  { key: "changed", title: "How my gaming changed", color: "var(--purple-pale)" },
+  { key: "changed", title: "How my gaming changed", color: "var(--peach-soft)" },
   { key: "surprises", title: "Biggest surprises", color: "#ffe4cf" },
-  { key: "disappointments", title: "Biggest disappointments", color: "#e8e0f5" },
-  { key: "nextYear", title: "What I want to play next", color: "#fbd9e4" },
+  { key: "disappointments", title: "Biggest disappointments", color: "#ead8cc" },
+  { key: "nextYear", title: "What I want to play next", color: "#fbe0ee" },
 ];
 
 const filled = (text) => String(text || "").trim();

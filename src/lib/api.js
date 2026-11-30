@@ -41,6 +41,11 @@ export const fetchNowPlaying = async () => {
   return data || null;
 };
 
+export const fetchHome = async () => {
+  const { data } = await site.get("/home");
+  return data;
+};
+
 export const fetchYearInGaming = async (year) => {
   const { data } = await site.get(`/year-in-gaming/${year}`);
   return data;

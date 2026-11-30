@@ -8,9 +8,9 @@ const SLIDE_TIME = 7000;
 const SWIPE = 50;
 
 /**
- * The rotating banner at the top of Home. Each slide is big art (or the card-back print) with a dialogue box holding
- * a kicker, a title, a line of text and a button. The slides sit edge to edge in one strip across the page, the ones
- * either side showing past the middle one, and the strip loops round. Slides move on their own, and stop while hovered
+ * The rotating banner at the top of Home. Each slide is big art (or plain dark cocoa) with a dialogue box over it
+ * holding a kicker, a title, a line of text and a button. The slides sit edge to edge in one strip across the page, the
+ * ones either side showing past the middle one under a shade, and the strip loops round. Slides move on their own, and stop while hovered
  * or focused. A click on a side slide, a swipe, or the arrow keys move along too.
  */
 export function Showcase({ slides }) {

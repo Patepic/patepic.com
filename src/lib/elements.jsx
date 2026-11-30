@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 // Each tier is an element, vCard style. `c` is [main, dark, light]: the card body, its deep edge, and the badge orb.
 // `ink` is the text colour that reads on the main colour. Glyphs are one dark silhouette plus one light inner detail.
 
@@ -111,41 +113,39 @@ export const getElement = (tier) => ELEMENTS[TIER_ELEMENT[tier]] || ELEMENTS.gli
 
 // the site's own gems keep the sakura glyph in the site's colours: orange on card backs, packs and the back-to-top
 // button, and purple on the profile cards
-export const EMBLEM = { ...ELEMENTS.sakura, c: ["#ffa45e", "#a13670", "#ffe6d2"] };
-export const PROFILE_ELEMENT = { ...ELEMENTS.sakura, c: ["#9a77cf", "#543884", "#efe9f7"] };
+export const EMBLEM = { ...ELEMENTS.sakura, c: ["#ffa875", "#874e42", "#ffe4c7"] };
+export const PROFILE_ELEMENT = { ...ELEMENTS.sakura, c: ["#bd9a8e", "#874e42", "#fff8eb"] };
 
-// a rupee is a hex stretched tall and narrow; the same shape again at a smaller size makes its centre facet
-const rupeePoints = (cx, cy, r) => {
-  const w = r * 0.62;
-  return `${cx},${cy - r} ${cx + w},${cy - r / 2} ${cx + w},${cy + r / 2} ${cx},${cy + r} ${cx - w},${cy + r / 2} ${cx - w},${cy - r / 2}`;
-};
+/** A hexagon standing on a point, as polygon points. */
+export const hexPoints = (cx, cy, r) =>
+  [-90, -30, 30, 90, 150, 210].map((a) => `${cx + r * Math.cos((a * Math.PI) / 180)},${cy + r * Math.sin((a * Math.PI) / 180)}`).join(" ");
 
 /**
- * A faceted rupee built like the card's own trim: a dark edge, a silver rim, a thin gold line, then the gem in the
- * element's colours with a shaded left side, a light centre facet and a glint.
+ * A hexagon coin built like the card's own trim: a dark edge, a ring of metal (silver, or the card's own), a thin dark
+ * line, then the element's colours, light in the middle and shading out to the element's colour so the symbol on it reads.
  */
-export function Rupee({ cx, cy, r, c: [c1, c2, c3], facet = 0.55, className = "", children }) {
-  const g = r * 0.8;
-  const w = g * 0.62;
-  const outer = rupeePoints(cx, cy, g).split(" ");
-  const inner = rupeePoints(cx, cy, g * facet).split(" ");
+export function Coin({ cx, cy, r, c: [c1, , c3], rim = "#e6e9ee", className = "", children }) {
+  const fill = `coin-${useId().replace(/:/g, "")}`;
   return (
     <g className={className}>
-      <polygon points={rupeePoints(cx, cy, r)} style={{ fill: "var(--deck-ink)" }} />
-      <polygon points={rupeePoints(cx, cy, r * 0.93)} fill="#e6e9ee" />
-      <polygon points={rupeePoints(cx, cy, r * 0.85)} fill="#ffa45e" />
-      <polygon points={rupeePoints(cx, cy, g)} fill={c1} />
-      <polygon points={`${cx},${cy - g} ${cx - w},${cy - g / 2} ${cx - w},${cy + g / 2} ${cx},${cy + g}`} fill={c2} opacity=".28" />
-      <polygon points={rupeePoints(cx, cy, g * facet)} fill={`color-mix(in srgb, ${c3} 55%, ${c1})`} />
-      <path d={outer.map((p, i) => `M${p} L${inner[i]}`).join(" ")} stroke={c3} strokeOpacity=".6" strokeWidth={r * 0.035} />
-      <polygon points={`${cx - w * 0.5},${cy - g * 0.62} ${cx - w * 0.15},${cy - g * 0.8} ${cx - w * 0.15},${cy - g * 0.52}`} fill="#fff" opacity=".7" />
+      <defs>
+        <radialGradient id={fill} cx=".4" cy=".35" r=".75">
+          <stop offset="0" stopColor={c3} />
+          <stop offset=".55" stopColor={`color-mix(in srgb, ${c1} 35%, ${c3})`} />
+          <stop offset="1" stopColor={`color-mix(in srgb, ${c1} 70%, ${c3})`} />
+        </radialGradient>
+      </defs>
+      <polygon points={hexPoints(cx, cy, r)} style={{ fill: "var(--deck-ink)" }} />
+      <polygon points={hexPoints(cx, cy, r * 0.95)} fill={rim} />
+      <polygon points={hexPoints(cx, cy, r * 0.81)} style={{ fill: "var(--deck-ink)" }} />
+      <polygon points={hexPoints(cx, cy, r * 0.775)} fill={`url(#${fill})`} />
       {children}
     </g>
   );
 }
 
 /**
- * An element badge: the element's rupee, with its glyph on the centre facet, or with any icon there instead (the About
+ * An element badge: the element's hexagon coin, with its glyph in the middle, or with any icon there instead (the About
  * page's hobbies and watch links).
  */
 export function ElementBadge({ element, children, className = "" }) {
@@ -153,10 +153,9 @@ export function ElementBadge({ element, children, className = "" }) {
   return (
     <span className={`el-badge ${className}`} style={{ "--el-dark": c2 }} aria-hidden="true">
       <svg className="el-badge-gem" viewBox="0 0 100 100">
-        {/* a wide centre facet so the glyph or icon on it reads at small sizes */}
-        <Rupee cx={50} cy={50} r={49} c={element.c} facet={children ? 0.85 : 0.75}>
-          {!children && <svg x="33" y="33" width="34" height="34" viewBox={element.viewBox}><element.Glyph D={c2} L="#fff" /></svg>}
-        </Rupee>
+        <Coin cx={50} cy={50} r={49} c={element.c}>
+          {!children && <svg x="31" y="31" width="38" height="38" viewBox={element.viewBox}><element.Glyph D={c2} L="#fff" /></svg>}
+        </Coin>
       </svg>
       {children}
     </span>

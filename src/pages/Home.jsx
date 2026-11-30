@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useReviews } from "../hooks/useReviews";
 import { useNowPlaying } from "../hooks/useNowPlaying";
 import { usePageTitle } from "../hooks/usePageTitle";
@@ -10,7 +10,10 @@ import { ShowcaseSkeleton } from "../components/ui/skeleton";
 import { AwardsCountdown } from "../components/AwardsCountdown";
 import { Showcase } from "../components/Showcase";
 import { CardRow } from "../components/CardRow";
-import { heroArt } from "../lib/igdb";
+import { heroArt, igdbImage } from "../lib/igdb";
+import { fetchHome } from "../lib/api";
+import { isReviewed } from "../lib/playing";
+import { upcomingStreams, streamDay, streamTime } from "../lib/schedule";
 import { TIERS, getTier, compareReviewsByRank } from "../lib/tier";
 
 const coverSrc = (url) => (!url ? null : url.startsWith("http") ? url : `https://${url}`);
@@ -28,11 +31,11 @@ const QUOTE_MIN_SCORE = 8;
  */
 const CALLOUT_SPOTS = [
   // favorite: from the top left down to her hair, clear of her face
-  { side: "left", tag: [-96, 22], bend: [-66, 22], dot: [-32, 48] },
+  { side: "left", tag: [-82, 66], bend: [-56, 66], dot: [-27, 88] },
   // plays most on: from the right, above the panel, to her jacket
-  { side: "right", tag: [112, 138], bend: [88, 138], dot: [40, 124] },
+  { side: "right", tag: [95, 164], bend: [75, 164], dot: [34, 152] },
   // top genre: from the lower right, inside the panel, down to her boots
-  { side: "right", tag: [86, 318], bend: [68, 318], dot: [28, 402] },
+  { side: "right", tag: [73, 317], bend: [58, 317], dot: [24, 388] },
 ];
 
 /** The value that turns up most often, or null when there's none. */
@@ -81,6 +84,14 @@ export default function Home() {
   }, [reviews]);
 
   const slides = useSlides(reviews, featured, nowPlaying);
+  // the game I'm playing drops off on its own once its review is up
+  const [homeExtras, setHomeExtras] = useState({ playing: null, schedule: [] });
+  useEffect(() => {
+    let live = true;
+    fetchHome().then((data) => { if (live && data) setHomeExtras(data); }).catch(() => {});
+    return () => { live = false; };
+  }, []);
+  const playing = homeExtras.playing && !isReviewed(homeExtras.playing, reviews) ? homeExtras.playing : null;
   // the numbers under the pitch: how many reviews, on how many platforms, and the average score
   const stats = useMemo(() => {
     if (!reviews.length) return null;
@@ -171,6 +182,9 @@ export default function Home() {
 
       <section className="band">
         <div className="band-inner">
+          {/* waits for the reviews, so a game that's just been reviewed never shows for a moment */}
+          {!loading && <PlayingCard playing={playing} schedule={homeExtras.schedule} />}
+
           {/* the home page only counts down the last two weeks; the Awards page counts down all year */}
           <AwardsCountdown lastDays={14} link className="section" />
 
@@ -189,8 +203,9 @@ export default function Home() {
         </div>
       </section>
 
+      {/* on the plain page colour, so the soft peach footer under it stands apart */}
       {!error && (
-      <section className="band is-deep">
+      <section className="band">
         <div className="band-inner">
           <section className="section">
             <SectionHeading sub="Five cards, one pull">Open a Pack</SectionHeading>
@@ -220,6 +235,41 @@ export default function Home() {
 
 
     </div>
+  );
+}
+
+/** What I'm playing now and when I stream next. Each half shows only when it has something in it. */
+function PlayingCard({ playing, schedule }) {
+  const streams = upcomingStreams(schedule);
+  if (!playing && !streams.length) return null;
+  const now = new Date();
+  return (
+    <section className="section">
+      <div className={`playing flipin d3${playing && streams.length ? " has-both" : ""}`}>
+        {playing && (
+          <div className="playing-game">
+            <span className="playing-cover">{playing.cover && <img src={igdbImage(playing.cover, "cover_big")} alt="" loading="lazy" />}</span>
+            <div className="min-w-0">
+              <p className="playing-kicker">Currently playing</p>
+              <h3>{playing.title}</h3>
+              <p>{playing.note || "The review comes once I've finished it."}</p>
+            </div>
+          </div>
+        )}
+        {streams.length > 0 && (
+          <div className="playing-schedule">
+            <p className="playing-kicker">Stream schedule</p>
+            <ul>
+              {streams.map((start) => {
+                const day = streamDay(start, now);
+                return <li key={start.getTime()} className={day === "Today" ? "is-today" : undefined}><b>{day}</b>{streamTime(start)}</li>;
+              })}
+            </ul>
+            <small>In your time zone</small>
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
 

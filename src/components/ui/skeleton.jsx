@@ -2,7 +2,7 @@ import { LoadingCard } from "../ReviewCard";
 
 /*
  * Loading stand-ins built from the real layouts' own classes, so the page keeps its shape while it loads: soft lines
- * where text will be, the face-down card print where art will be, and face-down cards where cards will be. They wait
+ * where text will be, plain dark cocoa where art will be, and face-down cards where cards will be. They wait
  * a moment before showing (skel-wait), so a quick load goes straight to the content without a flash.
  */
 
@@ -13,7 +13,7 @@ const Lines = ({ widths }) => <span className="skel-lines">{widths.map((w, i) =>
 // while a tier is unknown, the tier colour is a soft blue
 const UNKNOWN_TIER = { "--tier": "color-mix(in srgb, var(--accent-light) 45%, var(--paper))" };
 
-/** Home's banner: the words panel with a kicker, title, two lines and a button, and the card print where art goes. */
+/** Home's banner: plain dark cocoa where art goes, with the words box over it holding a kicker, title and two lines. */
 export const ShowcaseSkeleton = () => (
   <section className="showcase skel-wait" aria-label="Loading the highlights">
     <div className="showcase-slide is-pattern">
