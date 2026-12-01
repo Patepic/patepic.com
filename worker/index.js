@@ -62,7 +62,6 @@ async function saved(env, key, load) {
 
 const getReviews = (env) => saved(env, "reviews", loadReviews);
 
-/** A review by its slug, or by a slug it had before it was renamed. */
 const findReview = (reviews, slug) => reviews.find((r) => r.slug === slug) || reviews.find((r) => r.old_slugs?.includes(slug));
 
 /** Share images are saved too, tagged with the review's last edit so an edited review gets a new one. */
@@ -84,7 +83,6 @@ async function refresh(env, years) {
   return reviews;
 }
 
-/** Makes share images for new and edited reviews, and drops those of deleted ones. */
 async function refreshShareImages(env, reviews) {
   const stored = new Map((await env.SNAPSHOT.list({ prefix: "og:" })).keys.map((k) => [k.name.slice(3), k.metadata?.v]));
   const live = new Set(reviews.map((r) => r.slug));
@@ -96,7 +94,6 @@ async function refreshShareImages(env, reviews) {
       // made later, when the review is first shared
     }
   }
-  // share images of deleted reviews go too
   for (const slug of stored.keys()) if (!live.has(slug)) await env.SNAPSHOT.delete(`og:${slug}`);
 }
 

@@ -33,7 +33,6 @@ export const EdgeBlossoms = ({ flipped = false }) => (
 
 const navClass = (base) => ({ isActive }) => `${base}${isActive ? " is-on" : ""}`;
 
-/** The banner: the logo on every page, plus a Menu button on phones, where the tabs don't fit. */
 export const Banner = () => {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
@@ -46,13 +45,11 @@ export const Banner = () => {
           {creator.name.toUpperCase()}
           <small>Reviewer · Streamer · VTuber</small>
         </Link>
-        {/* the pages, across the top bar on a wide screen; phones get the menu button instead */}
         <nav className="topnav" aria-label="Main">
           {NAV.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.to === "/"} className={navClass("topnav-link")}>{item.label}</NavLink>
           ))}
         </nav>
-        {/* pink with a pulsing dot while I'm streaming */}
         <a href={creator.twitch.url} target="_blank" rel="noopener noreferrer" className={`btn is-small topnav-live${live ? " is-live" : ""}`}>
           {live ? <><span className="dot" aria-hidden="true" />Live now</> : "Watch live"}
         </a>
@@ -71,10 +68,6 @@ export const Banner = () => {
   );
 };
 
-/**
- * The warm white stage holding the page, with no sheet: Home lays out its own full-width bands, and every other page
- * sits in one band of its own.
- */
 export const PageBody = ({ children, banded = false }) => (
   <div className="page">
     <div className="sheet is-bare">
@@ -116,7 +109,6 @@ export const Footer = () => (
   </footer>
 );
 
-/** The mint coin in the corner that takes you back to the top; appears after scrolling. */
 export const BackToTopChip = () => {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
@@ -127,10 +119,8 @@ export const BackToTopChip = () => {
   }, []);
   return (
     <button type="button" onClick={scrollTop} aria-label="Back to top" tabIndex={visible ? 0 : -1} className={`to-top${visible ? " is-visible" : ""}`}>
-      {/* a coin waiting to be picked up, with an up chevron in its middle */}
       <svg viewBox="0 0 100 100" aria-hidden="true">
         <Coin cx={50} cy={50} r={48} c={EMBLEM.c}>
-          {/* a small up chevron: a dark stroke under a white one */}
           <path d="M43.5 54 L50 47 L56.5 54" fill="none" stroke="var(--ink)" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
           <path d="M43.5 54 L50 47 L56.5 54" fill="none" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
         </Coin>

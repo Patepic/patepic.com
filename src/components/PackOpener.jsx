@@ -6,7 +6,6 @@ import { openPack } from "../lib/pack";
 import { CardBack, ReviewCard } from "./ReviewCard";
 import { PaperButton } from "./paper";
 
-// how long the pack shakes, then how long it takes to tear before the cards come out
 const SHAKE_MS = 650;
 const TEAR_MS = 700;
 
@@ -23,7 +22,6 @@ export const PackWrapper = ({ phase = "sealed" }) => (
   </span>
 );
 
-/** One dealt card: face down until it's clicked, then the review card, which links to the review. */
 const PackSlot = memo(function PackSlot({ review, index, flipped, onFlip }) {
   const rare = parseFloat(review.rating) >= 9;
   return (
@@ -76,14 +74,12 @@ export function PackOpener({ reviews, children }) {
 
   const close = () => dialog.current?.close();
 
-  // the shake, then the tear, then the cards
   useEffect(() => {
     if (phase !== "shake" && phase !== "tear") return undefined;
     const t = setTimeout(() => setPhase(phase === "shake" ? "tear" : "dealt"), phase === "shake" ? SHAKE_MS : TEAR_MS);
     return () => clearTimeout(t);
   }, [phase]);
 
-  // the page behind stays put while the pack is open
   useEffect(() => {
     if (!pack) return undefined;
     const html = document.documentElement;
@@ -111,7 +107,6 @@ export function PackOpener({ reviews, children }) {
               </button>
             )}
             {god && done && <p className="pack-god logo-type">God pack!</p>}
-            {/* built out of sight while the pack opens, then dealt */}
             <div className={`pack-deal${phase === "dealt" ? " is-dealt" : ""}`} inert={phase !== "dealt"}>
               {pack.cards.slice(0, built).map((review, i) => (
                 <PackSlot key={review.slug} review={review} index={i} flipped={flipped.has(i)} onFlip={flip} />

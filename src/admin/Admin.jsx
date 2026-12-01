@@ -47,7 +47,6 @@ const blank = {
 
 const PAGE_SIZE = 10;
 
-// the link the server makes from a title, shown as the Link field's placeholder
 const titleSlug = (title) => title.toLowerCase().replace(/[^\w\s-]/g, "").trim().replace(/[\s_-]+/g, "-");
 
 export default function Admin() {
@@ -106,7 +105,6 @@ export default function Admin() {
     }
   };
 
-  // what Fix filler would change in each review's summary and body
   const filler = useMemo(
     () =>
       reviews
@@ -271,7 +269,6 @@ function ReviewEditor({ review, allReviews, onClose, onSaved }) {
   const dateYear = getYearFromDate(form.date);
   const awardsAllowed = dateYear !== null && dateYear >= AWARDS_START_YEAR;
 
-  // awards other reviews from the same year already have: greyed out with who has them
   const takenBy = useMemo(() => {
     const map = new Map();
     if (!awardsAllowed) return map;
@@ -417,7 +414,6 @@ function ReviewEditor({ review, allReviews, onClose, onSaved }) {
           <label className="alabel">
             <span>
               Review body (Markdown) *
-              {/* the same count the review page shows, so it's clear whether screenshots are worth adding */}
               {form.body.trim() && <span className="read-meta"> · {readMinutes(form.body)} min read · {wordCount(form.body).toLocaleString()} words</span>}
             </span>
             <textarea className="in code" rows={18} value={form.body} onChange={(e) => set("body", e.target.value)} placeholder="Write your review here." />

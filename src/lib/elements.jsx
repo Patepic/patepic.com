@@ -111,12 +111,9 @@ const TIER_ELEMENT = { "★": "heart", "S+": "diamond", "S": "water", "A": "saku
 
 export const getElement = (tier) => ELEMENTS[TIER_ELEMENT[tier]] || ELEMENTS.glitch;
 
-// the site's own coins keep the sakura glyph in the site's colours: mint on card backs, packs and the back-to-top
-// button, and sage on the profile cards
 export const EMBLEM = { ...ELEMENTS.sakura, c: ["#91dcc2", "#326b60", "#e4fff4"] };
 export const PROFILE_ELEMENT = { ...ELEMENTS.sakura, c: ["#a9c8bb", "#326b60", "#fff8eb"] };
 
-/** A hexagon standing on a point, as polygon points. */
 export const hexPoints = (cx, cy, r) =>
   [-90, -30, 30, 90, 150, 210].map((a) => `${cx + r * Math.cos((a * Math.PI) / 180)},${cy + r * Math.sin((a * Math.PI) / 180)}`).join(" ");
 
@@ -144,10 +141,6 @@ export function Coin({ cx, cy, r, c: [c1, , c3], rim = "#e6e9ee", className = ""
   );
 }
 
-/**
- * An element badge: the element's hexagon coin, with its glyph in the middle, or with any icon there instead (the About
- * page's hobbies and watch links).
- */
 export function ElementBadge({ element, children, className = "" }) {
   const [, c2] = element.c;
   return (

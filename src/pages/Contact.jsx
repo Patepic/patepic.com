@@ -10,7 +10,6 @@ const EMAIL = "contact@patepic.com";
 const EMPTY = { name: "", email: "", subject: "", message: "" };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// the questions people ask before writing in
 const FAQ = [
   ["Do you take review keys?", "Yes. A key never buys a score, and the review says it came from a key."],
   ["Do you take review requests?", "I'm happy to hear them. I can't promise every game, but I read every one."],

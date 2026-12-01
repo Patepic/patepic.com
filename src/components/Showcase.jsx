@@ -2,9 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { PaperButton } from "./paper";
 
-// how long each slide stays before the next one slides in
 const SLIDE_TIME = 7000;
-// how far a finger has to drag before it counts as a swipe
 const SWIPE = 50;
 
 /**
@@ -25,7 +23,6 @@ export function Showcase({ slides }) {
   // doubled copy; the copies are hidden from screen readers
   const strip = count > 1 ? [...slides, ...slides] : slides;
   const stripAt = wrap(index, strip.length);
-  // a dot goes the short way round to its slide
   const goTo = (i) => {
     let step = wrap(i - at, count);
     if (step > count / 2) step -= count;
@@ -63,7 +60,6 @@ export function Showcase({ slides }) {
     >
       <div className="showcase-track">
         {strip.map((slide, j) => {
-          // how many places from the current slide, wrapping round so the last sits just before the first
           let offset = wrap(j - stripAt, strip.length);
           if (offset > strip.length / 2) offset -= strip.length;
           const place = offset === 0 ? "" : Math.abs(offset) === 1 ? " is-side" : " is-away";

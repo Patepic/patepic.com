@@ -4,10 +4,8 @@ import { Twitch, Youtube, Mail } from "lucide-react";
 import { creator } from "../data/creator";
 import { Blossom } from "./ui/decor";
 
-/** A small pink sakura blossom with an ink outline, set either side of a section heading. */
 const HeadingBlossom = () => <Blossom className="heading-blossom" stroke="var(--ink)" strokeWidth={14} />;
 
-/** A section heading between two blossoms, with an optional one-line tagline under it. */
 export const SectionHeading = ({ children, sub, as: Tag = "h2", className = "" }) => (
   <>
     <Tag className={`h logo-type ${className}`}><HeadingBlossom />{children}<HeadingBlossom /></Tag>
@@ -15,10 +13,6 @@ export const SectionHeading = ({ children, sub, as: Tag = "h2", className = "" }
   </>
 );
 
-/**
- * A page's title with its intro as plain text under it and a thin rule below. Inner pages line up on the left;
- * `centered` is for the showcase pages.
- */
 export const PageHead = ({ title, children, centered = false }) => (
   <header className={`pagehead flipin d2${centered ? " is-centered" : ""}`}>
     <h1 className="h page-title logo-type">{title}</h1>
@@ -26,7 +20,6 @@ export const PageHead = ({ title, children, centered = false }) => (
   </header>
 );
 
-/** TTYD dialogue box; `name` puts a straight pink name flag on its top edge. */
 export const TextBox = ({ name, children, className = "", ...props }) => (
   <div className={`box${name ? " has-flag" : ""} ${className}`} {...props}>
     {name && <span className="flag">{name}</span>}
@@ -67,7 +60,6 @@ const socialLinks = () => [
   ...creator.youtubeChannels.map((c) => ({ href: c.url, label: `YouTube: ${c.name}`, Icon: Youtube, platform: "YouTube", handle: c.handle })),
 ];
 
-/** Larger social tiles for the footer: the icon, the platform's name and my handle there. */
 export const SocialTiles = () => (
   <div className="soc-tiles">
     {socialLinks().map(({ href, label, Icon, platform, handle }) => (
@@ -79,7 +71,6 @@ export const SocialTiles = () => (
   </div>
 );
 
-/** Paper sticker buttons for Twitch, YouTube and (optionally) email. */
 export const SocialStickers = ({ email = false, className = "" }) => (
   <div className={`socials ${className}`}>
     {socialLinks().map(({ href, label, Icon }) => (

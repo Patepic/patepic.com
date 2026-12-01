@@ -33,7 +33,6 @@ export default function Guidelines() {
                 <div className="key-body">
                   <h3>
                     {label}
-                    {/* the element the tier's cards wear, so a card's badge can be looked up here */}
                     <span className="key-element"><ElementBadge element={element} />{element.name}</span>
                   </h3>
                   <p>{desc}</p>

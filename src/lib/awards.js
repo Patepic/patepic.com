@@ -36,7 +36,6 @@ const BY_NAME = new Map(AWARDS.map((a) => [a.name.toLowerCase(), a]));
 /** The badge for an award name; names outside the list get a plain gold trophy. */
 export const awardBadge = (name = "") => BY_NAME.get(name.trim().toLowerCase()) ?? { name, Icon: Trophy, color: GOLD };
 
-/** Awards on a review as { name, explanation } objects, dropping blanks. */
 export const normalizeAwards = (list) =>
   (Array.isArray(list) ? list : [])
     .map((a) => (typeof a === "string" ? { name: a, explanation: "" } : a))

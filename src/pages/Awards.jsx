@@ -35,7 +35,6 @@ export default function Awards() {
     .filter((r) => r.awards.length > 0)
     .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0)), [reviews, year]);
   const badgeCount = games.reduce((n, g) => n + g.awards.length, 0);
-  // until a year's awards are handed out, that year's games in A tier or better show instead, in tier list order
   const topOfYear = useMemo(() => {
     const cutoff = TIERS.indexOf(TOP_TIER_CUTOFF);
     return reviews
@@ -57,7 +56,6 @@ export default function Awards() {
         <p className="ysub">{`${games.length} ${games.length === 1 ? "game" : "games"} · ${badgeCount} ${badgeCount === 1 ? "badge" : "badges"}`}</p>
       )}
 
-      {/* this year's page counts down to its awards from January 1 */}
       {year === CURRENT_YEAR && <AwardsCountdown className="mt-8" />}
 
       {error ? (
@@ -72,7 +70,6 @@ export default function Awards() {
           {topOfYear.length > 0 && (
             <section className="section mt-10">
               <SectionHeading sub="Everything A tier or better, in tier list order, until the awards are out">Top of the year so far</SectionHeading>
-              {/* the top three stand on a podium, #1 raised in the middle; the rest follow smaller, still numbered */}
               <div className="podium">
                 {topOfYear.slice(0, 3).map((r, i) => <RankedCard key={r.slug} review={r} rank={i + 1} />)}
               </div>
@@ -93,7 +90,6 @@ export default function Awards() {
   );
 }
 
-/** A review card with its place in the running on a mint badge at its corner. */
 function RankedCard({ review, rank }) {
   return (
     <div className={`ranked rank-${rank} flipin d${((rank - 1) % 6) + 1}`}>

@@ -7,7 +7,6 @@ import { useReviews } from "../hooks/useReviews";
 import { SectionHeading, TextBox, PaperButton } from "../components/paper";
 import { usePageTitle } from "../hooks/usePageTitle";
 
-/** The 404 as a card that isn't in the set: face down until it's turned over, then a Glitch card with a big question mark for art. */
 function MissingCard() {
   const [flipped, setFlipped] = useState(false);
   const toggle = () => setFlipped((f) => !f);

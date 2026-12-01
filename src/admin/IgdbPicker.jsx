@@ -9,13 +9,11 @@ import { igdbImage } from "@/lib/igdb";
  * the review page. Saves IGDB ids only; the site builds the image URLs at the size each place needs.
  */
 export function IgdbPicker({ title, igdbId, cardImage, heroImage, gallery, minutes, onChange }) {
-  // starts as the review's title and follows it until edited
   const [query, setQuery] = useState(null);
   const [results, setResults] = useState(null);
   const [searching, setSearching] = useState(false);
   const [game, setGame] = useState(null);
 
-  // an existing review opens with its game's images ready to swap
   useEffect(() => {
     if (!igdbId || game?.id === igdbId) return;
     adminFetchIgdbGame(igdbId).then(setGame).catch((e) => toast.error(errorMessage(e)));
@@ -48,7 +46,6 @@ export function IgdbPicker({ title, igdbId, cardImage, heroImage, gallery, minut
   };
 
   const wide = game ? [...game.artworks.map((id) => ({ id, kind: "Artwork" })), ...game.screenshots.map((id) => ({ id, kind: "Screenshot" }))] : [];
-  // up to two shots go in the review text; picking a third drops the first
   const toggleShot = (id) => onChange({ gallery: gallery.includes(id) ? gallery.filter((g) => g !== id) : [...gallery, id].slice(-2) });
   const card = igdbImage(cardImage, "cover_big");
   const hero = igdbImage(heroImage, "720p") || card;
@@ -125,7 +122,6 @@ export function IgdbPicker({ title, igdbId, cardImage, heroImage, gallery, minut
                 <li key={id}>
                   <button type="button" onClick={() => toggleShot(id)} aria-pressed={gallery.includes(id)} aria-label={`${gallery.includes(id) ? "Remove" : "Add"} this ${kind.toLowerCase()}`} title={kind}>
                     <img src={igdbImage(id, "logo_med")} alt="" loading="lazy" />
-                    {/* the order they go in the review: the first pick comes first */}
                     {gallery.includes(id) && <span className="igdb-order">{gallery.indexOf(id) + 1}</span>}
                   </button>
                 </li>

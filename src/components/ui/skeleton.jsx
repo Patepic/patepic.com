@@ -10,10 +10,8 @@ const Line = ({ w = "100%", title = false }) => <span className={`skel-line${tit
 
 const Lines = ({ widths }) => <span className="skel-lines">{widths.map((w, i) => <Line key={i} w={w} />)}</span>;
 
-// while a tier is unknown, the tier colour is a soft blue
 const UNKNOWN_TIER = { "--tier": "color-mix(in srgb, var(--accent-light) 45%, var(--paper))" };
 
-/** Home's banner: plain dark forest green where art goes, with the words box over it holding a kicker, title and two lines. */
 export const ShowcaseSkeleton = () => (
   <section className="showcase skel-wait" aria-label="Loading the highlights">
     <div className="showcase-slide is-pattern">
@@ -26,7 +24,6 @@ export const ShowcaseSkeleton = () => (
   </section>
 );
 
-/** The review page: the art hero, the graded label, then a few paragraphs. */
 export const ReviewSkeleton = () => (
   <div className="review skel-wait" aria-label="Loading the review">
     <div className="review-column" style={UNKNOWN_TIER}>
@@ -39,7 +36,6 @@ export const ReviewSkeleton = () => (
   </div>
 );
 
-/** An award panel: the cover, the game's date and title, and a couple of badge rows. */
 export const AwardSkeleton = () => (
   <article className="award skel-wait" aria-hidden="true">
     <div className="award-head">
@@ -50,7 +46,6 @@ export const AwardSkeleton = () => (
   </article>
 );
 
-/** Year in Gaming's top: the Game of the Year as a face-down card beside its details, then the stats card. */
 export const YearSkeleton = () => (
   <div className="skel-wait" aria-label="Loading the year">
     <div className="goty mt-10">

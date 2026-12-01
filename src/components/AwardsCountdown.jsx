@@ -42,12 +42,10 @@ function useAwardsCountdown(lastDays) {
   return active ? { release, now, left } : null;
 }
 
-/** The countdown to this year's awards, as a plum card-back panel with the time left on cream tiles. */
 export function AwardsCountdown({ lastDays, link = false, className = "" }) {
   const countdown = useAwardsCountdown(lastDays);
   if (!countdown) return null;
   const { release, now, left } = countdown;
-  // a month or more out it adds a months tile; the seconds always tick so it visibly counts down
   const months = monthsBetween(now, release.getTime());
   const rest = months ? release.getTime() - addMonths(now, months) : left;
   const parts = [

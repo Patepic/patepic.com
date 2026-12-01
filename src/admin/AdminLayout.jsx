@@ -5,7 +5,6 @@ import { Footer } from "../components/shell";
 
 const tab = ({ isActive }) => `tab${isActive ? " is-on" : ""}`;
 
-/** The admin's own frame: same paper look, tabs and footer as the site, but calm, with no petals or flip-ins. */
 export function AdminLayout() {
   const { user, logout } = useAuth();
   return (
@@ -17,7 +16,6 @@ export function AdminLayout() {
       </header>
       <main className="flex-1">
         <div className="page">
-          {/* the same binder tabs as the site; the two actions sit at the far end */}
           {user && (
             <nav className="tabs" aria-label="Admin">
               <NavLink to="/admin" end className={tab}>Reviews</NavLink>

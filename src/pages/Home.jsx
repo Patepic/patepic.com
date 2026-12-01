@@ -3,7 +3,7 @@ import { useReviews } from "../hooks/useReviews";
 import { useNowPlaying } from "../hooks/useNowPlaying";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { creator } from "../data/creator";
-import modelImg from "../assets/model.png";
+import modelImg from "../assets/model.webp";
 import { PackOpener, PackWrapper } from "../components/PackOpener";
 import { SectionHeading, TextBox, PaperButton, SocialStickers } from "../components/paper";
 import { ShowcaseSkeleton } from "../components/ui/skeleton";
@@ -19,7 +19,6 @@ import { TIERS, getTier, compareReviewsByRank } from "../lib/tier";
 const coverSrc = (url) => (!url ? null : url.startsWith("http") ? url : `https://${url}`);
 const byNewest = (a, b) => new Date(b.created_at) - new Date(a.created_at);
 const scoreOf = (review) => parseFloat(review.rating);
-// how many cards each shelf holds
 const SHELF_SIZE = 8;
 const QUOTE_MAX = 140;
 const QUOTE_MIN_SCORE = 8;
@@ -38,7 +37,6 @@ const CALLOUT_SPOTS = [
   { side: "right", tag: [73, 317], bend: [58, 317], dot: [24, 388] },
 ];
 
-/** The value that turns up most often, or null when there's none. */
 function mostCommon(values) {
   const counts = new Map();
   values.forEach((v) => counts.set(v, (counts.get(v) || 0) + 1));
@@ -47,7 +45,6 @@ function mostCommon(values) {
   return best;
 }
 
-/** The banner's slides: live now (when streaming), the newest review, a quote from another, and my favorite. The awards countdown has its own spot further down. */
 function useSlides(reviews, featured, nowPlaying) {
   return useMemo(() => {
     const slides = [];
@@ -84,7 +81,6 @@ export default function Home() {
   }, [reviews]);
 
   const slides = useSlides(reviews, featured, nowPlaying);
-  // the game I'm playing drops off on its own once its review is up
   const [homeExtras, setHomeExtras] = useState({ playing: null, schedule: [] });
   useEffect(() => {
     let live = true;
@@ -92,7 +88,6 @@ export default function Home() {
     return () => { live = false; };
   }, []);
   const playing = homeExtras.playing && !isReviewed(homeExtras.playing, reviews) ? homeExtras.playing : null;
-  // the numbers under the pitch: how many reviews, on how many platforms, and the average score
   const stats = useMemo(() => {
     if (!reviews.length) return null;
     const scores = reviews.map(scoreOf).filter((n) => !Number.isNaN(n));
@@ -102,7 +97,6 @@ export default function Home() {
       average: scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : "–",
     };
   }, [reviews]);
-  // the tags pointing at the model, like a character sheet: my favorite, and where and what I play most
   const callouts = useMemo(() => {
     if (!reviews.length) return [];
     const genres = reviews.flatMap((r) => (Array.isArray(r.genre) ? r.genre : String(r.genre || "").split(","))).map((g) => g.trim()).filter(Boolean);
@@ -112,13 +106,11 @@ export default function Home() {
       { label: "Top genre", value: mostCommon(genres) },
     ].filter((c) => c?.value);
   }, [reviews, featured]);
-  // the shelves skip games the banner already shows, so nothing repeats on the page
   const shelved = useMemo(() => {
     const inBanner = new Set(slides.map((slide) => slide.slug).filter(Boolean));
     return reviews.filter((r) => !inBanner.has(r.slug));
   }, [reviews, slides]);
   const latest = useMemo(() => [...shelved].sort(byNewest).slice(0, SHELF_SIZE), [shelved]);
-  // the top of the tier list, in the tier list's own order, leaving out what Latest Reviews already shows
   const topRated = useMemo(
     () => shelved.filter((r) => TIERS.includes(getTier(r.rating, r)) && !latest.includes(r)).sort(compareReviewsByRank).slice(0, SHELF_SIZE),
     [shelved, latest],
@@ -126,7 +118,6 @@ export default function Home() {
 
   return (
     <div className="home">
-      {/* who I am, first: the pitch on one side, the model stepping out of a card panel on the other */}
       <section className="band">
       <div className="band-inner landing">
         <div className="landing-text">
@@ -152,7 +143,6 @@ export default function Home() {
         <div className="landing-art flipin d3" aria-hidden="true">
           <span className="landing-panel" />
           <img src={modelImg} alt="" className="landing-model" />
-          {/* tags on thin lines pointing at the model, like a reference sheet */}
           <svg className="callout-lines" aria-hidden="true">
             {callouts.map((c, i) => {
               const { tag, bend, dot } = CALLOUT_SPOTS[i];
@@ -185,7 +175,6 @@ export default function Home() {
           {/* waits for the reviews, so a game that's just been reviewed never shows for a moment */}
           {!loading && <PlayingCard playing={playing} schedule={homeExtras.schedule} />}
 
-          {/* the home page only counts down the last two weeks; the Awards page counts down all year */}
           <AwardsCountdown lastDays={14} link className="section" />
 
           {nowPlaying && <LiveStrip game={nowPlaying} />}
@@ -203,7 +192,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* on the plain page colour, so the footer under it stands apart */}
       {!error && (
       <section className="band">
         <div className="band-inner">
@@ -216,7 +204,6 @@ export default function Home() {
                     <PackWrapper />
                   </button>
                   <div className="pack-promo-text">
-                    {/* the model peeks over the top of the box */}
                     <span className="peek" aria-hidden="true"><img src={modelImg} alt="" /></span>
                     <TextBox>
                       Every pack deals five of my reviews as cards. Flip them over one by one, then click any card to read the review. Pull a 9 or 10 and it comes out in gold.
@@ -238,7 +225,6 @@ export default function Home() {
   );
 }
 
-/** What I'm playing now and when I stream next. Each half shows only when it has something in it. */
 function PlayingCard({ playing, schedule }) {
   const streams = upcomingStreams(schedule);
   if (!playing && !streams.length) return null;

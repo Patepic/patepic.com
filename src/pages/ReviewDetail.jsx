@@ -87,7 +87,6 @@ export default function ReviewDetail() {
       const seriesList = toList(fetched.series);
       const shared = (other) => toList(other.genre).filter((g) => genreList.includes(g)).length;
       const sameSeries = (other) => toList(other.series).some((s) => seriesList.includes(s));
-      // three picks to read next: the same series first, then games sharing a genre, a little shuffled
       setRelated(all
         .filter((other) => other.slug !== fetched.slug && (sameSeries(other) || shared(other) > 0))
         .map((other) => ({ other, score: (sameSeries(other) ? 10 : 0) + shared(other) + Math.random() }))
@@ -121,7 +120,6 @@ export default function ReviewDetail() {
   const heading = (Tag) => function Heading({ node, children }) {
     return <Tag id={idByLine.get(node?.position?.start.line)}>{children}</Tag>;
   };
-  // a paragraph a screenshot follows gets it right after, framed like the art up top
   const paragraph = ({ node, children }) => {
     const shot = shots.get(node?.position?.start.line);
     return (
@@ -132,7 +130,6 @@ export default function ReviewDetail() {
     );
   };
 
-  // the hero's basics, each under a small label: when, on what, how I got it, for how long, what kind of release, and how long the read is
   const basics = [
     ["Played", review.date],
     ["On", review.platform],
@@ -150,7 +147,6 @@ export default function ReviewDetail() {
         <article className="review-column">
           <Link to="/reviews" className="back-link"><ArrowLeft aria-hidden="true" />All reviews</Link>
 
-          {/* the game's art across the top in its own colours with just the grade on it; the title, my notes and the basics sit under it */}
           <header className="review-hero flipin d2">
             <div className="review-hero-frame">
               {cover && <img src={cover} alt="" className="review-hero-art" />}
@@ -166,7 +162,6 @@ export default function ReviewDetail() {
               {genres.length > 0 && (
                 <ul className="review-hero-genres" aria-label="Genres">{genres.map((g) => <li key={g}>{g}</li>)}</ul>
               )}
-              {/* a free key or a gift is said up front, before the review starts */}
               {DISCLOSURES[review.acquired] && <p className="review-disclosure">{DISCLOSURES[review.acquired]}</p>}
               {awards.length > 0 && (
                 <ul className="review-hero-awards" aria-label="Awards">
@@ -189,7 +184,6 @@ export default function ReviewDetail() {
             </div>
           )}
 
-          {/* the pros and cons, then the review signs off with the big score, the tier, whether I'd recommend it and any awards */}
           <section className="ledger" aria-label="Pros, cons and score">
             {review.pros?.length > 0 && (
               <div className="is-pro">

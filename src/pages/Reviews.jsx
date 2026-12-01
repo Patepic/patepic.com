@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import { Check, ChevronDown, Search, X } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
 import { TextBox, PaperButton, PageHead } from "../components/paper";
 import { PackOpener } from "../components/PackOpener";
@@ -8,7 +8,7 @@ import { LoadingCard, ReviewCard } from "../components/ReviewCard";
 import { getElement, ElementBadge } from "../lib/elements";
 import { PlatformIcon } from "../components/PlatformIcon";
 import { fetchReviews } from "../lib/api";
-import { TIERS, getTier, getTierColor, getTierLabel, compareReviewsByRank } from "../lib/tier";
+import { TIERS, getTier, getTierLabel, compareReviewsByRank } from "../lib/tier";
 import { usePageTitle } from "../hooks/usePageTitle";
 
 const SORTS = ["recent", "oldest", "standing", "score-desc", "score-asc", "a-z"];
@@ -19,6 +19,67 @@ const parseTiers = (param) => {
   const slugs = param.split(",");
   return TIERS.filter((t) => slugs.includes(TIER_SLUG[t]));
 };
+
+// the platform list is grouped by family, in this order; anything not listed goes under Other
+const PLATFORM_FAMILIES = [
+  ["Nintendo", ["Switch 2", "Switch", "Wii U", "Wii", "GameCube", "N64", "SNES", "NES", "3DS", "DS", "Game Boy Advance", "Game Boy Color", "Game Boy"]],
+  ["PlayStation", ["PS5", "PS4", "PS3", "PS2", "PlayStation", "PS Vita", "PSP"]],
+  ["Xbox", ["Xbox Series X|S", "Xbox One", "Xbox 360", "Xbox"]],
+  ["PC", ["PC"]],
+];
+
+const groupPlatforms = (platforms) => {
+  const groups = PLATFORM_FAMILIES.map(([family, members]) => [family, members.filter((m) => platforms.includes(m))]);
+  const known = new Set(PLATFORM_FAMILIES.flatMap(([, members]) => members));
+  groups.push(["Other", platforms.filter((p) => !known.has(p))]);
+  return groups.filter(([, members]) => members.length > 0);
+};
+
+/**
+ * The platform filter: one button like the other dropdowns, opening a list grouped by family where any number of
+ * platforms can be ticked. It closes on a click outside or Escape.
+ */
+function PlatformMenu({ platforms, picked, onToggle, onClear, disabled }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDown = (e) => { if (!box.current?.contains(e.target)) setOpen(false); };
+    const onKey = (e) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("pointerdown", onDown); document.removeEventListener("keydown", onKey); };
+  }, [open]);
+  const label = picked.length === 0 ? "All platforms" : picked.length === 1 ? picked[0] : `${picked.length} platforms`;
+  return (
+    <div className="platform-menu" ref={box}>
+      <button type="button" className="field select" onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="true" disabled={disabled}>
+        <span>{label}</span>
+        <ChevronDown className="h-4 w-4" aria-hidden="true" />
+      </button>
+      {open && (
+        <div className="select-menu platform-list" role="group" aria-label="Platforms">
+          {groupPlatforms(platforms).map(([family, members]) => (
+            <div key={family} className="platform-family">
+              <span className="lbl">{family}</span>
+              {members.map((platform) => {
+                const on = picked.includes(platform);
+                return (
+                  <button key={platform} type="button" role="menuitemcheckbox" aria-checked={on} onClick={() => onToggle(platform)} className={`platform-option${on ? " is-on" : ""}`}>
+                    <PlatformIcon platform={platform} />
+                    <span>{platform}</span>
+                    {on && <Check className="h-4 w-4" aria-hidden="true" />}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+          {picked.length > 0 && <button type="button" className="clear" onClick={onClear}>Clear platforms</button>}
+        </div>
+      )}
+    </div>
+  );
+}
 
 let restoreChecked = false;
 
@@ -34,7 +95,6 @@ export default function Reviews() {
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
   const [params, setParams] = useSearchParams();
-  const [mobileFilters, setMobileFilters] = useState(false);
 
   useEffect(() => {
     if (openedFromRestoredTab() && window.location.search) setParams({}, { replace: true });
@@ -128,7 +188,6 @@ export default function Reviews() {
   const page = Math.min(requestedPage, Math.max(1, totalPages));
   const paginated = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const clearAll = () => setParam({ q: "", platform: "", genre: "", tier: "", verdict: "", sort: "" });
-  // the whole collection, counted per element; each one filters the list to that tier
   const collection = useMemo(() => TIERS.map((tier) => ({ tier, count: allReviews.filter((r) => getTier(r.rating, r) === tier).length })), [allReviews]);
 
   const activeCount = (platformFiltered ? 1 : 0) + selectedGenres.length + (tierFiltered ? 1 : 0) + (query ? 1 : 0) + (verdict !== "all" ? 1 : 0);
@@ -140,7 +199,6 @@ export default function Reviews() {
         {latestReview?.date ? (
           <> The latest one is <Link to={`/reviews/${latestReview.slug}`} className="link">{latestReview.title}</Link>, from {latestReview.date}.</>
         ) : loading && (
-          // a stand-in for the latest review's line, so the intro is already its full height
           <> The latest one is <span className="skel-line is-inline" />.</>
         )}
       </PageHead>
@@ -173,19 +231,20 @@ export default function Reviews() {
             <Search className="w-4 h-4" aria-hidden="true" />
             <input placeholder="Search reviews…" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search reviews" />
           </label>
+          <PlatformMenu platforms={PLATFORMS} picked={platformFiltered ? pickedPlatforms : []} onToggle={togglePlatform} onClear={() => setParam({ platform: "" })} disabled={loading} />
+          <Select value={selectedGenres[0] ?? "all"} onValueChange={(v) => setSelectedGenres(v === "all" ? [] : [v])}>
+            <SelectTrigger aria-label="Genre" className="field select"><SelectValue placeholder="All genres" /></SelectTrigger>
+            <SelectContent className="select-menu">
+              <SelectItem value="all">All genres</SelectItem>
+              {GENRES.map((g) => <SelectItem key={g} value={g}>{g}</SelectItem>)}
+            </SelectContent>
+          </Select>
           <Select value={verdict} onValueChange={setVerdict}>
             <SelectTrigger aria-label="Verdict" className="field select"><SelectValue /></SelectTrigger>
             <SelectContent className="select-menu">
               <SelectItem value="all">All verdicts</SelectItem>
               <SelectItem value="recommended">Recommended</SelectItem>
               <SelectItem value="avoid">Avoid</SelectItem>
-            </SelectContent>
-          </Select>
-          <Select value={selectedGenres[0] ?? "all"} onValueChange={(v) => setSelectedGenres(v === "all" ? [] : [v])}>
-            <SelectTrigger aria-label="Genre" className="field select"><SelectValue placeholder="All genres" /></SelectTrigger>
-            <SelectContent className="select-menu">
-              <SelectItem value="all">All genres</SelectItem>
-              {GENRES.map((g) => <SelectItem key={g} value={g}>{g}</SelectItem>)}
             </SelectContent>
           </Select>
           <Select value={sort} onValueChange={setSort}>
@@ -199,43 +258,28 @@ export default function Reviews() {
               <SelectItem value="a-z">A → Z</SelectItem>
             </SelectContent>
           </Select>
-          <button type="button" onClick={() => setMobileFilters(!mobileFilters)} className="field filters-toggle" aria-expanded={mobileFilters}>
-            <SlidersHorizontal className="w-4 h-4" aria-hidden="true" /> Filters
-            {activeCount > 0 && <span className="count-badge">{activeCount}</span>}
-          </button>
         </div>
 
-        <div className={`filter-rows${mobileFilters ? " is-open" : ""}`}>
-          <div className="chips" role="group" aria-label="Filter by tier">
-            <span className="lbl">Tier</span>
-            {TIERS.map((tier) => {
-              const on = tierFiltered && selectedTiers.includes(tier);
-              return (
-                <button key={tier} type="button" onClick={() => toggleTier(tier)} aria-pressed={on} aria-label={getTierLabel(tier)} title={getTierLabel(tier)}
-                  style={{ "--c": getTierColor(tier) }} className={`chip-tier${on ? " is-on" : ""}`}>
-                  {tier}
-                </button>
-              );
-            })}
-          </div>
-          <div className="chips" role="group" aria-label="Filter by platform">
-            <span className="lbl">Platform</span>
-            {/* the platforms come from the reviews, so blank chips hold their two rows until they arrive */}
-            {loading && Array.from({ length: 14 }, (_, i) => <span key={i} className="chip-platform is-loading" aria-hidden="true" />)}
-            {PLATFORMS.map((platform) => {
-              const on = platformFiltered && pickedPlatforms.includes(platform);
-              return (
-                <button key={platform} type="button" onClick={() => togglePlatform(platform)} aria-pressed={on} className={`chip-platform${on ? " is-on" : ""}`}>
-                  <PlatformIcon platform={platform} />
-                  {platform}
-                </button>
-              );
-            })}
-            {(activeCount > 0 || sort !== "recent") && (
-              <button type="button" onClick={clearAll} className="clear">Clear all <X className="w-3.5 h-3.5" aria-hidden="true" /></button>
+        {activeCount > 0 && (
+          <div className="filter-tags" aria-label="Active filters">
+            {tierFiltered && selectedTiers.map((tier) => (
+              <button key={tier} type="button" className="filter-tag" onClick={() => toggleTier(tier)}>{getTierLabel(tier)} <X className="w-3.5 h-3.5" aria-label="remove" /></button>
+            ))}
+            {platformFiltered && pickedPlatforms.map((platform) => (
+              <button key={platform} type="button" className="filter-tag" onClick={() => togglePlatform(platform)}>{platform} <X className="w-3.5 h-3.5" aria-label="remove" /></button>
+            ))}
+            {selectedGenres.map((g) => (
+              <button key={g} type="button" className="filter-tag" onClick={() => setSelectedGenres([])}>{g} <X className="w-3.5 h-3.5" aria-label="remove" /></button>
+            ))}
+            {verdict !== "all" && (
+              <button type="button" className="filter-tag" onClick={() => setVerdict("all")}>{verdict === "recommended" ? "Recommended" : "Avoid"} <X className="w-3.5 h-3.5" aria-label="remove" /></button>
             )}
+            {query && (
+              <button type="button" className="filter-tag" onClick={() => setQuery("")}>“{query}” <X className="w-3.5 h-3.5" aria-label="remove" /></button>
+            )}
+            <button type="button" onClick={clearAll} className="clear">Clear all</button>
           </div>
-        </div>
+        )}
       </section>
 
       <div className="count-row">

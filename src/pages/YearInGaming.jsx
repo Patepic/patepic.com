@@ -54,7 +54,6 @@ export default function YearInGaming() {
 
   usePageTitle(`Year in Gaming ${year}`);
 
-  // years before the first one open the first one
   if (yearParam && !Number.isNaN(requested) && requested < AWARDS_START_YEAR) return <Navigate to={`/year-in-gaming/${AWARDS_START_YEAR}`} replace />;
 
   const highlights = HIGHLIGHTS.map((h) => ({ ...h, text: filled(writing.highlights[h.key]) })).filter((h) => h.text);
@@ -168,7 +167,6 @@ function GameOfTheYear({ data }) {
   );
 }
 
-/** The year's numbers as a stats card: the two headline numbers big at the top, the rest in rows like a card's stats bar. */
 function ByTheNumbers({ data }) {
   const game = (r) => (r ? <Link to={`/reviews/${r.slug}`} className="link">{r.title}</Link> : null);
   const headline = [
@@ -181,7 +179,6 @@ function ByTheNumbers({ data }) {
     { label: "Highest rated", value: game(data.highestRated) },
     { label: "Lowest rated", value: game(data.lowestRated) },
     { label: "Biggest surprise", value: game(data.biggestSurprise) },
-    // the series section below already names it when there is one
     { label: "Most reviewed franchise", value: data.seriesMarathons.length ? null : data.mostReviewedFranchise },
     { label: "Genres played", value: data.totalGenresPlayed },
   ].filter((s) => s.value !== null && s.value !== undefined && s.value !== "");
@@ -202,7 +199,6 @@ function ByTheNumbers({ data }) {
   );
 }
 
-/** Series I finished five or more games of this year, each at its own divider with all its cards. */
 function MostPlayedSeries({ data }) {
   if (!data.seriesMarathons.length) return null;
   return (
@@ -224,7 +220,6 @@ function MostPlayedSeries({ data }) {
   );
 }
 
-/** The year month by month, each month at its own divider. */
 function TheJourney({ data }) {
   const months = Object.entries(data.monthlyGames || {}).sort(([a], [b]) => a.localeCompare(b)).filter(([, m]) => m.games?.length);
   if (!months.length) return null;
@@ -245,9 +240,7 @@ function TheJourney({ data }) {
   );
 }
 
-/** A goal as a checklist: its steps ticked or not, a bar for how far along it is, its status, and my note on it. */
 function GoalCard({ goal, targetYear }) {
-  // a checklist lists its steps; a count lists the ones I named as I went; a yes or no lists nothing
   const steps = goal.kind === "count"
     ? (goal.names || []).filter(filled).map((text, k) => ({ id: k, text, done: true }))
     : goal.kind === "once" ? [] : (goal.steps || []).filter((st) => filled(st.text));

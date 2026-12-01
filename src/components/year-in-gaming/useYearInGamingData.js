@@ -19,7 +19,6 @@ function parseReviewDate(review) {
 }
 
 
-/** The review given an award by name that year, if any. */
 function withAward(reviews, name) {
   return reviews.find((r) => normalizeAwards(r.awards).some((a) => a.name.toLowerCase() === name)) || null;
 }

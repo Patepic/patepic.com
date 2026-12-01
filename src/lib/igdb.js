@@ -4,7 +4,6 @@
  */
 export const igdbImage = (id, size) => (id ? `https://images.igdb.com/igdb/image/upload/t_${size}/${id}.jpg` : null);
 
-/** The portrait box art cards and small thumbnails use. */
 export const cardArt = (review, size = "cover_big_2x") => igdbImage(review?.card_image, size);
 
 /** The wide art on the review page and blog posts, falling back to the box art when none was picked. */

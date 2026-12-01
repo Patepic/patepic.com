@@ -20,7 +20,6 @@ const HIGHLIGHTS = [
 
 const newId = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
 
-/** A Markdown box with a small GitHub-style Write | Preview switch. */
 function MarkdownBox({ label, value, onChange, rows = 4 }) {
   const [preview, setPreview] = useState(false);
   return (
@@ -85,9 +84,7 @@ export default function YearInGamingEditor() {
   const setGoal = (i, text) => editGoal(i, (g) => ({ ...g, text }));
   const addGoal = () => setDoc((d) => ({ ...d, goals: [...d.goals, { id: newId(), kind: "list", text: "", steps: [], target: 3, count: 0, names: [], done: false, note: "" }] }));
   const setField = (i, patch) => editGoal(i, (g) => ({ ...g, ...patch }));
-  // counting one up or down keeps a name slot per counted one
   const setCount = (i, count) => editGoal(i, (g) => {
-    // a stretch target lets the count keep going past the main one
     const next = Math.max(0, Math.min(Math.max(Number(g.target) || 1, Number(g.stretchTarget) || 0), count));
     const names = (g.names || []).slice(0, next);
     while (names.length < next) names.push("");
@@ -199,7 +196,6 @@ export default function YearInGamingEditor() {
                       Done
                     </label>
                   )}
-                  {/* the optional stretch, for once the main goal is hit */}
                   <div className="goal-edit-stretch">
                     <span className="alabel !m-0">Stretch goal (optional)</span>
                     <span className="goal-edit-row">

@@ -10,7 +10,6 @@ import { adminFetchHome, adminSaveHome, adminSearchIgdb, fetchReviews, errorMess
 
 const emptyDoc = { playing: null, schedule: [] };
 
-/** Home's extras: the game I'm playing now, and the days I stream. */
 export default function HomeEditor() {
   usePageTitle("Admin · Home");
   const [doc, setDoc] = useState(emptyDoc);

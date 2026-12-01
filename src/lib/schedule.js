@@ -42,7 +42,6 @@ export function upcomingStreams(schedule, now = new Date()) {
 
 const sameDay = (a, b) => a.toDateString() === b.toDateString();
 
-/** "Today", "Tomorrow" or the weekday, in the visitor's own time. */
 export const streamDay = (start, now = new Date()) => {
   if (sameDay(start, now)) return "Today";
   if (sameDay(start, new Date(now.getTime() + 86400000))) return "Tomorrow";

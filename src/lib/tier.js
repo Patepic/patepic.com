@@ -1,7 +1,5 @@
 export const TIERS = ["★", "S+", "S", "A", "B", "C", "D", "F"];
 
-// each tier's colour comes from its card element (Heart, Diamond, Water, Sakura, Grass, Lightning, Fire, Glitch): the
-// original hues as deeper pastels, so they stand clear of the silver frame and still sit with the mint
 const TIER_COLOR = {
   "★": "#E9677F",
   "S+": "#86C3DD",
@@ -26,7 +24,6 @@ const TIER_META = {
 
 export const getTierLabel = (tier) => TIER_META[tier] || "";
 
-// what each tier means, in a line, as the Guidelines lists them
 const TIER_DESCRIPTIONS = {
   "★": "My personal favorites. Not always the best games, but the ones that stuck with me most.",
   "S+": "As good as it gets for me. I'd change almost nothing, and I still think about it.",
@@ -119,7 +116,6 @@ export const compareReviewsByStanding = (a, b) => {
   return reviewTimestamp(b) - reviewTimestamp(a);
 };
 
-/** Tier list order: tier first, then standing within the tier. */
 export const compareReviewsByRank = (a, b) => {
   const byTier = TIERS.indexOf(getTier(a.rating, a)) - TIERS.indexOf(getTier(b.rating, b));
   if (byTier !== 0) return byTier;

@@ -9,7 +9,7 @@ import { useReviews } from "../hooks/useReviews";
 import { getTier } from "../lib/tier";
 import { PageHead } from "../components/paper";
 import { WATCH_LINKS } from "../components/WatchLinks";
-import modelImg from "../assets/model.png";
+import modelImg from "../assets/model.webp";
 import { usePageTitle } from "../hooks/usePageTitle";
 
 const PROFILE = [
@@ -24,7 +24,6 @@ const PROFILE = [
   { label: "Community", value: "Handlers" },
 ];
 
-// each hobby wears an element badge, like the cards
 const HOBBIES = [
   { Icon: Gamepad2, title: "Gaming", desc: "RPGs and adventure titles are my go-to.", element: ELEMENTS.water },
   { Icon: PenLine, title: "Writing game reviews", desc: "I break games down after the credits roll.", element: ELEMENTS.sakura },
@@ -32,10 +31,8 @@ const HOBBIES = [
   { Icon: Trophy, title: "Sports", desc: "I love watching baseball and hockey.", element: ELEMENTS.grass },
 ];
 
-// where to watch, in the same element badges as the hobbies
 const WATCH_ELEMENTS = { Twitch: ELEMENTS.glitch, YouTube: ELEMENTS.heart };
 
-// the hand is dealt from my best tiers only
 const HAND_TIERS = ["★", "S+", "S"];
 
 /** Three of my best games, dealt at random each visit from the reviews already loaded, so it costs no extra requests. */
@@ -50,7 +47,6 @@ function useRandomHand(reviews) {
   }, [reviews]);
 }
 
-/** My profile as a face-down card: click to turn it over and read it. */
 function ProfileCard() {
   const [flipped, setFlipped] = useState(false);
   const toggle = () => setFlipped((f) => !f);
@@ -71,7 +67,6 @@ function ProfileCard() {
           }
         }}
       >
-        {/* face down: a trading card back with the Sakura emblem */}
         <div className="vcard-face creator-side" aria-hidden={flipped}>
           <CardBack name={creator.name} sub="Profile card" tap="Click to turn over" />
         </div>
@@ -99,10 +94,8 @@ export default function About() {
     <div>
       <PageHead title={`Who is ${creator.name}?`}>The person behind the reviews.</PageHead>
 
-      {/* the intro section sits over a big faint copy of the model, cropped to the section */}
       <section className="about-intro">
         <span className="about-ghost" aria-hidden="true"><img src={modelImg} alt="" /></span>
-        {/* the model breaks out of a gold full art panel, with three of my best games fanned out behind like a hand */}
         <div className="spread flipin d3">
           <div className="spread-fan">
             {loading
@@ -118,7 +111,6 @@ export default function About() {
           <span className="spread-panel" aria-hidden="true" />
           <img src={modelImg} alt={`${creator.name}'s VTuber model`} className="spread-model" />
         </div>
-        {/* the intro sits straight on the stage */}
         <div className="about-text flipin d4">
           <p>
             Hey, I'm {creator.name}! Every game I finish becomes a card in my collection. I started reviewing because I kept
