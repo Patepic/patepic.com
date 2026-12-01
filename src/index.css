@@ -41,24 +41,21 @@
 @tailwind utilities;
 
 :root {
-  /* the site's palette */
-  --mint: #91dcc2; /* mint green: the main brand colour, buttons, titles, active nav */
-  --pink: #f3a8d3; /* sakura pink: used sparingly, for blossoms and highlights */
-  --mint-pale: #e4fff4; /* pale mint: supporting backgrounds, the banner and panels */
-  --warm-white: #fff8eb; /* the page */
-  --jade: #326b60; /* deep jade: links and interactive details */
-  --forest: #203b35; /* dark forest green: headings, body text, outlines, the footer and the card frames */
-  --sage: #5f756d; /* muted sage: secondary text */
-  --sage-soft: #d4e4dc; /* soft sage: borders and dividers */
-  --white: #ffffff; /* cards and content surfaces */
-  /* light and deep versions mixed from them */
+  --mint: #91dcc2; 
+  --pink: #f3a8d3; 
+  --mint-pale: #e4fff4; 
+  --warm-white: #fff8eb; 
+  --jade: #326b60; 
+  --forest: #203b35; 
+  --sage: #5f756d;
+  --sage-soft: #d4e4dc;
+  --white: #ffffff; 
   --jade-light: color-mix(in srgb, var(--jade) 45%, var(--sage-soft));
   --page: var(--warm-white);
   --mint-light: color-mix(in srgb, var(--mint) 25%, var(--white));
   --mint-deep: color-mix(in srgb, var(--mint) 70%, var(--jade));
   --text: var(--forest);
   --text-muted: var(--sage);
-  /* tier labels keep their own dark ink */
   --tier-ink: #171C1A;
   --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
 }

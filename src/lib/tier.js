@@ -76,6 +76,21 @@ export const getTier = (rating, { recommended, cons, isFeatured } = {}) => {
 
 export const getTierColor = (tier) => TIER_COLOR[tier] || TIER_COLOR.A;
 
+/**
+ * A card's rarity, the way the Pokémon TCG marks it: a black circle, diamond or star for the everyday cards, and gold
+ * stars for the full art ones. D and F are common, B and C uncommon, A a holo rare, a 9 an illustration rare, a 10 a
+ * special illustration rare, and a favorite a hyper rare.
+ */
+export const getRarity = (rating, tier) => {
+  const score = parseFloat(rating);
+  if (tier === "★") return { name: "Hyper Rare", symbol: "★★★", gold: true };
+  if (score >= 10) return { name: "Special Illustration Rare", symbol: "★★", gold: true };
+  if (score >= 9) return { name: "Illustration Rare", symbol: "★", gold: true };
+  if (tier === "A") return { name: "Holo Rare", symbol: "★", gold: false };
+  if (tier === "B" || tier === "C") return { name: "Uncommon", symbol: "◆", gold: false };
+  return { name: "Common", symbol: "●", gold: false };
+};
+
 const proCount = (review) => (Array.isArray(review?.pros) ? review.pros.length : 0);
 
 const conCount = (review) => {

@@ -1,6 +1,6 @@
 import { useCallback, useId, useLayoutEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { NO_FLAWS, getTier, getTierLabel } from "../lib/tier";
+import { NO_FLAWS, getRarity, getTier, getTierLabel } from "../lib/tier";
 import { Coin, EMBLEM, ElementBadge, getElement } from "../lib/elements";
 import { getYearFromDate } from "../lib/year";
 import { creator } from "../data/creator";
@@ -85,7 +85,7 @@ const ART_Y = 81;
  * art filling the card; the score shows in a circle, or a diamond when `diamond` is set. `coverTop` keeps the top of tall art in view.
  * `plain` swaps the element-coloured body for silver, for cards that are mostly text.
  */
-export function VCardFace({ element: el, score, diamond = false, full = false, holoFrame = false, plain = false, title, cover, coverTop = false, stats = "", body, pills, year, plate, footer }) {
+export function VCardFace({ element: el, score, diamond = false, full = false, holoFrame = false, plain = false, title, cover, coverTop = false, stats = "", body, pills, year, plate, rarity, footer }) {
   const uid = useId().replace(/:/g, "");
   const titleRef = useRef(null);
   useFitTitle(titleRef, title);
@@ -97,9 +97,14 @@ export function VCardFace({ element: el, score, diamond = false, full = false, h
   const metal = holoFrame ? url("rainbow") : full ? url("gold") : url("silver");
   const pillText = full ? "#fff" : el.ink;
   const scoreText = String(score);
-  const plateText = `${plate} ${full ? "★" : "◆"}`;
-  // the tier pill fits its words: Barlow's bold letters at this size run about 6.6 units wide
-  const plateWidth = Math.round(plateText.length * 6.6 + 16);
+  // the rarity mark after the tier, drawn as shapes so each sits square in the middle of the pill: black on everyday
+  // cards, gold on the full art ones, like the Pokémon TCG
+  const mark = rarity?.symbol ?? (full ? "★" : "●");
+  const markShape = mark[0] === "★" ? "star" : mark[0] === "◆" ? "diamond" : "circle";
+  const markCount = [...mark].length;
+  const markWidth = markCount * 13;
+  // the tier pill fits its words (Barlow's bold letters at this size run about 8.4 units wide) and its marks
+  const plateWidth = Math.round(plate.length * 8.4 + markWidth + 26);
   // with no text box the art runs down into its space, and the stats bar moves down with it
   const artEnd = body || full ? 596 : 666;
   const statsDrop = artEnd - 596;
@@ -201,7 +206,9 @@ export function VCardFace({ element: el, score, diamond = false, full = false, h
               wordmark is metal, and pros and cons are open windows over what's behind them */}
           <rect x="31" y={rowY} width="172" height={rowH} fill={metal} {...cellLine} />
           <text x="117" y={rowY + rowH / 2} textAnchor="middle" dominantBaseline="central" fontFamily="Luckiest Guy" fontSize="27" letterSpacing="1" fill={INK}>PATEPIC</text>
-          {/* pros and cons are two rounded windows cut into a strip of the frame's metal, so their corners stay filled */}
+          {/* pros and cons are two rounded windows cut into a strip of the frame's metal, so their corners stay filled; on full
+              art a soft dark wash sits in them so their words read over busy art */}
+          {full && <path fill={INK} opacity=".55" d={`${roundedRect(205, rowY + 2, 169, rowH - 4, 6)} ${roundedRect(378, rowY + 2, 169, rowH - 4, 6)}`} />}
           <path fillRule="evenodd" fill={metal} d={`M201 ${rowY - 2}H551V${rowY + rowH + 2}H201Z ${roundedRect(205, rowY + 2, 169, rowH - 4, 6)} ${roundedRect(378, rowY + 2, 169, rowH - 4, 6)}`} />
           {/* on the line between pros and cons, in the frame's metal: a small diamond, with a triangle pointing down at it from
               the top and one pointing up at it from the bottom */}
@@ -215,8 +222,16 @@ export function VCardFace({ element: el, score, diamond = false, full = false, h
           {/* the tier and its rarity sit on a small pill in the tier's colour */}
           {/* it sits centred in the gap between the bottom row and the frame's edge, touching neither, as far in from the
               right as the credit is from the left */}
-          <path fill={plain ? url("silver") : c1} d={roundedRect(543 - plateWidth, 783, plateWidth, 16, 8)} />
-          <text x={543 - plateWidth / 2} y="791" textAnchor="middle" dominantBaseline="central" fontFamily="Barlow" fontWeight="800" fontSize="12" fill={INK}>{plateText}</text>
+          <path fill={plain ? url("silver") : full ? c1 : `color-mix(in srgb, ${c1} 45%, #fff)`} d={roundedRect(543 - plateWidth, 781.5, plateWidth, 19, 9.5)} />
+          <text x={543 - 10 - markWidth - 4} y="791" textAnchor="end" dominantBaseline="central" fontFamily="Barlow" fontWeight="800" fontSize="15" fill={INK}>{plate}</text>
+          <g fill={rarity?.gold ? "#ffd34d" : INK} stroke={rarity?.gold ? INK : "none"} strokeWidth="1.2" strokeLinejoin="round">
+            {Array.from({ length: markCount }, (_, i) => {
+              const cx = 543 - 10 - 6.5 - i * 13;
+              if (markShape === "circle") return <circle key={i} cx={cx} cy="791" r="4" />;
+              if (markShape === "diamond") return <rect key={i} x={cx - 3.5} y="787.5" width="7" height="7" transform={`rotate(45 ${cx} 791)`} />;
+              return <path key={i} transform={`translate(${cx} 791.6)`} d="M0-6.3 1.85-2.15 6.3-1.95 2.95 1 4 5.5 0 3.1-4 5.5-2.95 1-6.3-1.95-1.85-2.15Z" />;
+            })}
+          </g>
         </svg>
 
         <span ref={titleRef} className="vcard-title" style={box(338, 18, 198, 62)}><span>{title}</span></span>
@@ -327,6 +342,7 @@ export function ReviewCard({ review, size = "sm" }) {
           holoFrame={tier === "★"}
           year={year}
           plate={tier === "★" ? "Favorite" : `${tier} · ${getTierLabel(tier)}`}
+          rarity={getRarity(review.rating, tier)}
         />
         <CardShine holo={holo} />
       </Link>

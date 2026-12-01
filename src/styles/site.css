@@ -590,8 +590,8 @@ button.tab { cursor: pointer; }
 /* the tier letters' outline scales with the letter, and the shadow is drawn from the outlined shape so it sits square under it */
 .tier-letter, .key-sticker span { -webkit-text-stroke-width: 0.13em; text-shadow: none; filter: drop-shadow(0 0.08em 0 var(--ink)); }
 .tier-letter { font-size: 2.4rem; line-height: 1; color: #fff; }
-.tier-label small { font-size: var(--fs-2xs); font-weight: 900; letter-spacing: var(--ls-label); text-transform: uppercase; color: #2b2422; }
-.tier-count { font-size: var(--fs-2xs); font-weight: 800; color: color-mix(in srgb, #2b2422 69%, transparent); }
+.tier-label small { font-size: var(--fs-2xs); font-weight: 900; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--text); }
+.tier-count { font-size: var(--fs-2xs); font-weight: 800; color: var(--text); }
 /* every card is the same size: fixed width, 16:9 art like the covers, and room for the longest title */
 .tier-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 20px 18px; padding: 18px 16px 16px; }
 .tier-empty { grid-column: 1 / -1; align-self: center; font-weight: 800; color: color-mix(in srgb, var(--text) 65%, transparent); }
@@ -1134,7 +1134,7 @@ textarea.in { resize: vertical; min-height: 120px; }
 @keyframes pack-drop { to { transform: translateY(35%); opacity: 0; } }
 
 /* the overlay the pack opens in */
-.pack-dialog { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow-y: auto; background: rgba(28, 20, 26, 0.96); color: #fff; }
+.pack-dialog { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow-y: auto; background: color-mix(in srgb, var(--forest) 96%, transparent); color: #fff; }
 .pack-dialog::backdrop { background: transparent; }
 .pack-dialog.is-god { background: rgba(40, 28, 8, 0.96); }
 .pack-stage { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; min-height: 100%; padding: 56px 16px 32px; }
