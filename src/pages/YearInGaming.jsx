@@ -16,10 +16,10 @@ import { YearSkeleton } from "../components/ui/skeleton";
 import { goalProgress, goalStatus, goalStretch } from "../lib/goals";
 
 const HIGHLIGHTS = [
-  { key: "moments", title: "Favorite moments", color: "var(--orange-light)" },
-  { key: "changed", title: "How my gaming changed", color: "var(--peach-soft)" },
-  { key: "surprises", title: "Biggest surprises", color: "#ffe4cf" },
-  { key: "disappointments", title: "Biggest disappointments", color: "#ead8cc" },
+  { key: "moments", title: "Favorite moments", color: "var(--mint-light)" },
+  { key: "changed", title: "How my gaming changed", color: "var(--mint-pale)" },
+  { key: "surprises", title: "Biggest surprises", color: "#e4fff4" },
+  { key: "disappointments", title: "Biggest disappointments", color: "#d4e4dc" },
   { key: "nextYear", title: "What I want to play next", color: "#fbe0ee" },
 ];
 

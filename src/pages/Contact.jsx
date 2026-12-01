@@ -69,7 +69,7 @@ export default function Contact() {
           <div className="sent flipin">
             <div className="envelope" aria-hidden="true">
               <span className="envelope-flap" />
-              <Blossom className="envelope-seal text-purple" stroke="var(--ink)" strokeWidth={10} />
+              <Blossom className="envelope-seal text-jade" stroke="var(--ink)" strokeWidth={10} />
             </div>
             <h2 className="h logo-type">Message sent!</h2>
             <TextBox className="sent-box">

@@ -203,7 +203,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* on the plain page colour, so the soft peach footer under it stands apart */}
+      {/* on the plain page colour, so the footer under it stands apart */}
       {!error && (
       <section className="band">
         <div className="band-inner">

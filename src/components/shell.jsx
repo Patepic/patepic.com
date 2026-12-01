@@ -21,7 +21,7 @@ const NAV = [
 // blossoms resting on the banner's wavy edge and on the footer's: [left, how far down the
 // banner's wave, size, colour]; the wave repeats every quarter of the width, so the spots line up with its dips and
 // crests at any width, and the footer's wave is the same one flipped
-const EDGE_BLOSSOMS = [["6.4%", 27, 30, "#f3a8d3"], ["18.5%", 16, 20, "#ffa875"], ["81.4%", 27, 30, "#ffa875"], ["93.5%", 16, 20, "#f3a8d3"]];
+const EDGE_BLOSSOMS = [["6.4%", 27, 30, "#f3a8d3"], ["18.5%", 16, 20, "#91dcc2"], ["81.4%", 27, 30, "#91dcc2"], ["93.5%", 16, 20, "#f3a8d3"]];
 
 export const EdgeBlossoms = ({ flipped = false }) => (
   <div className="edge-blossoms" aria-hidden="true">
@@ -72,7 +72,7 @@ export const Banner = () => {
 };
 
 /**
- * The lavender stage holding the page, with no sheet: Home lays out its own full-width bands, and every other page
+ * The warm white stage holding the page, with no sheet: Home lays out its own full-width bands, and every other page
  * sits in one band of its own.
  */
 export const PageBody = ({ children, banded = false }) => (
@@ -116,7 +116,7 @@ export const Footer = () => (
   </footer>
 );
 
-/** The orange coin in the corner that takes you back to the top; appears after scrolling. */
+/** The mint coin in the corner that takes you back to the top; appears after scrolling. */
 export const BackToTopChip = () => {
   const [visible, setVisible] = useState(false);
   useEffect(() => {

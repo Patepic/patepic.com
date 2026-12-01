@@ -5,10 +5,10 @@ export const Blossom = ({ className = "", detailed = false, ...props }) => (
   <svg className={className} viewBox="-110 -110 220 220" aria-hidden="true" fill="currentColor" strokeLinejoin="round" {...props}>
     {PETAL_ANGLES.map((a) => <path key={a} d={PETAL} transform={`rotate(${a})`} />)}
     {detailed && (
-      <g fill="var(--orange)" stroke="none">
+      <g fill="var(--mint)" stroke="none">
         {PETAL_ANGLES.map((a) => (
           <g key={a} transform={`rotate(${a + 36})`}>
-            <path d="M0 -12V-36" fill="none" stroke="var(--orange)" strokeWidth="5" strokeLinecap="round" />
+            <path d="M0 -12V-36" fill="none" stroke="var(--mint)" strokeWidth="5" strokeLinecap="round" />
             <circle cx="0" cy="-40" r="5" />
           </g>
         ))}

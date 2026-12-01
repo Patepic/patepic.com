@@ -93,7 +93,7 @@ export default function Awards() {
   );
 }
 
-/** A review card with its place in the running on an orange badge at its corner. */
+/** A review card with its place in the running on a mint badge at its corner. */
 function RankedCard({ review, rank }) {
   return (
     <div className={`ranked rank-${rank} flipin d${((rank - 1) % 6) + 1}`}>

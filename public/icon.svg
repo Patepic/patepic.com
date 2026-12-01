@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<!-- the site's hexagon coin: a dark forest edge, a mint ring, then pale mint with a sakura blossom in the middle -->
+<polygon points="32.00,0.50 59.28,16.25 59.28,47.75 32.00,63.50 4.72,47.75 4.72,16.25" fill="#203b35"/>
+<polygon points="32.00,4.00 56.25,18.00 56.25,46.00 32.00,60.00 7.75,46.00 7.75,18.00" fill="#91dcc2"/>
+<polygon points="32.00,10.00 51.05,21.00 51.05,43.00 32.00,54.00 12.95,43.00 12.95,21.00" fill="#203b35"/>
+<polygon points="32.00,11.80 49.49,21.90 49.49,42.10 32.00,52.20 14.51,42.10 14.51,21.90" fill="#e4fff4"/>
+<g transform="translate(32 33.2) scale(0.12)" fill="#f3a8d3" stroke="#203b35" stroke-width="12" stroke-linejoin="round"><path d="M0 0C-34 -22 -46 -62 -20 -92L0 -76L20 -92C46 -62 34 -22 0 0Z" transform="rotate(0)"/><path d="M0 0C-34 -22 -46 -62 -20 -92L0 -76L20 -92C46 -62 34 -22 0 0Z" transform="rotate(72)"/><path d="M0 0C-34 -22 -46 -62 -20 -92L0 -76L20 -92C46 -62 34 -22 0 0Z" transform="rotate(144)"/><path d="M0 0C-34 -22 -46 -62 -20 -92L0 -76L20 -92C46 -62 34 -22 0 0Z" transform="rotate(216)"/><path d="M0 0C-34 -22 -46 -62 -20 -92L0 -76L20 -92C46 -62 34 -22 0 0Z" transform="rotate(288)"/><circle r="14" fill="#91dcc2" stroke="none"/></g>
+</svg>

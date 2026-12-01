@@ -74,6 +74,9 @@ function useFitTitle(ref, text) {
   }, [ref, text]);
 }
 
+// the dark forest green the card's text and outlines are drawn in, the same as the site's --forest
+const INK = "#203b35";
+
 // the art window starts just below the top bar
 const ART_Y = 81;
 
@@ -94,6 +97,9 @@ export function VCardFace({ element: el, score, diamond = false, full = false, h
   const metal = holoFrame ? url("rainbow") : full ? url("gold") : url("silver");
   const pillText = full ? "#fff" : el.ink;
   const scoreText = String(score);
+  const plateText = `${plate} ${full ? "★" : "◆"}`;
+  // the tier pill fits its words: Barlow's bold letters at this size run about 6.6 units wide
+  const plateWidth = Math.round(plateText.length * 6.6 + 16);
   // with no text box the art runs down into its space, and the stats bar moves down with it
   const artEnd = body || full ? 596 : 666;
   const statsDrop = artEnd - 596;
@@ -106,14 +112,14 @@ export function VCardFace({ element: el, score, diamond = false, full = false, h
   // the three cells are outlined in the frame's own metal, so the lines blend into the frame rather than standing out
   const cellLine = { stroke: metal, strokeWidth: 4 };
   // words printed straight over full art get a dark outline so they read on any picture
-  const overArt = full ? { stroke: "#382b29", strokeWidth: 3, paintOrder: "stroke", strokeLinejoin: "round" } : {};
+  const overArt = full ? { stroke: INK, strokeWidth: 3, paintOrder: "stroke", strokeLinejoin: "round" } : {};
 
   return (
     <>
         <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
           <defs>
             <linearGradient id={id("silver")} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="821"><stop offset="0" stopColor="#fff" /><stop offset=".55" stopColor="#e6e9ee" /><stop offset="1" stopColor="#c8cfd9" /></linearGradient>
-            <linearGradient id={id("gold")} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="580" y2="821"><stop offset="0" stopColor="#ffe3cc" /><stop offset=".4" stopColor="#ffa875" /><stop offset=".6" stopColor="#ffc492" /><stop offset="1" stopColor="#e88a4a" /></linearGradient>
+            <linearGradient id={id("gold")} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="580" y2="821"><stop offset="0" stopColor="#fff2d1" /><stop offset=".4" stopColor="#efcb76" /><stop offset=".6" stopColor="#f7dea0" /><stop offset="1" stopColor="#cfa046" /></linearGradient>
             <linearGradient id={id("rainbow")} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="580" y2="821"><stop offset="0" stopColor="#ffc2d4" /><stop offset=".2" stopColor="#ffe3a3" /><stop offset=".4" stopColor="#c4f2d2" /><stop offset=".6" stopColor="#b3dcff" /><stop offset=".8" stopColor="#dcc4ff" /><stop offset="1" stopColor="#ffc2d4" /></linearGradient>
             <linearGradient id={id("shade")} x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stopColor="#000" stopOpacity="0" /><stop offset=".85" stopColor="#000" stopOpacity=".55" /></linearGradient>
             <pattern id={id("streak")} width="60" height="60" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><rect width="22" height="60" fill="#fff" opacity=".08" /></pattern>
@@ -146,10 +152,6 @@ export function VCardFace({ element: el, score, diamond = false, full = false, h
 
           {/* the metal frame runs right up to the thin dark border, with clipped corners */}
           <path fillRule="evenodd" fill={metal} d={`M28 14H552L566 28V793L552 807H28L14 793V28Z M31 30V${innerEnd}H549V30Z`} />
-          {/* accent bars in the element colour, sitting on the frame's outer edge */}
-          <g fill={plain ? url("silver") : c1}>
-            <rect x="11" y="130" width="7" height="420" rx="3.5" /><rect x="562" y="110" width="7" height="480" rx="3.5" />
-          </g>
           {/* raised tab over the score */}
           <path fill={metal} d="M186 15 L199 4 H381 L394 15Z" />
           <rect x="221" y="7" width="54" height="5" rx="2.5" style={{ fill: "var(--deck-mid)" }} />
@@ -165,19 +167,19 @@ export function VCardFace({ element: el, score, diamond = false, full = false, h
             </>
           )}
 
-          {/* score: a circle, or a diamond for the best */}
+          {/* score: a circle, or a diamond for the best, in the tier's colour and ringed in the frame's metal */}
           {diamond ? (
             <>
               <rect x="262" y="20" width="56" height="56" rx="5" transform="rotate(45 290 48)" fill={metal} />
-              <rect x="267" y="25" width="46" height="46" rx="4" transform="rotate(45 290 48)" style={{ fill: "var(--deck-mid)" }} />
+              <rect x="267" y="25" width="46" height="46" rx="4" transform="rotate(45 290 48)" fill={plain ? url("silver") : c1} />
             </>
           ) : (
             <>
-              <circle cx="290" cy="48" r="26" fill="#fff" />
-              <circle cx="290" cy="48" r="22.5" style={{ fill: "var(--deck-mid)" }} />
+              <circle cx="290" cy="48" r="26" fill={metal} />
+              <circle cx="290" cy="48" r="22.5" fill={plain ? url("silver") : c1} />
             </>
           )}
-          <text x="290" y="48" textAnchor="middle" dominantBaseline="central" fontFamily="Barlow" fontWeight="800" fontSize={scoreText.length > 1 ? 27 : 31} fill="#fff">{scoreText}</text>
+          <text x="290" y="48" textAnchor="middle" dominantBaseline="central" fontFamily="Barlow" fontWeight="800" fontSize={scoreText.length > 1 ? 27 : 31} fill={INK}>{scoreText}</text>
 
           {/* the element badge: a hexagon coin with a dark edge, a ring of the frame's metal, and the element's colour in the middle */}
           <Coin cx={79} cy={74} r={40} c={el.c} rim={metal}>
@@ -187,7 +189,7 @@ export function VCardFace({ element: el, score, diamond = false, full = false, h
           {!full && (
             <>
               <path fill={url("silver")} d="M64 590H516L506 620H74Z" transform={`translate(0 ${statsDrop})`} />
-              <text x="290" y={606 + statsDrop} textAnchor="middle" dominantBaseline="central" fontFamily="Barlow Condensed" fontWeight="700" fontSize={Math.min(22, (22 * 46) / Math.max(stats.length, 1))} fill="#382b29">{stats}</text>
+              <text x="290" y={606 + statsDrop} textAnchor="middle" dominantBaseline="central" fontFamily="Barlow Condensed" fontWeight="700" fontSize={Math.min(22, (22 * 46) / Math.max(stats.length, 1))} fill={INK}>{stats}</text>
             </>
           )}
           {body && <g transform={`translate(518 ${full ? 668 : 640})`}>
@@ -198,7 +200,7 @@ export function VCardFace({ element: el, score, diamond = false, full = false, h
           {/* the bottom row: the wordmark, then pros and cons, three cells filling the row edge to edge with no gaps; only the
               wordmark is metal, and pros and cons are open windows over what's behind them */}
           <rect x="31" y={rowY} width="172" height={rowH} fill={metal} {...cellLine} />
-          <text x="117" y={rowY + rowH / 2} textAnchor="middle" dominantBaseline="central" fontFamily="Luckiest Guy" fontSize="27" letterSpacing="1" fill="#382b29">PATEPIC</text>
+          <text x="117" y={rowY + rowH / 2} textAnchor="middle" dominantBaseline="central" fontFamily="Luckiest Guy" fontSize="27" letterSpacing="1" fill={INK}>PATEPIC</text>
           {/* pros and cons are two rounded windows cut into a strip of the frame's metal, so their corners stay filled */}
           <path fillRule="evenodd" fill={metal} d={`M201 ${rowY - 2}H551V${rowY + rowH + 2}H201Z ${roundedRect(205, rowY + 2, 169, rowH - 4, 6)} ${roundedRect(378, rowY + 2, 169, rowH - 4, 6)}`} />
           {/* on the line between pros and cons, in the frame's metal: a small diamond, with a triangle pointing down at it from
@@ -209,8 +211,12 @@ export function VCardFace({ element: el, score, diamond = false, full = false, h
           <text x="462.5" y={rowY + rowH / 2} textAnchor="middle" dominantBaseline="central" fontFamily="Barlow" fontWeight="800" fontSize="20" fill={pillText} {...overArt}>{pills[1]}</text>
 
           {/* the credit on the left and the tier and its rarity on the right, printed on the card under the bottom row */}
-          {year && <text x="44" y="790" dominantBaseline="central" fontFamily="Barlow" fontWeight="700" fontSize="15" fill={full ? "#fff" : el.ink} {...overArt}>©{year}, Patepic</text>}
-          <text x="536" y="790" textAnchor="end" dominantBaseline="central" fontFamily="Barlow" fontWeight="800" fontSize="15" fill={full ? "#fff" : el.ink} {...overArt}>{plate} {full ? "★" : "◆"}</text>
+          {year && <text x="37" y="791" dominantBaseline="central" fontFamily="Barlow" fontWeight="700" fontSize="15" fill={full ? "#fff" : el.ink} {...overArt}>©{year}, Patepic</text>}
+          {/* the tier and its rarity sit on a small pill in the tier's colour */}
+          {/* it sits centred in the gap between the bottom row and the frame's edge, touching neither, as far in from the
+              right as the credit is from the left */}
+          <path fill={plain ? url("silver") : c1} d={roundedRect(543 - plateWidth, 783, plateWidth, 16, 8)} />
+          <text x={543 - plateWidth / 2} y="791" textAnchor="middle" dominantBaseline="central" fontFamily="Barlow" fontWeight="800" fontSize="12" fill={INK}>{plateText}</text>
         </svg>
 
         <span ref={titleRef} className="vcard-title" style={box(338, 18, 198, 62)}><span>{title}</span></span>
