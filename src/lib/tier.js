@@ -1,14 +1,14 @@
 export const TIERS = ["★", "S+", "S", "A", "B", "C", "D", "F"];
 
 const TIER_COLOR = {
-  "★": "#E9677F",
-  "S+": "#86C3DD",
-  "S": "#6A9BD8",
-  "A": "#EE8DB4",
-  "B": "#7DBB6E",
-  "C": "#EDBD52",
-  "D": "#EE8A5C",
-  "F": "#A979D4",
+  "★": "#F15F79",
+  "S+": "#96CCE7",
+  "S": "#5A95E0",
+  "A": "#F395B6",
+  "B": "#73BF66",
+  "C": "#F5C257",
+  "D": "#F58A59",
+  "F": "#B96BDE",
 };
 
 const TIER_META = {

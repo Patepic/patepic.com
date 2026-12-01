@@ -73,6 +73,10 @@ function useFitTitle(ref, text) {
 
 // the dark forest green the card's text and outlines are drawn in, the same as the site's --forest
 const INK = "#203b35";
+// the card's words are near-black, the same as the site's --tier-ink
+const TEXT = "#171c1a";
+const SILVER = "#e9e9eb";
+const GOLD = "#efcb76";
 
 const ART_Y = 81;
 
@@ -89,15 +93,13 @@ export function VCardFace({ element: el, score, diamond = false, full = false, h
   const [c1, c2] = el.c;
   const id = (name) => `${name}-${uid}`;
   const url = (name) => `url(#${id(name)})`;
-  const metal = holoFrame ? url("rainbow") : full ? url("gold") : url("silver");
+  const metal = holoFrame ? url("rainbow") : full ? GOLD : SILVER;
   const pillText = full ? "#fff" : el.ink;
   const scoreText = String(score);
   const mark = rarity?.symbol ?? (full ? "★" : "●");
   const markShape = mark[0] === "★" ? "star" : mark[0] === "◆" ? "diamond" : "circle";
   const markCount = [...mark].length;
   const markWidth = markCount * 13;
-  // the tier pill fits its words (Barlow's bold letters at this size run about 8.4 units wide) and its marks
-  const plateWidth = Math.round(plate.length * 8.4 + markWidth + 26);
   const artEnd = body || full ? 596 : 666;
   const statsDrop = artEnd - 596;
   const fit = coverTop ? "xMidYMin slice" : "xMidYMid slice";
@@ -111,8 +113,6 @@ export function VCardFace({ element: el, score, diamond = false, full = false, h
     <>
         <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
           <defs>
-            <linearGradient id={id("silver")} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="821"><stop offset="0" stopColor="#fff" /><stop offset=".55" stopColor="#e6e9ee" /><stop offset="1" stopColor="#c8cfd9" /></linearGradient>
-            <linearGradient id={id("gold")} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="580" y2="821"><stop offset="0" stopColor="#fff2d1" /><stop offset=".4" stopColor="#efcb76" /><stop offset=".6" stopColor="#f7dea0" /><stop offset="1" stopColor="#cfa046" /></linearGradient>
             <linearGradient id={id("rainbow")} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="580" y2="821"><stop offset="0" stopColor="#ffc2d4" /><stop offset=".2" stopColor="#ffe3a3" /><stop offset=".4" stopColor="#c4f2d2" /><stop offset=".6" stopColor="#b3dcff" /><stop offset=".8" stopColor="#dcc4ff" /><stop offset="1" stopColor="#ffc2d4" /></linearGradient>
             <linearGradient id={id("shade")} x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stopColor="#000" stopOpacity="0" /><stop offset=".85" stopColor="#000" stopOpacity=".55" /></linearGradient>
             <pattern id={id("streak")} width="60" height="60" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><rect width="22" height="60" fill="#fff" opacity=".08" /></pattern>
@@ -128,13 +128,13 @@ export function VCardFace({ element: el, score, diamond = false, full = false, h
             </g>
           ) : (
             <>
-              <rect x="31" y="30" width="518" height={innerEnd - 30} fill={plain ? url("silver") : c1} />
+              <rect x="31" y="30" width="518" height={innerEnd - 30} fill={plain ? SILVER : c1} />
               {!plain && <rect x="31" y="30" width="518" height={innerEnd - 30} fill={url("streak")} />}
               {body && <Sparkle x={70} y={655} s={1.1} fill="rgba(255,255,255,.35)" />}
               {body && <Sparkle x={505} y={690} s={0.8} fill="rgba(255,255,255,.3)" />}
               {body && <Sparkle x={470} y={640} s={0.6} fill="rgba(255,255,255,.25)" />}
-              <rect x="49" y="74" width="482" height={artEnd + 4 - 74} rx="6" fill={url("silver")} />
-              <rect x="53" y={ART_Y} width="474" height={artEnd - ART_Y} fill={plain ? url("silver") : c2} clipPath={url("art")} />
+              <rect x="49" y="74" width="482" height={artEnd + 4 - 74} rx="6" fill={SILVER} />
+              <rect x="53" y={ART_Y} width="474" height={artEnd - ART_Y} fill={plain ? SILVER : c2} clipPath={url("art")} />
               {cover && <image href={cover} x="53" y={ART_Y} width="474" height={artEnd - ART_Y} preserveAspectRatio={fit} clipPath={url("art")} />}
             </>
           )}
@@ -147,7 +147,7 @@ export function VCardFace({ element: el, score, diamond = false, full = false, h
           {!full && !plain && (
             <>
               <path d="M88 30H284V69H95Q88 69 88 62Z" fill={c1} />
-              <path fill={url("silver")} d="M114 59H272L280 76H106Z" />
+              <path fill={SILVER} d="M114 59H272L280 76H106Z" />
               <rect x="136" y="65" width="60" height="5" rx="2.5" style={{ fill: "var(--deck-mid)" }} />
             </>
           )}
@@ -155,15 +155,15 @@ export function VCardFace({ element: el, score, diamond = false, full = false, h
           {diamond ? (
             <>
               <rect x="262" y="20" width="56" height="56" rx="5" transform="rotate(45 290 48)" fill={metal} />
-              <rect x="267" y="25" width="46" height="46" rx="4" transform="rotate(45 290 48)" fill={plain ? url("silver") : c1} />
+              <rect x="267" y="25" width="46" height="46" rx="4" transform="rotate(45 290 48)" fill={INK} />
             </>
           ) : (
             <>
               <circle cx="290" cy="48" r="26" fill={metal} />
-              <circle cx="290" cy="48" r="22.5" fill={plain ? url("silver") : c1} />
+              <circle cx="290" cy="48" r="22.5" fill={INK} />
             </>
           )}
-          <text x="290" y="48" textAnchor="middle" dominantBaseline="central" fontFamily="Barlow" fontWeight="800" fontSize={scoreText.length > 1 ? 27 : 31} fill={INK}>{scoreText}</text>
+          <text x="290" y="48" textAnchor="middle" dominantBaseline="central" fontFamily="Barlow" fontWeight="800" fontSize={scoreText.length > 1 ? 27 : 31} fill="#fff">{scoreText}</text>
 
           <Coin cx={79} cy={74} r={40} c={el.c} rim={metal}>
             <svg x="63" y="58" width="32" height="32" viewBox={el.viewBox}><el.Glyph D={c2} L="#fff" /></svg>
@@ -171,8 +171,8 @@ export function VCardFace({ element: el, score, diamond = false, full = false, h
 
           {!full && (
             <>
-              <path fill={url("silver")} d="M64 590H516L506 620H74Z" transform={`translate(0 ${statsDrop})`} />
-              <text x="290" y={606 + statsDrop} textAnchor="middle" dominantBaseline="central" fontFamily="Barlow Condensed" fontWeight="700" fontSize={Math.min(22, (22 * 46) / Math.max(stats.length, 1))} fill={INK}>{stats}</text>
+              <path fill={SILVER} d="M64 590H516L506 620H74Z" transform={`translate(0 ${statsDrop})`} />
+              <text x="290" y={606 + statsDrop} textAnchor="middle" dominantBaseline="central" fontFamily="Barlow Condensed" fontWeight="700" fontSize={Math.min(22, (22 * 46) / Math.max(stats.length, 1))} fill={TEXT}>{stats}</text>
             </>
           )}
           {body && <g transform={`translate(518 ${full ? 668 : 640})`}>
@@ -181,7 +181,7 @@ export function VCardFace({ element: el, score, diamond = false, full = false, h
           </g>}
 
           <rect x="31" y={rowY} width="172" height={rowH} fill={metal} {...cellLine} />
-          <text x="117" y={rowY + rowH / 2} textAnchor="middle" dominantBaseline="central" fontFamily="Luckiest Guy" fontSize="27" letterSpacing="1" fill={INK}>PATEPIC</text>
+          <text x="117" y={rowY + rowH / 2} textAnchor="middle" dominantBaseline="central" fontFamily="Luckiest Guy" fontSize="27" letterSpacing="1" fill={TEXT}>PATEPIC</text>
           {full && <path fill={INK} opacity=".55" d={`${roundedRect(205, rowY + 2, 169, rowH - 4, 6)} ${roundedRect(378, rowY + 2, 169, rowH - 4, 6)}`} />}
           <path fillRule="evenodd" fill={metal} d={`M201 ${rowY - 2}H551V${rowY + rowH + 2}H201Z ${roundedRect(205, rowY + 2, 169, rowH - 4, 6)} ${roundedRect(378, rowY + 2, 169, rowH - 4, 6)}`} />
           <rect x="370" y={rowY + rowH / 2 - 6} width="12" height="12" transform={`rotate(45 376 ${rowY + rowH / 2})`} fill={metal} />
@@ -190,11 +190,10 @@ export function VCardFace({ element: el, score, diamond = false, full = false, h
           <text x="462.5" y={rowY + rowH / 2} textAnchor="middle" dominantBaseline="central" fontFamily="Barlow" fontWeight="800" fontSize="20" fill={pillText} {...overArt}>{pills[1]}</text>
 
           {year && <text x="37" y="791" dominantBaseline="central" fontFamily="Barlow" fontWeight="700" fontSize="15" fill={full ? "#fff" : el.ink} {...overArt}>©{year}, Patepic</text>}
-          <path fill={plain ? url("silver") : full ? c1 : `color-mix(in srgb, ${c1} 45%, #fff)`} d={roundedRect(543 - plateWidth, 781.5, plateWidth, 19, 9.5)} />
-          <text x={543 - 10 - markWidth - 4} y="791" textAnchor="end" dominantBaseline="central" fontFamily="Barlow" fontWeight="800" fontSize="15" fill={INK}>{plate}</text>
-          <g fill={rarity?.gold ? "#ffd34d" : INK} stroke={rarity?.gold ? INK : "none"} strokeWidth="1.2" strokeLinejoin="round">
+          <text x={543 - markWidth - 5} y="791" textAnchor="end" dominantBaseline="central" fontFamily="Barlow" fontWeight="800" fontSize="15" fill={full ? "#fff" : el.ink} {...overArt}>{plate}</text>
+          <g fill={rarity?.gold ? "#ffd34d" : full ? "#fff" : el.ink} stroke={rarity?.gold || full ? INK : "none"} strokeWidth="1.2" strokeLinejoin="round">
             {Array.from({ length: markCount }, (_, i) => {
-              const cx = 543 - 10 - 6.5 - i * 13;
+              const cx = 543 - 6.5 - i * 13;
               if (markShape === "circle") return <circle key={i} cx={cx} cy="791" r="4" />;
               if (markShape === "diamond") return <rect key={i} x={cx - 3.5} y="787.5" width="7" height="7" transform={`rotate(45 ${cx} 791)`} />;
               return <path key={i} transform={`translate(${cx} 791.6)`} d="M0-6.3 1.85-2.15 6.3-1.95 2.95 1 4 5.5 0 3.1-4 5.5-2.95 1-6.3-1.95-1.85-2.15Z" />;
