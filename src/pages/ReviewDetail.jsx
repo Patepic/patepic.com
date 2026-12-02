@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { useParams, useNavigate, Link, Navigate } from "react-router-dom";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import { useParams, useNavigate, useNavigationType, useLocation, Link, Navigate } from "react-router-dom";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -59,17 +59,25 @@ const shotPlacements = (markdown = "", shots = []) => {
   return new Map(after.map((p, k) => [starts[p - 1], shots[k]]).filter(([, id]) => id));
 };
 
+// the router calls the first page of a visit a "POP" too, so this tells a real back or forward apart from it
+let poppedSinceLoad = false;
+window.addEventListener("popstate", () => { poppedSinceLoad = true; });
+
 export default function ReviewDetail() {
   const { slug } = useParams();
   const navigate = useNavigate();
-  const [review, setReview] = useState(null);
+  // gone back or forward to, the review shows the same picks below it as before; any other visit picks again
+  const cameBack = useNavigationType() === "POP" && poppedSinceLoad;
+  const { review: passed, from } = useLocation().state || {};
+  const [loaded, setLoaded] = useState(null);
   const [related, setRelated] = useState([]);
   const [neighbors, setNeighbors] = useState({});
-  const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
 
   useEffect(() => {
-    setLoading(true); setNotFound(false);
+    let live = true;
+    const keptPicks = cameBack ? window.history.state?.relatedPicks : null;
+    setNotFound(false); setNeighbors({}); setRelated([]);
     fetchReview(slug).then(async (fetched) => {
       // a link from before the review was renamed: move to its new address
       if (fetched.slug !== slug) {
@@ -77,9 +85,9 @@ export default function ReviewDetail() {
         return;
       }
       // the review shows as soon as it's here; the next and previous links and the picks below fill in after
-      setReview(fetched);
-      setLoading(false);
+      setLoaded(fetched);
       const all = await fetchReviews();
+      if (!live) return;
       const byDate = [...all].sort(byReviewDate);
       const at = byDate.findIndex((r) => r.slug === fetched.slug);
       setNeighbors({ older: byDate[at - 1], newer: at >= 0 ? byDate[at + 1] : undefined });
@@ -87,24 +95,34 @@ export default function ReviewDetail() {
       const seriesList = toList(fetched.series);
       const shared = (other) => toList(other.genre).filter((g) => genreList.includes(g)).length;
       const sameSeries = (other) => toList(other.series).some((s) => seriesList.includes(s));
-      setRelated(all
-        .filter((other) => other.slug !== fetched.slug && (sameSeries(other) || shared(other) > 0))
-        .map((other) => ({ other, score: (sameSeries(other) ? 10 : 0) + shared(other) + Math.random() }))
-        .sort((a, b) => b.score - a.score)
-        .slice(0, 3)
-        .map(({ other }) => other));
-    }).catch((e) => { if (e?.response?.status === 404) setNotFound(true); }).finally(() => setLoading(false));
+      const picks = keptPicks
+        ? keptPicks.map((s) => all.find((other) => other.slug === s)).filter(Boolean)
+        : all
+          .filter((other) => other.slug !== fetched.slug && (sameSeries(other) || shared(other) > 0))
+          .map((other) => ({ other, score: (sameSeries(other) ? 10 : 0) + shared(other) + Math.random() }))
+          .sort((a, b) => b.score - a.score)
+          .slice(0, 3)
+          .map(({ other }) => other);
+      setRelated(picks);
+      window.history.replaceState({ ...window.history.state, relatedPicks: picks.map((r) => r.slug) }, "");
+    }).catch((e) => { if (e?.response?.status === 404) setNotFound(true); });
+    return () => { live = false; };
   }, [slug]);
+
+  // a review handed over by the card it was opened from shows straight away, while the page fetches the latest copy
+  const viaCard = passed?.slug === slug;
+  const review = loaded?.slug === slug ? loaded : viaCard ? passed : null;
 
   usePageTitle(review ? `${review.title} review${review.rating ? ` · ${review.rating}/10` : ""}` : "Review");
 
-  const body = review?.body;
+  // the writing renders just after the header, so the page opens without a pause
+  const body = useDeferredValue(review?.body, "");
   const toc = useMemo(() => tableOfContents(body), [body]);
   const shots = useMemo(() => shotPlacements(body, toList(review?.gallery)), [body, review?.gallery]);
 
   if (notFound) return <Navigate to="/reviews" replace />;
 
-  if (loading || !review) {
+  if (!review) {
     return <ReviewSkeleton />;
   }
 
@@ -115,6 +133,13 @@ export default function ReviewDetail() {
   const awards = toList(review.awards).map((a) => (typeof a === "string" ? { name: a } : a)).filter((a) => a?.name);
   const cons = toList(review.cons);
   const cover = heroArt(review, "1080p");
+
+  // opened from a card on Reviews, this goes back to it like the back button does, so the art shrinks into its card
+  const backToReviews = (e) => {
+    if (from !== "/reviews" || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    navigate(-1);
+  };
 
   const idByLine = new Map(toc.map((h) => [h.line, h.id]));
   const heading = (Tag) => function Heading({ node, children }) {
@@ -136,19 +161,19 @@ export default function ReviewDetail() {
     ["Got it", ACQUIRED[review.acquired]],
     ["Time", review.playTime],
     ["Release", CONTENT_TYPES[review.contentType]],
-    ["Read", body && `${readMinutes(body)} min`],
+    ["Read", review.body && `${readMinutes(review.body)} min`],
   ].filter(([, value]) => value);
   const tierName = tier === "★" ? "Favorite" : `${tier} · ${getTierLabel(tier)}`;
   const recommendLine = getRecommendLine(tier, review.recommended);
 
   return (
-    <div className="load-in" style={{ "--tier": tierColor }}>
+    <div className={viaCard ? undefined : "load-in"} style={{ "--tier": tierColor }}>
       <div className="review">
         <article className="review-column">
-          <Link to="/reviews" className="back-link"><ArrowLeft aria-hidden="true" />All reviews</Link>
+          <Link to="/reviews" className="back-link" onClick={backToReviews}><ArrowLeft aria-hidden="true" />All reviews</Link>
 
-          <header className="review-hero flipin d2">
-            <div className="review-hero-frame">
+          <header key={review.slug} className={`review-hero${viaCard ? "" : " flipin d2"}`}>
+            <div className={`review-hero-frame${viaCard ? " vt-art" : ""}`} data-slug={review.slug}>
               {cover && <img src={cover} alt="" className="review-hero-art" />}
               {review.rating && <b className="review-hero-score logo-type" aria-label={`Grade ${review.rating} out of 10`}>{review.rating}</b>}
             </div>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { startTransition, useEffect, useState } from "react";
 
 const localHosts = new Set(["localhost", "127.0.0.1", "::1"]);
 const PRODUCTION_BACKEND_URL = "https://api.patepic.com";
@@ -45,9 +45,12 @@ export function useReviews() {
     let mounted = true;
     loadReviews()
       .then((list) => {
+        // a transition, so the page's skeleton paints first and a long list fills in after without holding up the click
         if (mounted) {
-          setReviews(list);
-          setLoading(false);
+          startTransition(() => {
+            setReviews(list);
+            setLoading(false);
+          });
         }
       })
       .catch((e) => {

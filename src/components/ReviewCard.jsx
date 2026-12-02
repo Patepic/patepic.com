@@ -1,10 +1,11 @@
 import { useCallback, useId, useLayoutEffect, useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { NO_FLAWS, getRarity, getTier, getTierLabel } from "../lib/tier";
 import { Coin, EMBLEM, ElementBadge, getElement } from "../lib/elements";
 import { getYearFromDate } from "../lib/year";
 import { creator } from "../data/creator";
 import { cardArt } from "../lib/igdb";
+import { openFromCard, preloadHero } from "../lib/cardTransition";
 
 const cardYear = (review) => {
   const fromDate = getYearFromDate(review?.date);
@@ -64,8 +65,14 @@ function useFitTitle(ref, text) {
       }
     };
     fit();
-    document.fonts?.ready.then(fit);
-    const observer = new ResizeObserver(fit);
+    // fonts that were still loading change the width, so it fits again once they're in
+    if (document.fonts?.status !== "loaded") document.fonts.ready.then(fit);
+    // only a change in the card's width needs a refit; the observer's first call just reports the size it already fit
+    let width = el.parentElement.clientWidth;
+    const observer = new ResizeObserver(() => {
+      const next = el.parentElement.clientWidth;
+      if (next !== width) { width = next; fit(); }
+    });
     observer.observe(el.parentElement);
     return () => observer.disconnect();
   }, [ref, text]);
@@ -277,6 +284,7 @@ const CardShine = ({ holo }) => (holo ? <span className="vcard-holo" aria-hidden
 
 export function ReviewCard({ review, size = "sm" }) {
   const tilt = useCardTilt();
+  const navigate = useNavigate();
   const tier = getTier(review.rating, review);
   const el = getElement(tier);
   const full = parseFloat(review.rating) >= 9;
@@ -290,7 +298,7 @@ export function ReviewCard({ review, size = "sm" }) {
 
   return (
     <div className={`pc-wrap vcard${full ? " is-full" : ""}${size === "lg" ? " is-lg" : ""}`} data-tier={tier} style={{ "--el-ink": el.ink }}>
-      <Link to={`/reviews/${review.slug}`} className="vcard-face" aria-label={`${review.title}, ${review.rating} out of 10${fresh ? ", new" : ""}`} {...tilt}>
+      <Link to={`/reviews/${review.slug}`} className="vcard-face" aria-label={`${review.title}, ${review.rating} out of 10${fresh ? ", new" : ""}`} onClick={(e) => openFromCard(e, review, navigate)} onPointerEnter={() => preloadHero(review)} onPointerDown={() => preloadHero(review)} {...tilt}>
         <VCardFace
           element={el}
           score={review.rating}

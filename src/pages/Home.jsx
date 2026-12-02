@@ -4,7 +4,6 @@ import { useNowPlaying } from "../hooks/useNowPlaying";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { creator } from "../data/creator";
 import modelImg from "../assets/model.webp";
-import { PackOpener, PackWrapper } from "../components/PackOpener";
 import { SectionHeading, TextBox, PaperButton, SocialStickers } from "../components/paper";
 import { ShowcaseSkeleton } from "../components/ui/skeleton";
 import { AwardsCountdown } from "../components/AwardsCountdown";
@@ -192,33 +191,6 @@ export default function Home() {
         </div>
       </section>
 
-      {!error && (
-      <section className="band">
-        <div className="band-inner">
-          <section className="section">
-            <SectionHeading sub="Five cards, one pull">Open a Pack</SectionHeading>
-            <PackOpener reviews={reviews}>
-              {(open) => (
-                <div className="pack-promo">
-                  <button type="button" className="pack-promo-art" onClick={open} disabled={loading} aria-label="Open a pack">
-                    <PackWrapper />
-                  </button>
-                  <div className="pack-promo-text">
-                    <span className="peek" aria-hidden="true"><img src={modelImg} alt="" /></span>
-                    <TextBox>
-                      Every pack deals five of my reviews as cards. Flip them over one by one, then click any card to read the review. Pull a 9 or 10 and it comes out in gold.
-                    </TextBox>
-                    <div className="btnrow justify-start">
-                      <PaperButton onClick={open} disabled={loading}>Open a pack</PaperButton>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </PackOpener>
-          </section>
-        </div>
-      </section>
-      )}
 
 
     </div>

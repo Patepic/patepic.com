@@ -3,11 +3,10 @@ import { Link, useSearchParams } from "react-router-dom";
 import { Check, ChevronDown, Search, X } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
 import { TextBox, PaperButton, PageHead } from "../components/paper";
-import { PackOpener } from "../components/PackOpener";
 import { LoadingCard, ReviewCard } from "../components/ReviewCard";
 import { getElement, ElementBadge } from "../lib/elements";
 import { PlatformIcon } from "../components/PlatformIcon";
-import { fetchReviews } from "../lib/api";
+import { useReviews } from "../hooks/useReviews";
 import { TIERS, getTier, getTierLabel, compareReviewsByRank } from "../lib/tier";
 import { usePageTitle } from "../hooks/usePageTitle";
 
@@ -91,9 +90,7 @@ const openedFromRestoredTab = () => {
 
 export default function Reviews() {
   usePageTitle("Reviews");
-  const [allReviews, setAllReviews] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [loadFailed, setLoadFailed] = useState(false);
+  const { reviews: allReviews, loading, error: loadFailed } = useReviews();
   const [params, setParams] = useSearchParams();
 
   useEffect(() => {
@@ -138,13 +135,6 @@ export default function Reviews() {
     setParam({ page: value > 1 ? String(value) : "" });
   };
   const PAGE_SIZE = 12;
-
-  useEffect(() => {
-    fetchReviews()
-      .then((d) => setAllReviews(Array.isArray(d) ? d : (d?.items ?? [])))
-      .catch(() => setLoadFailed(true))
-      .finally(() => setLoading(false));
-  }, []);
 
   const PLATFORMS = useMemo(() => [...new Set(allReviews.map((r) => r.platform).filter(Boolean))].sort(), [allReviews]);
   const pickedPlatforms = useMemo(() => PLATFORMS.filter((p) => platformParam.split(",").includes(p)), [PLATFORMS, platformParam]);
@@ -284,11 +274,6 @@ export default function Reviews() {
 
       <div className="count-row">
         <span>{loading ? "Loading reviews…" : <><b>{filtered.length}</b> {filtered.length === 1 ? "review" : "reviews"}</>}</span>
-        <span className="count-tools">
-          <PackOpener reviews={allReviews}>
-            {(open) => <PaperButton className="is-small" onClick={open} disabled={loading}>Open a pack</PaperButton>}
-          </PackOpener>
-        </span>
       </div>
 
       {loading ? (

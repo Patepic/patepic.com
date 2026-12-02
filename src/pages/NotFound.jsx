@@ -2,8 +2,6 @@ import { useState } from "react";
 import { creator } from "../data/creator";
 import { ELEMENTS } from "../lib/elements";
 import { CardBack, VCardFace } from "../components/ReviewCard";
-import { PackOpener } from "../components/PackOpener";
-import { useReviews } from "../hooks/useReviews";
 import { SectionHeading, TextBox, PaperButton } from "../components/paper";
 import { usePageTitle } from "../hooks/usePageTitle";
 
@@ -49,7 +47,6 @@ function MissingCard() {
 
 export default function NotFound() {
   usePageTitle("Page not found");
-  const { reviews, loading } = useReviews();
   return (
     <div className="notfound">
       <MissingCard />
@@ -59,9 +56,6 @@ export default function NotFound() {
       </TextBox>
       <div className="btnrow flipin d5">
         <PaperButton to="/">Back to home</PaperButton>
-        <PackOpener reviews={reviews}>
-          {(open) => <PaperButton alt onClick={open} disabled={loading}>Open a pack</PaperButton>}
-        </PackOpener>
       </div>
     </div>
   );

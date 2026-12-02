@@ -11,6 +11,9 @@ const FIRST_YEAR = 2026;
 const TWITCH_HANDLE = "Patepic";
 // a refresh renders at most this many share images, to stay inside a worker's subrequest limit; the rest are made when first shared
 const OG_PER_REFRESH = 15;
+// bump when the share image's design changes, so every saved one is made again
+const OG_DESIGN = 2;
+const shareVersion = (review) => `${OG_DESIGN}:${review.updated_at || ""}`;
 
 const STATIC_PAGES = ["/", "/reviews", "/tier-list", "/awards", "/year-in-gaming", "/guidelines", "/about", "/contact"];
 
@@ -86,10 +89,10 @@ async function refresh(env, years) {
 async function refreshShareImages(env, reviews) {
   const stored = new Map((await env.SNAPSHOT.list({ prefix: "og:" })).keys.map((k) => [k.name.slice(3), k.metadata?.v]));
   const live = new Set(reviews.map((r) => r.slug));
-  const stale = reviews.filter((r) => r.slug && stored.get(r.slug) !== (r.updated_at || "")).slice(0, OG_PER_REFRESH);
+  const stale = reviews.filter((r) => r.slug && stored.get(r.slug) !== shareVersion(r)).slice(0, OG_PER_REFRESH);
   for (const r of stale) {
     try {
-      await saveShareImage(env, r.slug, r.updated_at || "");
+      await saveShareImage(env, r.slug, shareVersion(r));
     } catch {
       // made later, when the review is first shared
     }
@@ -153,7 +156,7 @@ async function shareImage(env, slug) {
   const review = findReview(await getReviews(env).catch(() => []), slug);
   if (!review) return new Response("Not found", { status: 404 });
   slug = review.slug;
-  const version = review.updated_at || "";
+  const version = shareVersion(review);
   const { value, metadata } = await env.SNAPSHOT.getWithMetadata(`og:${slug}`, "arrayBuffer");
   let png = value && metadata?.v === version ? value : null;
   if (!png) png = await saveShareImage(env, slug, version).catch(() => value);
@@ -242,7 +245,7 @@ async function withReviewMeta(request, env, slug) {
   if (review.slug !== slug) return Response.redirect(url, 301);
   const title = `${review.title} review${review.rating ? ` · ${review.rating}/10` : ""} | Patepic`;
   const description = review.summary || `Patepic's review of ${review.title}.`;
-  const image = `${SITE}/api/og/${encodeURIComponent(review.slug)}.png?v=${encodeURIComponent(review.updated_at || "")}`;
+  const image = `${SITE}/api/og/${encodeURIComponent(review.slug)}.png?v=${encodeURIComponent(shareVersion(review))}`;
 
   return new HTMLRewriter()
     .on("title", { element: (el) => el.setInnerContent(title) })
@@ -252,12 +255,7 @@ async function withReviewMeta(request, env, slug) {
     .on('meta[property="og:title"]', setContent(title))
     .on('meta[property="og:description"]', setContent(description))
     .on('meta[property="og:url"]', setContent(url))
-    .on('meta[property="og:image"]', {
-      element: (el) => {
-        el.setAttribute("content", image);
-        el.after('<meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />', { html: true });
-      },
-    })
+    .on('meta[property="og:image"]', setContent(image))
     .on('meta[name="twitter:card"]', setContent("summary_large_image"))
     .on('meta[name="twitter:title"]', setContent(title))
     .on('meta[name="twitter:description"]', setContent(description))
