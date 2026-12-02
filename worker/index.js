@@ -272,6 +272,26 @@ async function feed(env) {
 
 const setContent = (value) => ({ element: (el) => el.setAttribute("content", value) });
 
+/** The review as structured data, so search results can show its score under the link. */
+function reviewData(review, url, description, image) {
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "Review",
+    url,
+    name: `${review.title} review`,
+    reviewBody: description,
+    image,
+    author: { "@type": "Person", name: "Patepic", url: SITE },
+    publisher: { "@type": "Organization", name: "Patepic", url: SITE },
+    datePublished: review.created_at,
+    dateModified: review.updated_at || review.created_at,
+    itemReviewed: { "@type": "VideoGame", name: review.title, ...(review.platform && { gamePlatform: review.platform }) },
+  };
+  if (Number(review.rating)) data.reviewRating = { "@type": "Rating", ratingValue: Number(review.rating), bestRating: 10, worstRating: 1 };
+  // a "<" in a title or summary can't close the script early
+  return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
+}
+
 async function withReviewMeta(request, env, slug) {
   const page = await env.ASSETS.fetch(request);
   if (!page.ok || !(page.headers.get("content-type") || "").includes("text/html")) return page;
@@ -299,6 +319,7 @@ async function withReviewMeta(request, env, slug) {
     .on('meta[name="twitter:title"]', setContent(title))
     .on('meta[name="twitter:description"]', setContent(description))
     .on('meta[name="twitter:image"]', setContent(image))
+    .on("head", { element: (el) => el.append(reviewData(review, url, description, image), { html: true }) })
     .transform(page);
 }
 

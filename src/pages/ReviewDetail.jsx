@@ -174,7 +174,7 @@ export default function ReviewDetail() {
 
           <header key={review.slug} className={`review-hero${viaCard ? "" : " flipin d2"}`}>
             <div className={`review-hero-frame${viaCard ? " vt-art" : ""}`} data-slug={review.slug}>
-              {cover && <img src={cover} alt="" className="review-hero-art" />}
+              {cover && <img src={cover} alt="" className="review-hero-art" onLoad={(e) => e.currentTarget.classList.add("is-loaded")} />}
               {review.rating && <b className="review-hero-score logo-type" aria-label={`Grade ${review.rating} out of 10`}>{review.rating}</b>}
             </div>
             <div className="review-hero-text">

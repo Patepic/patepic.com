@@ -114,7 +114,7 @@ export const getElement = (tier) => ELEMENTS[TIER_ELEMENT[tier]] || ELEMENTS.gli
 export const EMBLEM = { ...ELEMENTS.sakura, c: ["#91dcc2", "#326b60", "#e4fff4"] };
 export const PROFILE_ELEMENT = { ...ELEMENTS.sakura, c: ["#a9c8bb", "#326b60", "#fff8eb"] };
 
-export const hexPoints = (cx, cy, r) =>
+const hexPoints = (cx, cy, r) =>
   [-90, -30, 30, 90, 150, 210].map((a) => `${cx + r * Math.cos((a * Math.PI) / 180)},${cy + r * Math.sin((a * Math.PI) / 180)}`).join(" ");
 
 /**

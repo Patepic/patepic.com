@@ -226,7 +226,7 @@ export function VCardFace({ element: el, score, diamond = false, full = false, h
 
 const WEEK = 7 * 24 * 60 * 60 * 1000;
 
-export const isNewReview = (review) => {
+const isNewReview = (review) => {
   const posted = Date.parse(review.created_at || review.date || "");
   return !Number.isNaN(posted) && Date.now() - posted < WEEK;
 };

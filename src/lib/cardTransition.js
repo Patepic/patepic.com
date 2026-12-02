@@ -44,12 +44,12 @@ export function preloadHero(review) {
   return ready;
 }
 
-export async function openFromCard(e, review, navigate) {
+export function openFromCard(e, review, navigate) {
   if (!canAnimate() || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   e.preventDefault();
   const face = e.currentTarget;
-  // the header art pops in mid-grow if it isn't loaded yet, so wait for it a moment
-  await Promise.race([preloadHero(review), later(250)]);
+  // the grow starts straight away; header art that's still loading fades in when it arrives
+  preloadHero(review);
   // remembered on this page's history entry, so the back button can return to the same spot
   window.history.replaceState({ ...window.history.state, cardScroll: window.scrollY }, "");
   // level the card first, so the tile doesn't start at the angle the mouse tilted it to
