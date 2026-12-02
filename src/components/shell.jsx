@@ -6,6 +6,7 @@ import { useNowPlaying } from "../hooks/useNowPlaying";
 import { Blossom } from "./ui/decor";
 import { SocialTiles } from "./paper";
 import { EMBLEM, Coin } from "../lib/elements";
+import { scrollMotion } from "../lib/utils";
 
 const NAV = [
   { to: "/", label: "Home" },
@@ -87,7 +88,7 @@ const FOOTER_LINKS = [
   { to: "/credits", label: "Credits" },
 ];
 
-const scrollTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
+const scrollTop = () => window.scrollTo({ top: 0, behavior: scrollMotion() });
 
 export const Footer = () => (
   <footer className="footer">

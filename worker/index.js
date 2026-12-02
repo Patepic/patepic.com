@@ -231,6 +231,45 @@ async function sitemap(env) {
   return new Response(body, { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
 }
 
+// the newest reviews as an RSS feed, for anyone who follows sites in a feed reader
+const FEED_SIZE = 30;
+
+async function feed(env) {
+  const reviews = (await getReviews(env).catch(() => []))
+    .filter((r) => r.slug && r.created_at)
+    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+    .slice(0, FEED_SIZE);
+  const items = reviews.map((r) => {
+    const url = `${SITE}/reviews/${encodeURIComponent(r.slug)}`;
+    const title = `${r.title} review${r.rating ? ` · ${r.rating}/10` : ""}`;
+    return [
+      "    <item>",
+      `      <title>${xmlEscape(title)}</title>`,
+      `      <link>${xmlEscape(url)}</link>`,
+      `      <guid isPermaLink="true">${xmlEscape(url)}</guid>`,
+      `      <pubDate>${new Date(r.created_at).toUTCString()}</pubDate>`,
+      r.summary ? `      <description>${xmlEscape(r.summary)}</description>` : "",
+      "    </item>",
+    ].filter(Boolean).join("\n");
+  });
+  const body = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+    "  <channel>",
+    "    <title>Patepic Reviews</title>",
+    `    <link>${SITE}/reviews</link>`,
+    "    <description>Game reviews from Patepic, a VTuber. Every score comes from a finished playthrough.</description>",
+    "    <language>en</language>",
+    `    <atom:link href="${SITE}/rss.xml" rel="self" type="application/rss+xml" />`,
+    reviews[0] ? `    <lastBuildDate>${new Date(reviews[0].created_at).toUTCString()}</lastBuildDate>` : "",
+    ...items,
+    "  </channel>",
+    "</rss>",
+    "",
+  ].filter(Boolean).join("\n");
+  return new Response(body, { headers: { "Content-Type": "application/rss+xml; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
+}
+
 const setContent = (value) => ({ element: (el) => el.setAttribute("content", value) });
 
 async function withReviewMeta(request, env, slug) {
@@ -301,6 +340,7 @@ export default {
     const { pathname } = new URL(request.url);
     if (pathname.startsWith("/api/")) return api(request, env, ctx, pathname);
     if (request.method === "GET" && pathname === "/sitemap.xml") return sitemap(env);
+    if (request.method === "GET" && pathname === "/rss.xml") return feed(env);
     if (request.method === "GET" && ADMIN_PAGE.test(pathname)) {
       return env.ASSETS.fetch(new Request(new URL("/admin/", request.url), request));
     }

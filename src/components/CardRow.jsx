@@ -2,10 +2,11 @@ import { useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ReviewCard, LoadingCard } from "./ReviewCard";
 import { SectionHeading, PaperButton } from "./paper";
+import { scrollMotion } from "../lib/utils";
 
 export function CardRow({ title, sub, reviews, loading = false, to }) {
   const row = useRef(null);
-  const scroll = (dir) => row.current?.scrollBy({ left: dir * row.current.clientWidth * 0.9, behavior: "smooth" });
+  const scroll = (dir) => row.current?.scrollBy({ left: dir * row.current.clientWidth * 0.9, behavior: scrollMotion() });
 
   return (
     <section className="section shelf">

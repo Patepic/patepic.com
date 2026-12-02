@@ -231,7 +231,6 @@ export const isNewReview = (review) => {
   return !Number.isNaN(posted) && Date.now() - posted < WEEK;
 };
 
-const HOLO_TIERS = new Set(["★", "S+", "S", "A"]);
 
 /**
  * Tilts a card toward the mouse like it's being held, and tells the foil where the light is.
@@ -293,12 +292,13 @@ export function ReviewCard({ review, size = "sm" }) {
   const pros = Array.isArray(review.pros) ? review.pros.length : 0;
   const cons = Array.isArray(review.cons) ? review.cons.filter((con) => con !== NO_FLAWS).length : 0;
 
-  const holo = HOLO_TIERS.has(tier);
+  // only the holo cards tilt and shine, so they stand out from the rest: A tier holo rares, the gold 9s and 10s and the rainbow favorite
+  const rare = full || tier === "★" || tier === "A";
   const fresh = isNewReview(review);
 
   return (
     <div className={`pc-wrap vcard${full ? " is-full" : ""}${size === "lg" ? " is-lg" : ""}`} data-tier={tier} style={{ "--el-ink": el.ink }}>
-      <Link to={`/reviews/${review.slug}`} className="vcard-face" aria-label={`${review.title}, ${review.rating} out of 10${fresh ? ", new" : ""}`} onClick={(e) => openFromCard(e, review, navigate)} onPointerEnter={() => preloadHero(review)} onPointerDown={() => preloadHero(review)} {...tilt}>
+      <Link to={`/reviews/${review.slug}`} className="vcard-face" aria-label={`${review.title}, ${review.rating} out of 10${fresh ? ", new" : ""}`} onClick={(e) => openFromCard(e, review, navigate)} onPointerEnter={() => preloadHero(review)} onPointerDown={() => preloadHero(review)} {...(rare ? tilt : {})}>
         <VCardFace
           element={el}
           score={review.rating}
@@ -314,7 +314,7 @@ export function ReviewCard({ review, size = "sm" }) {
           plate={tier === "★" ? "Favorite" : `${tier} · ${getTierLabel(tier)}`}
           rarity={getRarity(review.rating, tier)}
         />
-        <CardShine holo={holo} />
+        <CardShine holo={rare} />
       </Link>
       {fresh && <span className="new-sticker" aria-hidden="true">New</span>}
     </div>
