@@ -90,9 +90,11 @@ const FOOTER_LINKS = [
 
 const scrollTop = () => window.scrollTo({ top: 0, behavior: scrollMotion() });
 
-export const Footer = () => (
+// the admin's `slim` footer keeps only the copyright line
+export const Footer = ({ slim = false }) => (
   <footer className="footer">
     <EdgeBlossoms flipped />
+    {!slim && <>
     <div className="fgrid">
       <div>
         <h2 className="fh logo-type">Socials</h2>
@@ -106,6 +108,7 @@ export const Footer = () => (
       </div>
     </div>
     <div className="bigname logo-type">{creator.name.toUpperCase()}</div>
+    </>}
     <p className="copy">© {new Date().getFullYear()} {creator.name} · contact@patepic.com</p>
   </footer>
 );

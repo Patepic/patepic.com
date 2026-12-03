@@ -5,7 +5,7 @@ export const ProtectedRoute = ({ children }) => {
   const { user } = useAuth();
   if (user === undefined) {
     return (
-      <div className="py-20 text-center font-bold">
+      <div className="admin-panel admin-narrow text-center font-bold">
         Checking session…
       </div>
     );

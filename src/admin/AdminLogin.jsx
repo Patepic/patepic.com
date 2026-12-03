@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import { ArrowLeft } from "lucide-react";
 import { Blossom } from "@/components/ui/decor";
 import { useAuth } from "./AuthContext";
 import { errorMessage } from "./api";
@@ -32,6 +33,9 @@ export default function AdminLogin() {
   };
 
   return (
+    <>
+    {/* a full page load, since the site is a separate app from the admin */}
+    <a href="/" className="back-link"><ArrowLeft aria-hidden="true" />Back to the site</a>
     <form onSubmit={submit} className="admin-panel admin-narrow">
       <Blossom detailed className="phc-blossom panel-blossom text-pink" />
       <h1 className="h logo-type">Admin</h1>
@@ -48,5 +52,6 @@ export default function AdminLogin() {
         {submitting ? "Signing in…" : "Sign in"}
       </button>
     </form>
+    </>
   );
 }

@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Layout } from "@/components/layout/Layout";
 // every page ships with the site: each is only a few KB, and loading them separately left the sheet blank first
 import Home from "@/pages/Home";
@@ -18,6 +18,11 @@ const Toaster = lazy(() =>
   import("sonner").then((m) => ({ default: m.Toaster }))
 );
 
+// the admin is a separate app; the back button can still hand its address to this one, so the page loads it properly
+function OpenAdmin() {
+  useEffect(() => window.location.reload(), []);
+  return null;
+}
 
 function App() {
   return (
@@ -25,6 +30,7 @@ function App() {
       <BrowserRouter>
         <Suspense fallback={null}>
           <Routes>
+            <Route path="/admin/*" element={<OpenAdmin />} />
             <Route element={<Layout />}>
               <Route path="/" element={<Home />} />
               <Route path="/reviews" element={<Reviews />} />

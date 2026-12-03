@@ -10,10 +10,11 @@ import { fetchMe, login as apiLogin } from "./api";
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(undefined);
   const [token, setToken] = useState(
     () => localStorage.getItem("patepic_token") || null,
   );
+  // without a saved sign-in there's nothing to check, so the login shows straight away
+  const [user, setUser] = useState(token ? undefined : null);
 
   useEffect(() => {
     if (!token) {

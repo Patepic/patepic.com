@@ -30,7 +30,7 @@ export function AdminLayout() {
           </div>
         </div>
       </main>
-      <Footer />
+      <Footer slim />
     </div>
   );
 }
