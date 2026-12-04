@@ -5,7 +5,7 @@ import { usePageTitle } from "../hooks/usePageTitle";
 import { creator } from "../data/creator";
 import modelImg from "../assets/model.webp";
 import { SectionHeading, TextBox, PaperButton, SocialStickers } from "../components/paper";
-import { ShowcaseSkeleton } from "../components/ui/skeleton";
+import { PlayingSkeleton, ShowcaseSkeleton } from "../components/ui/skeleton";
 import { AwardsCountdown } from "../components/AwardsCountdown";
 import { Showcase } from "../components/Showcase";
 import { CardRow } from "../components/CardRow";
@@ -81,9 +81,13 @@ export default function Home() {
 
   const slides = useSlides(reviews, featured, nowPlaying);
   const [homeExtras, setHomeExtras] = useState({ playing: null, schedule: [] });
+  const [homeLoaded, setHomeLoaded] = useState(false);
   useEffect(() => {
     let live = true;
-    fetchHome().then((data) => { if (live && data) setHomeExtras(data); }).catch(() => {});
+    fetchHome()
+      .then((data) => { if (live && data) setHomeExtras(data); })
+      .catch(() => {})
+      .finally(() => { if (live) setHomeLoaded(true); });
     return () => { live = false; };
   }, []);
   const playing = homeExtras.playing && !isReviewed(homeExtras.playing, reviews) ? homeExtras.playing : null;
@@ -130,11 +134,12 @@ export default function Home() {
             <PaperButton to="/reviews">Browse the reviews</PaperButton>
             <PaperButton href={creator.twitch.url} alt>Watch on Twitch</PaperButton>
           </div>
-          {stats && (
+          {/* there from the start, so the buttons below don't move when the numbers come in */}
+          {!error && (
             <dl className="landing-stats flipin d5">
-              <div><dt>Reviews</dt><dd>{stats.reviews}</dd></div>
-              <div><dt>Platforms</dt><dd>{stats.platforms}</dd></div>
-              <div><dt>Average</dt><dd>{stats.average}</dd></div>
+              {[["Reviews", stats?.reviews], ["Platforms", stats?.platforms], ["Average", stats?.average]].map(([label, value]) => (
+                <div key={label}><dt>{label}</dt><dd className={stats ? "fade-in" : "is-waiting"}>{value ?? "–"}</dd></div>
+              ))}
             </dl>
           )}
           <SocialStickers email className="flipin d5" />
@@ -146,7 +151,7 @@ export default function Home() {
             {callouts.map((c, i) => {
               const { tag, bend, dot } = CALLOUT_SPOTS[i];
               return (
-                <g key={c.label}>
+                <g key={c.label} className="fade-in">
                   <polyline points={`${tag[0]},${tag[1]} ${bend[0]},${bend[1]} ${dot[0]},${dot[1]}`} />
                   <circle cx={dot[0]} cy={dot[1]} r="5" />
                 </g>
@@ -156,14 +161,15 @@ export default function Home() {
           {callouts.map((c, i) => {
             const { side, tag: [x, y] } = CALLOUT_SPOTS[i];
             const place = side === "left" ? { right: `calc(50% + ${-x}px)`, top: y } : { left: `calc(50% + ${x}px)`, top: y };
-            return <span key={c.label} className="callout" style={place}><small>{c.label}</small>{c.value}</span>;
+            return <span key={c.label} className="callout fade-in" style={place}><small>{c.label}</small>{c.value}</span>;
           })}
         </div>
       </div>
       </section>
 
       <section className="band is-deep">
-        <div className="band-inner">
+        {/* the entrance is on the frame around it, so it plays once and the real banner just takes the stand-in's place */}
+        <div className="band-inner flipin d2">
           {loading ? <ShowcaseSkeleton /> : <Showcase slides={slides} />}
         </div>
       </section>
@@ -172,7 +178,7 @@ export default function Home() {
       <section className="band">
         <div className="band-inner">
           {/* waits for the reviews, so a game that's just been reviewed never shows for a moment */}
-          {!loading && <PlayingCard playing={playing} schedule={homeExtras.schedule} />}
+          {loading || !homeLoaded ? <PlayingSkeleton /> : <PlayingCard playing={playing} schedule={homeExtras.schedule} />}
 
           <AwardsCountdown lastDays={14} link className="section" />
 
@@ -203,7 +209,7 @@ function PlayingCard({ playing, schedule }) {
   const now = new Date();
   return (
     <section className="section">
-      <div className={`playing flipin d3${playing && streams.length ? " has-both" : ""}`}>
+      <div className={`playing fade-in${playing && streams.length ? " has-both" : ""}`}>
         {playing && (
           <div className="playing-game">
             <span className="playing-cover">{playing.cover && <img src={igdbImage(playing.cover, "cover_big")} alt="" loading="lazy" />}</span>

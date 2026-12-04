@@ -382,6 +382,9 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
 /* loaders only fade in if the content is still missing after a moment, so quick loads don't flash */
 .skel-wait, .vcard.is-loading { animation: skel-wait 0.25s ease-out 0.4s backwards; }
 @keyframes skel-wait { from { opacity: 0; } }
+/* for things that arrive after the page has settled: they fade in where their space already was */
+.fade-in { animation: fade-in 0.2s ease-out both; }
+@keyframes fade-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .skel, .skel-line, .load-in { animation: none; }
   .skel-wait, .vcard.is-loading { animation-duration: 0s; }
@@ -1232,7 +1235,8 @@ mark.overused { padding: 0 2px; border-radius: 3px; background: color-mix(in srg
 .showcase-track > .showcase-slide.is-away { visibility: hidden; transition: translate 0.5s cubic-bezier(0.65, 0, 0.35, 1), visibility 0s 0.5s; }
 
 .showcase-slide { position: relative; overflow: hidden; border: 3px solid var(--ink); border-radius: var(--r-lg); background: var(--deck); box-shadow: var(--shadow-hard); display: grid; grid-template-rows: minmax(0, 1fr); aspect-ratio: 16 / 6; min-height: 300px; }
-.showcase-slide > img { grid-area: 1 / 1; width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+.showcase-slide > img { grid-area: 1 / 1; width: 100%; height: 100%; min-height: 0; object-fit: cover; opacity: 0; transition: opacity 0.25s ease-out; }
+.showcase-slide > img.is-loaded { opacity: 1; }
 .showcase-cap { position: absolute; z-index: 2; left: 28px; bottom: 28px; display: flex; flex-direction: column; align-items: flex-start; width: min(46%, 480px); padding: 18px 22px; border: 3px solid var(--ink); border-radius: var(--r-md); background: var(--paper); box-shadow: var(--shadow-hard); }
 .showcase.skel-wait .showcase-cap { align-items: stretch; }
 .showcase-kicker { margin: 0; font-size: var(--fs-xs); font-weight: 800; color: var(--text-muted); }
@@ -1312,6 +1316,7 @@ mark.overused { padding: 0 2px; border-radius: 3px; background: color-mix(in srg
 .landing-stats dt { font-size: var(--fs-xs); font-weight: 800; color: var(--text-muted); }
 
 .landing-stats dd { margin: 4px 0 0; font-family: var(--font-display); font-size: 2rem; line-height: 1; letter-spacing: 0.14em; color: var(--title); -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; }
+.landing-stats dd.is-waiting { opacity: 0.3; }
 .landing .socials { margin: 0; }
 
 .landing-art { position: relative; justify-self: center; width: min(320px, 100%); height: 440px; }

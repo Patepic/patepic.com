@@ -39,7 +39,7 @@ export function Showcase({ slides }) {
   if (!count) return null;
   return (
     <section
-      className="showcase flipin d2"
+      className="showcase"
       aria-roledescription="carousel"
       aria-label="Highlights"
       onMouseEnter={() => setPaused(true)}
@@ -66,7 +66,7 @@ export function Showcase({ slides }) {
           const copy = j >= count;
           return (
           <div key={`${slide.key}-${j}`} className={`showcase-slide${slide.art ? "" : " is-pattern"}${place}`} style={{ "--offset": offset }} aria-roledescription={copy ? undefined : "slide"} aria-label={copy ? undefined : `${j + 1} of ${count}`} aria-hidden={copy || undefined} inert={offset !== 0}>
-            {slide.art && <img src={slide.art} alt="" loading={j ? "lazy" : "eager"} />}
+            {slide.art && <img src={slide.art} alt="" loading={j ? "lazy" : "eager"} onLoad={(e) => e.currentTarget.classList.add("is-loaded")} />}
             {slide.score && <b className="showcase-score logo-type">{slide.score}</b>}
             <div className="showcase-cap">
               <p className="showcase-kicker">{slide.kicker}</p>

@@ -12,13 +12,32 @@ const Lines = ({ widths }) => <span className="skel-lines">{widths.map((w, i) =>
 
 const UNKNOWN_TIER = { "--tier": "color-mix(in srgb, var(--accent-light) 45%, var(--paper))" };
 
+// the same strip as the real banner, the slides either side peeking out, so it doesn't widen when the slides come in
 export const ShowcaseSkeleton = () => (
-  <section className="showcase skel-wait" aria-label="Loading the highlights">
-    <div className="showcase-slide is-pattern">
-      <div className="showcase-cap">
-        <Line w="90px" />
-        <Line w="80%" title />
-        <Lines widths={["92%", "70%"]} />
+  <section className="showcase" aria-label="Loading the highlights">
+    <div className="showcase-track">
+      {[-1, 0, 1].map((offset) => (
+        <div key={offset} className={`showcase-slide is-pattern${offset ? " is-side" : ""}`} style={{ "--offset": offset }}>
+          {!offset && (
+            <div className="showcase-cap skel-wait">
+              <Line w="90px" />
+              <Line w="80%" title />
+              <Lines widths={["92%", "70%"]} />
+              <Line w="150px" title />
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  </section>
+);
+
+export const PlayingSkeleton = () => (
+  <section className="section" aria-hidden="true">
+    <div className="playing skel-wait">
+      <div className="playing-game">
+        <span className="playing-cover" />
+        <span className="min-w-0 flex-1"><Line w="110px" /><Line w="55%" title /><Line w="40%" /></span>
       </div>
     </div>
   </section>
