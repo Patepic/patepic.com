@@ -1,16 +1,18 @@
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { useReviews } from "../hooks/useReviews";
 import { useNowPlaying } from "../hooks/useNowPlaying";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { creator } from "../data/creator";
-import modelImg from "../assets/model.webp";
 import { SectionHeading, TextBox, PaperButton, SocialStickers } from "../components/paper";
 import { PlayingSkeleton, ShowcaseSkeleton } from "../components/ui/skeleton";
 import { AwardsCountdown } from "../components/AwardsCountdown";
 import { Showcase } from "../components/Showcase";
 import { CardRow } from "../components/CardRow";
 import { heroArt, igdbImage } from "../lib/igdb";
-import { fetchHome } from "../lib/api";
+import { fetchHome, fetchYearInGaming } from "../lib/api";
+import { goalProgress } from "../lib/goals";
+import { CURRENT_YEAR, awardsReleaseDate } from "../lib/year";
 import { isReviewed } from "../lib/playing";
 import { upcomingStreams, streamDay, streamTime } from "../lib/schedule";
 import { TIERS, getTier, compareReviewsByRank } from "../lib/tier";
@@ -67,13 +69,19 @@ export default function Home() {
 
   const slides = useSlides(reviews, featured, nowPlaying);
   const [homeExtras, setHomeExtras] = useState({ playing: null, schedule: [] });
+  const [goals, setGoals] = useState({ year: CURRENT_YEAR, list: [] });
   const [homeLoaded, setHomeLoaded] = useState(false);
   useEffect(() => {
     let live = true;
-    fetchHome()
-      .then((data) => { if (live && data) setHomeExtras(data); })
-      .catch(() => {})
-      .finally(() => { if (live) setHomeLoaded(true); });
+    Promise.all([
+      fetchHome().catch(() => null),
+      fetchYearInGaming(CURRENT_YEAR).then(pickGoals).catch(() => ({ year: CURRENT_YEAR, list: [] })),
+    ]).then(([data, yearGoals]) => {
+      if (!live) return;
+      if (data) setHomeExtras(data);
+      setGoals(yearGoals);
+      setHomeLoaded(true);
+    });
     return () => { live = false; };
   }, []);
   const playing = homeExtras.playing && !isReviewed(homeExtras.playing, reviews) ? homeExtras.playing : null;
@@ -130,10 +138,11 @@ export default function Home() {
           )}
           <SocialStickers email className="flipin d5" />
         </div>
-        <div className="landing-art flipin d3" aria-hidden="true">
-          <span className="landing-panel" />
-          <img src={modelImg} alt="" className="landing-model" />
-        </div>
+        {/* waits for the reviews, so a game that's just been reviewed never shows for a moment */}
+        {/* the side shows the game I'm on, or with none, how this year's goals are going */}
+        {loading || !homeLoaded ? <PlayingSkeleton />
+          : !playing && goals.list.length ? <GoalsCard goals={goals.list} year={goals.year} />
+          : <PlayingCard playing={playing} schedule={homeExtras.schedule} />}
       </div>
       </section>
 
@@ -147,9 +156,6 @@ export default function Home() {
 
       <section className="band">
         <div className="band-inner">
-          {/* waits for the reviews, so a game that's just been reviewed never shows for a moment */}
-          {loading || !homeLoaded ? <PlayingSkeleton /> : <PlayingCard playing={playing} schedule={homeExtras.schedule} />}
-
           <AwardsCountdown lastDays={14} link className="section" />
 
           {nowPlaying && <LiveStrip game={nowPlaying} />}
@@ -173,37 +179,74 @@ export default function Home() {
   );
 }
 
+const GOALS_SHOWN = 4;
+
+/**
+ * Which goals the hero shows. A year's page holds its own goals (written the year before, as previousGoals) and the
+ * next year's; the year's goals lock on its awards day, which is when the next year's take over, once they're written.
+ */
+function pickGoals(data, now = new Date()) {
+  const filled = (list) => (list || []).filter((g) => String(g.text || "").trim());
+  const next = filled(data?.goals);
+  if (now >= awardsReleaseDate(CURRENT_YEAR) && next.length) return { year: CURRENT_YEAR + 1, list: next };
+  return { year: CURRENT_YEAR, list: filled(data?.previousGoals) };
+}
+
+function GoalsCard({ goals, year }) {
+  const more = goals.length - GOALS_SHOWN;
+  return (
+    <div className="playing fade-in">
+      <p className="playing-kicker">My {year} goals</p>
+      <ul className="hero-goals">
+        {goals.slice(0, GOALS_SHOWN).map((goal) => {
+          const { done, total, pct } = goalProgress(goal);
+          return (
+            <li key={goal.id || goal.text}>
+              <span className="hero-goal-head">
+                <b>{goal.text}</b>
+                <small>{done === total ? "Done" : goal.kind === "once" ? "Not yet" : `${done} / ${total}`}</small>
+              </span>
+              <span className="goal-bar" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label={`${goal.text}: ${done} of ${total} done`}>
+                <span style={{ width: `${Math.round(pct * 100)}%` }} />
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <Link to="/year-in-gaming" className="link">See all goals{more > 0 ? ` (+${more} more)` : ""}</Link>
+    </div>
+  );
+}
+
 function PlayingCard({ playing, schedule }) {
   const streams = upcomingStreams(schedule);
   if (!playing && !streams.length) return null;
   const now = new Date();
   return (
-    <section className="section">
-      <div className={`playing fade-in${playing && streams.length ? " has-both" : ""}`}>
-        {playing && (
-          <div className="playing-game">
-            <span className="playing-cover">{playing.cover && <img src={igdbImage(playing.cover, "cover_big")} alt="" loading="lazy" />}</span>
-            <div className="min-w-0">
-              <p className="playing-kicker">Currently playing</p>
-              <h3>{playing.title}</h3>
-              <p>{playing.note || "The review comes once I've finished it."}</p>
-            </div>
+    <div className="playing fade-in">
+      {playing && (
+        <div className="playing-game">
+          <span className="playing-cover">{playing.cover && <img src={igdbImage(playing.cover, "cover_big")} alt="" />}</span>
+          <div className="min-w-0">
+            <p className="playing-kicker">Currently playing</p>
+            <h3>{playing.title}</h3>
+            <p>{playing.note || "The review comes once I've finished it."}</p>
           </div>
-        )}
-        {streams.length > 0 && (
-          <div className="playing-schedule">
-            <p className="playing-kicker">Stream schedule</p>
-            <ul>
-              {streams.map((start) => {
-                const day = streamDay(start, now);
-                return <li key={start.getTime()} className={day === "Today" ? "is-today" : undefined}><b>{day}</b>{streamTime(start)}</li>;
-              })}
-            </ul>
-            <small>In your time zone</small>
-          </div>
-        )}
-      </div>
-    </section>
+        </div>
+      )}
+      {streams.length > 0 && (
+        <div className="playing-schedule">
+          <p className="playing-kicker">Stream schedule</p>
+          <ul>
+            {streams.map((start) => {
+              const day = streamDay(start, now);
+              return <li key={start.getTime()} className={day === "Today" ? "is-today" : undefined}><b>{day}</b>{streamTime(start)}</li>;
+            })}
+          </ul>
+          <small>In your time zone</small>
+        </div>
+      )}
+    </div>
   );
 }
 

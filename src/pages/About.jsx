@@ -9,7 +9,6 @@ import { useReviews } from "../hooks/useReviews";
 import { getTier } from "../lib/tier";
 import { PageHead } from "../components/paper";
 import { WATCH_LINKS } from "../components/WatchLinks";
-import modelImg from "../assets/model.webp";
 import { usePageTitle } from "../hooks/usePageTitle";
 
 const PROFILE = [
@@ -95,7 +94,6 @@ export default function About() {
       <PageHead title={`Who is ${creator.name}?`}>The person behind the reviews.</PageHead>
 
       <section className="about-intro">
-        <span className="about-ghost" aria-hidden="true"><img src={modelImg} alt="" /></span>
         <div className="spread flipin d3">
           <div className="spread-fan">
             {loading
@@ -108,8 +106,6 @@ export default function About() {
                 </div>
               ))}
           </div>
-          <span className="spread-panel" aria-hidden="true" />
-          <img src={modelImg} alt={`${creator.name}'s VTuber model`} className="spread-model" />
         </div>
         <div className="about-text flipin d4">
           <p>

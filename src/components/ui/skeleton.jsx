@@ -33,14 +33,12 @@ export const ShowcaseSkeleton = () => (
 );
 
 export const PlayingSkeleton = () => (
-  <section className="section" aria-hidden="true">
-    <div className="playing skel-wait">
-      <div className="playing-game">
-        <span className="playing-cover" />
-        <span className="min-w-0 flex-1"><Line w="110px" /><Line w="55%" title /><Line w="40%" /></span>
-      </div>
+  <div className="playing skel-wait" aria-hidden="true">
+    <div className="playing-game">
+      <span className="playing-cover" />
+      <span className="min-w-0 flex-1"><Line w="110px" /><Line w="55%" title /><Line w="40%" /></span>
     </div>
-  </section>
+  </div>
 );
 
 export const ReviewSkeleton = () => (
