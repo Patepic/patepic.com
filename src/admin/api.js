@@ -1,5 +1,5 @@
 import { toast } from "sonner";
-import { API_BASE, client, errorMessage } from "@/lib/api";
+import { API_BASE, ON_SITE, client, errorMessage } from "@/lib/api";
 
 export { errorMessage };
 
@@ -16,7 +16,7 @@ export const fetchReviews = (params) => api.get("/reviews", params);
  * locally there's no worker. A failed update isn't a failed save, so it only warns; the daily refresh catches up.
  */
 export const refreshSite = async (year) => {
-  if (!window.location.hostname.endsWith("patepic.com")) return;
+  if (!ON_SITE) return;
   try {
     const res = await fetch("/api/refresh", {
       method: "POST",

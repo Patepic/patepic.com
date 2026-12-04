@@ -1,17 +1,10 @@
 import { startTransition, useEffect, useState } from "react";
-import { API_BASE } from "../lib/api";
-
-// on the live site the list comes through patepic.com's worker, which caches it at the edge
-const REVIEWS_URL = window.location.hostname.endsWith("patepic.com") ? "/api/reviews" : `${API_BASE}/reviews`;
+import { fetchReviews } from "../lib/api";
 
 // one request per visit: every page shares the same list instead of fetching it again on each navigation
 let cached = null;
 const loadReviews = () => {
-  cached ??= fetch(REVIEWS_URL)
-    .then((res) => {
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json();
-    })
+  cached ??= fetchReviews()
     .then((data) => (Array.isArray(data) ? data : (data?.items ?? data?.reviews ?? [])))
     .catch((e) => {
       cached = null;

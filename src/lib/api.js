@@ -50,7 +50,7 @@ const api = client(API_BASE);
 
 // on the live site, what visitors read comes from patepic.com's worker, which serves a saved copy, so pages load even
 // while the API is asleep; the admin and the contact form still talk to the API itself
-const ON_SITE = window.location.hostname.endsWith("patepic.com");
+export const ON_SITE = window.location.hostname.endsWith("patepic.com");
 const site = client(ON_SITE ? "/api" : API_BASE);
 
 export const fetchReviews = () => site.get("/reviews");
