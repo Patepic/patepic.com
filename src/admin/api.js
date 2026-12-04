@@ -1,21 +1,15 @@
 import { toast } from "sonner";
-import { api, errorMessage } from "@/lib/api";
+import { API_BASE, client, errorMessage } from "@/lib/api";
 
 export { errorMessage };
 
-api.interceptors.request.use((config) => {
+const api = client(API_BASE, () => {
   const token = localStorage.getItem("patepic_token");
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
+  return token ? { Authorization: `Bearer ${token}` } : {};
 });
 
 // the admin reads straight from the API, so it always shows the latest, not the site's saved copy
-export const fetchReviews = async (params = {}) => {
-  const { data } = await api.get("/reviews", { params });
-  return data;
-};
+export const fetchReviews = (params) => api.get("/reviews", params);
 
 /**
  * After a change, tells patepic.com's worker to update the saved copy visitors read. Only on the live site:
@@ -35,63 +29,45 @@ export const refreshSite = async (year) => {
   }
 };
 
-export const login = async (email, password) => {
-  const { data } = await api.post("/auth/login", { email, password });
-  return data;
-};
+export const login = (email, password) => api.post("/auth/login", { email, password });
 
-export const fetchMe = async () => {
-  const { data } = await api.get("/auth/me");
-  return data;
-};
+export const fetchMe = () => api.get("/auth/me");
 
 export const adminCreateReview = async (payload) => {
-  const { data } = await api.post("/admin/reviews", payload);
+  const data = await api.post("/admin/reviews", payload);
   await refreshSite();
   return data;
 };
 
 // a batch of saves passes refresh: false and updates the site once at the end, to stay inside Cloudflare's daily writes
 export const adminUpdateReview = async (slug, payload, { refresh = true } = {}) => {
-  const { data } = await api.put(`/admin/reviews/${slug}`, payload);
+  const data = await api.put(`/admin/reviews/${slug}`, payload);
   if (refresh) await refreshSite();
   return data;
 };
 
 export const adminDeleteReview = async (slug) => {
-  const { data } = await api.delete(`/admin/reviews/${slug}`);
+  const data = await api.delete(`/admin/reviews/${slug}`);
   await refreshSite();
   return data;
 };
 
-export const adminSearchIgdb = async (q) => {
-  const { data } = await api.get("/admin/igdb/search", { params: { q } });
-  return data;
-};
+export const adminSearchIgdb = (q) => api.get("/admin/igdb/search", { q });
 
-export const adminFetchIgdbGame = async (id) => {
-  const { data } = await api.get(`/admin/igdb/games/${id}`);
-  return data;
-};
+export const adminFetchIgdbGame = (id) => api.get(`/admin/igdb/games/${id}`);
 
-export const adminFetchHome = async () => {
-  const { data } = await api.get("/admin/home");
-  return data;
-};
+export const adminFetchHome = () => api.get("/admin/home");
 
 export const adminSaveHome = async (payload) => {
-  const { data } = await api.put("/admin/home", payload);
+  const data = await api.put("/admin/home", payload);
   await refreshSite();
   return data;
 };
 
-export const adminFetchYearInGaming = async (year) => {
-  const { data } = await api.get(`/admin/year-in-gaming/${year}`);
-  return data;
-};
+export const adminFetchYearInGaming = (year) => api.get(`/admin/year-in-gaming/${year}`);
 
 export const adminSaveYearInGaming = async (year, payload) => {
-  const { data } = await api.put(`/admin/year-in-gaming/${year}`, payload);
+  const data = await api.put(`/admin/year-in-gaming/${year}`, payload);
   await refreshSite(year);
   return data;
 };

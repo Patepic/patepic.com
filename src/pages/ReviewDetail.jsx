@@ -105,7 +105,7 @@ export default function ReviewDetail() {
           .map(({ other }) => other);
       setRelated(picks);
       window.history.replaceState({ ...window.history.state, relatedPicks: picks.map((r) => r.slug) }, "");
-    }).catch((e) => { if (e?.response?.status === 404) setNotFound(true); });
+    }).catch((e) => { if (e?.status === 404) setNotFound(true); });
     return () => { live = false; };
   }, [slug]);
 
