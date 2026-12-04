@@ -1,22 +1,6 @@
 import { startTransition, useEffect, useState } from "react";
+import { API_BASE } from "../lib/api";
 
-const localHosts = new Set(["localhost", "127.0.0.1", "::1"]);
-const PRODUCTION_BACKEND_URL = "https://api.patepic.com";
-
-const trimTrailingSlash = (value) => value.replace(/\/+$/, "");
-
-const getBackendUrl = () => {
-  const runtimeUrl = window.__PATEPIC_CONFIG__?.BACKEND_URL?.trim();
-  if (runtimeUrl) return trimTrailingSlash(runtimeUrl);
-
-  const envUrl = import.meta.env.VITE_BACKEND_URL?.trim();
-  if (envUrl) return trimTrailingSlash(envUrl);
-
-  const isLocalPage = localHosts.has(window.location.hostname);
-  return isLocalPage ? "http://localhost:8000" : PRODUCTION_BACKEND_URL;
-};
-
-const API_BASE = `${getBackendUrl()}/api`;
 // on the live site the list comes through patepic.com's worker, which caches it at the edge
 const REVIEWS_URL = window.location.hostname.endsWith("patepic.com") ? "/api/reviews" : `${API_BASE}/reviews`;
 
