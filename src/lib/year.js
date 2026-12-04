@@ -1,8 +1,9 @@
 export const AWARDS_START_YEAR = 2026;
 
-export const CURRENT_YEAR = new Date().getFullYear();
+// in UTC, the same way the worker and the API count years, so around New Year the site never asks for a year they refuse
+export const CURRENT_YEAR = new Date().getUTCFullYear();
 
-const CURRENT_MONTH = new Date().getMonth();
+const CURRENT_MONTH = new Date().getUTCMonth();
 
 export function getYearFromDate(dateStr) {
   const m = String(dateStr || "").match(/(\d{4})/);
@@ -35,7 +36,7 @@ export const awardsReleaseDate = (year) => {
 
 /** Last year's page, until this year's awards come out, when this year's opens. Never before the first year. */
 export function defaultYearInGamingYear(today = new Date()) {
-  const year = today.getFullYear();
+  const year = today.getUTCFullYear();
   const showThisYear = today >= awardsReleaseDate(year);
   return Math.max(AWARDS_START_YEAR, showThisYear ? year : year - 1);
 }
