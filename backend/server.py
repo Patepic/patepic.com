@@ -371,7 +371,7 @@ async def send_contact(request: Request, req: ContactRequest):
 async def list_reviews(response: Response):
     # checked on every load, so a save in the admin shows straight away; visitors on patepic.com get the worker's saved copy
     response.headers["Cache-Control"] = "no-cache"
-    return await db.reviews.find({}, {"_id": 0}).sort("created_at", -1).to_list(length=500)
+    return await db.reviews.find({}, {"_id": 0}).sort("created_at", -1).to_list(length=None)
 
 
 @api_router.get("/reviews/{slug}")
