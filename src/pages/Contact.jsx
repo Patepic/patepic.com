@@ -85,7 +85,7 @@ export default function Contact() {
             <div className="letter-row">
               <label>
                 <span>Name</span>
-                <input className="in" value={form.name} onChange={(e) => update("name", e.target.value)} placeholder="Your name" autoComplete="name" />
+                <input className="in" maxLength={120} value={form.name} onChange={(e) => update("name", e.target.value)} placeholder="Your name" autoComplete="name" />
                 {error("name")}
               </label>
               <label>
@@ -96,7 +96,7 @@ export default function Contact() {
             </div>
             <label>
               <span>Subject</span>
-              <input className="in" value={form.subject} onChange={(e) => update("subject", e.target.value)} placeholder="Sponsorship, review request, collaboration…" />
+              <input className="in" maxLength={200} value={form.subject} onChange={(e) => update("subject", e.target.value)} placeholder="Sponsorship, review request, collaboration…" />
               {error("subject")}
             </label>
             <label>
