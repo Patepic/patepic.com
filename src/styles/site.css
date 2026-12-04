@@ -1312,11 +1312,12 @@ mark.overused { padding: 0 2px; border-radius: 3px; background: color-mix(in srg
 .landing-sub { margin: 0; font-size: var(--fs-xl); font-weight: 900; line-height: 1.2; }
 .landing-pitch { max-width: 52ch; margin: 0; font-size: var(--fs-lg); font-weight: 700; line-height: 1.6; }
 .landing-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.landing-stats { display: flex; gap: 28px; margin: 0; padding-top: 20px; border-top: 2px dashed color-mix(in srgb, var(--ink) 18%, transparent); }
+.landing-stats { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 16px 28px; margin: 0; padding-top: 20px; border-top: 2px dashed color-mix(in srgb, var(--ink) 18%, transparent); }
 .landing-stats dt { font-size: var(--fs-xs); font-weight: 800; color: var(--text-muted); }
 
 .landing-stats dd { margin: 4px 0 0; font-family: var(--font-display); font-size: 2rem; line-height: 1; letter-spacing: 0.14em; color: var(--title); -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; }
 .landing-stats dd.is-waiting { opacity: 0.3; }
+.landing-stats .is-fact dd { font-family: inherit; font-size: var(--fs-md); font-weight: 900; line-height: 1.25; letter-spacing: 0; color: var(--text); -webkit-text-stroke: 0; }
 .landing .socials { margin: 0; }
 
 .landing-art { position: relative; justify-self: center; width: min(320px, 100%); height: 440px; }
@@ -1325,14 +1326,6 @@ mark.overused { padding: 0 2px; border-radius: 3px; background: color-mix(in srg
   outline: 7px solid var(--mint); outline-offset: -10px; }
 .landing-model { position: absolute; left: 50%; bottom: 6px; height: 88%; width: auto; max-width: none; translate: -50% 0; filter: drop-shadow(4px 4px 0 color-mix(in srgb, var(--ink) 30%, transparent)); }
 
-.callout { position: absolute; z-index: 3; display: grid; width: max-content; max-width: 190px; padding: 6px 12px; translate: 0 -50%; border: 2px solid var(--ink); border-radius: var(--r-sm); background: var(--paper); box-shadow: var(--shadow-sm); font-weight: 900; font-size: var(--fs-sm); line-height: 1.25; }
-.callout small { font-size: var(--fs-xs); font-weight: 800; color: var(--text-muted); }
-
-.callout-lines { position: absolute; z-index: 2; left: 50%; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
-.callout-lines polyline { fill: none; stroke: var(--ink); stroke-width: 2; }
-.callout-lines circle { fill: var(--title); stroke: var(--ink); stroke-width: 2; }
-
-@media (max-width: 1099px) { .callout, .callout-lines { display: none; } }
 @media (max-width: 899px) {
   .landing { grid-template-columns: 1fr; gap: 20px; }
   .landing-art { order: -1; }

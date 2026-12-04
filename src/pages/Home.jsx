@@ -22,20 +22,6 @@ const SHELF_SIZE = 8;
 const QUOTE_MAX = 140;
 const QUOTE_MIN_SCORE = 8;
 
-/*
- * Where the tags around the model go, in pixels from the art's centre line (the model is centred and always the
- * art's full height, so these land on the same spots on her at any width): the tag's near edge, where its line
- * bends, and the dot on her.
- */
-const CALLOUT_SPOTS = [
-  // favorite: from the top left down to her hair, clear of her face
-  { side: "left", tag: [-82, 66], bend: [-56, 66], dot: [-27, 88] },
-  // plays most on: from the right, above the panel, to her jacket
-  { side: "right", tag: [95, 164], bend: [75, 164], dot: [34, 152] },
-  // top genre: from the lower right, inside the panel, down to her boots
-  { side: "right", tag: [73, 317], bend: [58, 317], dot: [24, 388] },
-];
-
 function mostCommon(values) {
   const counts = new Map();
   values.forEach((v) => counts.set(v, (counts.get(v) || 0) + 1));
@@ -94,20 +80,15 @@ export default function Home() {
   const stats = useMemo(() => {
     if (!reviews.length) return null;
     const scores = reviews.map(scoreOf).filter((n) => !Number.isNaN(n));
+    const genres = reviews.flatMap((r) => (Array.isArray(r.genre) ? r.genre : String(r.genre || "").split(","))).map((g) => g.trim()).filter(Boolean);
     return {
       reviews: reviews.length,
       platforms: new Set(reviews.map((r) => r.platform).filter(Boolean)).size,
       average: scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : "–",
+      favorite: featured?.title,
+      platform: mostCommon(reviews.map((r) => r.platform).filter(Boolean)),
+      genre: mostCommon(genres),
     };
-  }, [reviews]);
-  const callouts = useMemo(() => {
-    if (!reviews.length) return [];
-    const genres = reviews.flatMap((r) => (Array.isArray(r.genre) ? r.genre : String(r.genre || "").split(","))).map((g) => g.trim()).filter(Boolean);
-    return [
-      featured && { label: "Favorite", value: featured.title },
-      { label: "Plays most on", value: mostCommon(reviews.map((r) => r.platform).filter(Boolean)) },
-      { label: "Top genre", value: mostCommon(genres) },
-    ].filter((c) => c?.value);
   }, [reviews, featured]);
   const shelved = useMemo(() => {
     const inBanner = new Set(slides.map((slide) => slide.slug).filter(Boolean));
@@ -140,6 +121,9 @@ export default function Home() {
               {[["Reviews", stats?.reviews], ["Platforms", stats?.platforms], ["Average", stats?.average]].map(([label, value]) => (
                 <div key={label}><dt>{label}</dt><dd className={stats ? "fade-in" : "is-waiting"}>{value ?? "–"}</dd></div>
               ))}
+              {[["Favorite", stats?.favorite], ["Plays most on", stats?.platform], ["Top genre", stats?.genre]].filter(([, value]) => !stats || value).map(([label, value]) => (
+                <div key={label} className="is-fact"><dt>{label}</dt><dd className={stats ? "fade-in" : "is-waiting"}>{value ?? "–"}</dd></div>
+              ))}
             </dl>
           )}
           <SocialStickers email className="flipin d5" />
@@ -147,22 +131,6 @@ export default function Home() {
         <div className="landing-art flipin d3" aria-hidden="true">
           <span className="landing-panel" />
           <img src={modelImg} alt="" className="landing-model" />
-          <svg className="callout-lines" aria-hidden="true">
-            {callouts.map((c, i) => {
-              const { tag, bend, dot } = CALLOUT_SPOTS[i];
-              return (
-                <g key={c.label} className="fade-in">
-                  <polyline points={`${tag[0]},${tag[1]} ${bend[0]},${bend[1]} ${dot[0]},${dot[1]}`} />
-                  <circle cx={dot[0]} cy={dot[1]} r="5" />
-                </g>
-              );
-            })}
-          </svg>
-          {callouts.map((c, i) => {
-            const { side, tag: [x, y] } = CALLOUT_SPOTS[i];
-            const place = side === "left" ? { right: `calc(50% + ${-x}px)`, top: y } : { left: `calc(50% + ${x}px)`, top: y };
-            return <span key={c.label} className="callout fade-in" style={place}><small>{c.label}</small>{c.value}</span>;
-          })}
         </div>
       </div>
       </section>
