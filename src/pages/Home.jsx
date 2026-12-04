@@ -184,7 +184,7 @@ export default function Home() {
             </section>
           ) : (
             <>
-              <CardRow title="Latest Reviews" sub="Fresh off stream" reviews={latest} loading={loading} to="/reviews" />
+              <CardRow title="Latest Reviews" sub="The newest cards in my collection" reviews={latest} loading={loading} to="/reviews" />
               <CardRow title="Top Rated" sub="The top of the tier list" reviews={topRated} loading={loading} to="/tier-list" />
             </>
           )}

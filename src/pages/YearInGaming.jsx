@@ -184,7 +184,7 @@ function ByTheNumbers({ data }) {
   ].filter((s) => s.value !== null && s.value !== undefined && s.value !== "");
   return (
     <section className="section yig-block">
-      <SectionHeading>By the Numbers</SectionHeading>
+      <SectionHeading>The Year in Numbers</SectionHeading>
       <div className="statcard">
         <div className="statcard-big">
           {headline.map(({ label, value }) => (

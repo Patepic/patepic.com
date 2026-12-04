@@ -44,7 +44,7 @@ export default function Guidelines() {
       </section>
 
       <section className="yig-block">
-        <SectionHeading>The Principles</SectionHeading>
+        <SectionHeading>How I Review</SectionHeading>
         <ol className="rules">
           {principles.map((p, i) => (
             <li key={p.title} className={`rule flipin d${(i % 6) + 1}`}>
