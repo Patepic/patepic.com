@@ -309,11 +309,15 @@ class RateLimit:
 
     def check(self, key: str) -> None:
         now = time.time()
-        hits = self.hits[key]
-        hits[:] = [t for t in hits if now - t < self.window]
+        hits = [t for t in self.hits.pop(key, []) if now - t < self.window]
         if len(hits) >= self.limit:
+            self.hits[key] = hits
             raise HTTPException(status_code=429, detail=self.message)
         hits.append(now)
+        # keys only live while they have recent hits, so made-up addresses can't fill memory
+        self.hits[key] = hits
+        for old in [k for k, v in self.hits.items() if not v or now - v[-1] >= self.window]:
+            del self.hits[old]
 
 
 # a few messages per visitor an hour, and a ceiling for the whole site a day so a bot can't drain the email quota
@@ -556,11 +560,14 @@ async def now_playing(request: Request):
 
 
 login_attempts = RateLimit(5, 900, "Too many login attempts. Try again later.")
+# the address a visitor sends can be faked, so there's also a ceiling for everyone together
+login_attempts_all = RateLimit(30, 900, "Too many login attempts. Try again later.")
 
 
 @api_router.post("/auth/login")
 async def login(request: Request, payload: LoginIn):
     login_attempts.check(client_ip(request))
+    login_attempts_all.check("all")
     email = payload.email.lower().strip()
     user = await db.users.find_one({"email": email})
     if not user or not verify_password(payload.password, user.get("password_hash", "")):
