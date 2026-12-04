@@ -76,7 +76,6 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
 }
 .d1 { animation-delay: 0s; } .d2 { animation-delay: 0.04s; } .d3 { animation-delay: 0.08s; }
 .d4 { animation-delay: 0.12s; } .d5 { animation-delay: 0.16s; } .d6 { animation-delay: 0.2s; }
-@keyframes coin-float { from { translate: 0 2px; } to { translate: 0 -6px; } }
 @media (prefers-reduced-motion: reduce) {
   .flipin { animation: none; }
 }
@@ -232,13 +231,13 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
   transition: opacity 0.25s, translate 0.25s;
 }
 .to-top.is-visible { opacity: 1; translate: 0 0; pointer-events: auto; }
-.to-top > svg { display: block; width: 92px; height: 92px; overflow: visible; animation: coin-float 2.6s ease-in-out infinite alternate; filter: drop-shadow(0 5px 0 color-mix(in srgb, var(--ink) 45%, transparent)); }
-.to-top:hover > svg, .to-top:focus-visible > svg { animation-duration: 1.2s; }
+.to-top > svg { display: block; width: 92px; height: 92px; overflow: visible; transition: translate 0.2s cubic-bezier(0.23, 1, 0.32, 1); filter: drop-shadow(0 5px 0 color-mix(in srgb, var(--ink) 45%, transparent)); }
+.to-top:focus-visible > svg { translate: 0 -4px; }
+@media (hover: hover) { .to-top:hover > svg { translate: 0 -4px; } }
 @media (max-width: 639px) {
   .to-top { right: 14px; bottom: 14px; width: 70px; height: 70px; }
   .to-top > svg { width: 70px; height: 70px; }
 }
-@media (prefers-reduced-motion: reduce) { .to-top > svg { animation: none; } }
 
 /* ---------- paper pieces ---------- */
 .h { margin: 0 0 6px; font-size: var(--fs-2xl); line-height: 1.1; color: var(--title); text-align: center; }
