@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import { sendContact, errorMessage } from "../lib/api";
+import { sendContact } from "../lib/api";
 import { Blossom } from "../components/ui/decor";
 import { TextBox, PaperButton, PageHead } from "../components/paper";
 import { usePageTitle } from "../hooks/usePageTitle";
@@ -47,11 +47,11 @@ export default function Contact() {
     if (!validate()) return;
     setLoading(true);
     try {
-      const res = await sendContact(form);
+      await sendContact(form);
       setSent(true);
-      if (res?.dev_mode) toast.success("Message logged (Resend not configured)");
     } catch (err) {
-      toast.error(errorMessage(err));
+      // the API's limits are already written for visitors; anything else gets a way to reach me that doesn't need the form
+      toast.error(err?.status === 429 ? err.detail : "Your message didn't send. Try again, or email me at contact@patepic.com.");
     } finally {
       setLoading(false);
     }
