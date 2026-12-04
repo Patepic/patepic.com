@@ -1,9 +1,5 @@
-import { clsx } from "clsx";
-import { twMerge } from "tailwind-merge";
-
-export function cn(...inputs) {
-  return twMerge(clsx(inputs));
-}
+/** Class names joined, skipping the empty ones. */
+export const cn = (...classes) => classes.filter(Boolean).join(" ");
 
 /** Smooth scrolling, or an instant jump for visitors who turn motion off. */
 export const scrollMotion = () => (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
