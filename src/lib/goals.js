@@ -1,4 +1,5 @@
-import { awardsReleaseDate } from "./year";
+// with the extension, so the tests can import this file straight into Node
+import { awardsReleaseDate } from "./year.js";
 
 /**
  * The three kinds of goal: a checklist of named steps, a count toward a target (each one optionally named once it's
@@ -47,4 +48,16 @@ export function goalStatus(goal, targetYear, now = new Date()) {
   if (total > 0 && done === total) return { key: "met", label: "Completed" };
   if (now < awardsReleaseDate(targetYear)) return { key: "progress", label: "In progress" };
   return pct >= 0.5 ? { key: "partly", label: "Partially completed" } : { key: "missed", label: "Incomplete" };
+}
+
+/**
+ * Which goals Home shows, from the `year` page's data. A year's page holds its own goals (written the year before, as
+ * previousGoals) and the next year's; a year's goals lock on its awards day, which is when the next year's take over,
+ * once they're written.
+ */
+export function pickGoals(data, year, now = new Date()) {
+  const filled = (list) => (list || []).filter((g) => String(g.text || "").trim());
+  const next = filled(data?.goals);
+  if (now >= awardsReleaseDate(year) && next.length) return { year: year + 1, list: next };
+  return { year, list: filled(data?.previousGoals) };
 }

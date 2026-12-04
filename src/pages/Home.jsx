@@ -11,8 +11,8 @@ import { Showcase } from "../components/Showcase";
 import { CardRow } from "../components/CardRow";
 import { heroArt, igdbImage } from "../lib/igdb";
 import { fetchHome, fetchYearInGaming } from "../lib/api";
-import { goalProgress } from "../lib/goals";
-import { CURRENT_YEAR, awardsReleaseDate } from "../lib/year";
+import { goalProgress, pickGoals } from "../lib/goals";
+import { CURRENT_YEAR } from "../lib/year";
 import { isReviewed } from "../lib/playing";
 import { upcomingStreams, streamDay, streamTime } from "../lib/schedule";
 import { TIERS, getTier, compareReviewsByRank } from "../lib/tier";
@@ -75,7 +75,7 @@ export default function Home() {
     let live = true;
     Promise.all([
       fetchHome().catch(() => null),
-      fetchYearInGaming(CURRENT_YEAR).then(pickGoals).catch(() => ({ year: CURRENT_YEAR, list: [] })),
+      fetchYearInGaming(CURRENT_YEAR).then((data) => pickGoals(data, CURRENT_YEAR)).catch(() => ({ year: CURRENT_YEAR, list: [] })),
     ]).then(([data, yearGoals]) => {
       if (!live) return;
       if (data) setHomeExtras(data);
@@ -180,17 +180,6 @@ export default function Home() {
 }
 
 const GOALS_SHOWN = 4;
-
-/**
- * Which goals the hero shows. A year's page holds its own goals (written the year before, as previousGoals) and the
- * next year's; the year's goals lock on its awards day, which is when the next year's take over, once they're written.
- */
-function pickGoals(data, now = new Date()) {
-  const filled = (list) => (list || []).filter((g) => String(g.text || "").trim());
-  const next = filled(data?.goals);
-  if (now >= awardsReleaseDate(CURRENT_YEAR) && next.length) return { year: CURRENT_YEAR + 1, list: next };
-  return { year: CURRENT_YEAR, list: filled(data?.previousGoals) };
-}
 
 function GoalsCard({ goals, year }) {
   const more = goals.length - GOALS_SHOWN;
