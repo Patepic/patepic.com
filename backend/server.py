@@ -364,7 +364,7 @@ async def send_contact(request: Request, req: ContactRequest):
         return {"status": "success", "email_id": result.get("id")}
     except Exception as e:
         logger.error(f"Resend send failed: {e}")
-        raise HTTPException(status_code=500, detail=f"Failed to send email: {e}")
+        raise HTTPException(status_code=500, detail="Failed to send email")
 
 
 @api_router.get("/reviews")
