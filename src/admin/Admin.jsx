@@ -458,8 +458,10 @@ function ReviewEditor({ review, allReviews, onClose, onSaved }) {
                       <SelectContent className="select-menu">
                         {AWARD_NAMES.filter((name) => name === award.name || !usedHere.has(name)).map((name) => {
                           const owner = takenBy.get(name);
+                          const badge = awardBadge(name);
                           return (
                             <SelectItem key={name} value={name} disabled={!!owner}>
+                              <span className="badge is-mini" style={{ "--b": badge.color }} aria-hidden="true"><badge.Icon /></span>
                               {owner ? `${name} · taken by ${owner}` : name}
                             </SelectItem>
                           );

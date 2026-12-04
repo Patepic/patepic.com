@@ -123,28 +123,6 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
 .logo small { display: block; margin-top: 8px; font-size: var(--fs-2xs); color: #fff; -webkit-text-stroke: 3px var(--ink); text-shadow: none; }
 /* ---------- nav ---------- */
 
-.tabs { position: relative; z-index: 0; display: flex; justify-content: center; align-items: flex-end; gap: 6px; max-width: 1160px; margin: 10px auto -12px; padding: 0 48px; }
-.tab {
-  position: relative;
-  padding: 7px 12px 18px;
-  border-radius: var(--r-md) var(--r-md) 0 0;
-  background: var(--mint);
-  color: color-mix(in srgb, var(--text) 85%, transparent);
-  font-family: "Nunito", sans-serif;
-  font-size: var(--fs-xs);
-  font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: var(--ls-display);
-  white-space: nowrap;
-  translate: 0 4px;
-  transition: translate 0.2s, background 0.2s;
-}
-.tab:hover, .tab:focus-visible { translate: 0 0; background: color-mix(in srgb, var(--mint) 70%, var(--white)); }
-
-.tab.is-on { translate: 0 0; background: var(--page); color: var(--text); }
-button.tab { cursor: pointer; }
-.tabs + .sheet { margin-top: 0; }
-
 .topnav { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-left: auto; }
 
 .topnav { gap: 6px; }
@@ -156,11 +134,10 @@ button.tab { cursor: pointer; }
 .menu-toggle { display: none; }
 .menu { display: none; }
 /* on smaller laptops the page links shrink a step; below that they move into the phone menu rather than wrap */
-@media (max-width: 1279px) { .tab { padding-inline: 9px; font-size: var(--fs-xs); } .tabs { gap: 4px; padding: 0 20px; } .bar { gap: 16px; } .topnav { gap: 4px; } .topnav-link { padding: 4px 7px; font-size: var(--fs-2xs); letter-spacing: 0.02em; } .logo { font-size: 2rem; } }
+@media (max-width: 1279px) { .bar { gap: 16px; } .topnav { gap: 4px; } .topnav-link { padding: 4px 7px; font-size: var(--fs-2xs); letter-spacing: 0.02em; } .logo { font-size: 2rem; } }
 @media (max-width: 1099px) {
-  .tabs, .topnav, .bar .topnav-live { display: none; }
+  .topnav, .bar .topnav-live { display: none; }
   .bar { justify-content: space-between; }
-  .tabs + .sheet { margin-top: 8px; }
   .logo, .banner.is-slim .logo { font-size: 2.4rem; }
   .menu-toggle { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px 7px; border: 3px solid var(--ink); border-radius: var(--r-md); background: var(--page); color: var(--text); font-family: "Nunito", sans-serif; font-weight: 900; text-transform: uppercase; font-size: var(--fs-sm); letter-spacing: var(--ls-display); box-shadow: var(--shadow-hard); }
   .menu.is-open { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 420px; margin: 14px auto 0; }
@@ -622,6 +599,10 @@ button.tab { cursor: pointer; }
 }
 .badge svg { width: 22px; height: 22px; stroke-width: 2.4; }
 .badge:hover { translate: 0 -3px; }
+/* each award's badge in the admin's award list; the picked one already shows beside the list, so not in the box */
+.badge.is-mini { display: inline-grid; width: 26px; height: 26px; margin-right: 10px; border-width: 2px; box-shadow: 0 2px 0 var(--ink), inset 0 -3px 0 #00000022; vertical-align: middle; }
+.badge.is-mini svg { width: 14px; height: 14px; }
+.select .badge.is-mini { display: none; }
 @media (max-width: 767px) { .award-grid { grid-template-columns: 1fr; } }
 
 /* ---------- Year in Gaming ---------- */
@@ -1068,8 +1049,11 @@ textarea.in { resize: vertical; min-height: 120px; }
 
 /* ---------- admin on every screen ---------- */
 
-.admin > main > .page > .sheet { width: 100%; }
-.admin .sheet:has(.admin-narrow:not(.hidden .admin-narrow)) { width: 100%; max-width: 460px; margin: auto; padding: 24px; background: none; box-shadow: none; }
+/* like the main site: the admin's pages sit on the background, not on a raised sheet, and its links stay in the banner */
+.admin > main > .page > .sheet { width: 100%; background: none; box-shadow: none; border-radius: 0; overflow: visible; }
+.admin .topnav { display: flex; }
+button.topnav-link { cursor: pointer; }
+.admin .sheet:has(.admin-narrow:not(.hidden .admin-narrow)) { max-width: 460px; margin: auto; padding: 24px; }
 /* nothing to show for the moment a page sends you to the login */
 .admin .sheet:empty { visibility: hidden; }
 .admin .sheet > .back-link { display: flex; max-width: 380px; margin-inline: auto; }
@@ -1090,16 +1074,6 @@ textarea.in { resize: vertical; min-height: 120px; }
 .vcard.is-loading .vcard-face::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.16) 50%, transparent 65%) 0 0 / 300% 100%; animation: card-sheen 1.6s ease-in-out infinite; }
 @keyframes card-sheen { from { background-position: 100% 0; } to { background-position: 0 0; } }
 .sheet .pc-wrap.is-loading:hover { translate: none; }
-
-.admin .tabs { width: 100%; max-width: 1240px; justify-content: flex-start; padding: 0 40px; }
-.admin .tab.is-action { margin-left: auto; }
-
-@media (max-width: 1099px) { .admin .tabs { display: flex; padding: 0 20px; } .admin .tabs + .sheet { margin-top: 0; } }
-
-.admin > main > .page:has(.admin-narrow:not(.hidden .admin-narrow)) .tabs { max-width: 460px; margin-top: auto; padding: 0 12px; justify-content: center; }
-.admin > main > .page:has(.admin-narrow:not(.hidden .admin-narrow)) .tabs + .sheet { margin-bottom: auto; }
-.admin > main > .page:has(.admin-narrow:not(.hidden .admin-narrow)) .tab { padding: 7px 8px 18px; font-size: var(--fs-2xs); }
-.admin > main > .page:has(.admin-narrow:not(.hidden .admin-narrow)) .tab.is-action { margin-left: 0; }
 
 .new-sticker { position: absolute; z-index: 6; top: -2.5%; left: -3%; rotate: -12deg; padding: 1.2cqi 3.4cqi 1.4cqi; border: 0.9cqi solid var(--ink); border-radius: 2.4cqi; background: var(--mint); color: var(--text); font-family: "Nunito", sans-serif; font-weight: 900; text-transform: uppercase; font-size: 5.2cqi; letter-spacing: var(--ls-display); text-transform: uppercase; line-height: 1; box-shadow: 0 1cqi 0 var(--ink); pointer-events: none; transition: opacity 0.2s; }
 

@@ -202,9 +202,9 @@ def validate_awards(date_str: Optional[str], awards: Optional[list]) -> None:
 
 # Same list and order as src/lib/awards.js, so award names can't drift between the site and the API.
 AWARD_NAMES = [
-    "Game of the Year", "Best Game Direction", "Best Narrative", "Best Art Direction", "Best Soundtrack",
-    "Hidden Gem", "Biggest Surprise", "Biggest Disappointment", "Most Innovative", "Best Replayability",
-    "Best Boss Fights", "Series Standout", "Best Gameplay", "Most Fun", "Best Ending",
+    "Game of the Year", "Best Gameplay", "Best Level Design", "Best World Design", "Best Boss Fights",
+    "Best Narrative", "Best Characters", "Best Ending", "Best Art Direction", "Best Soundtrack",
+    "Best Replayability", "Best Aged Classic", "Hidden Gem", "Biggest Disappointment", "Biggest Surprise",
 ]
 
 
