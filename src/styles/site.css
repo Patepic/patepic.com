@@ -413,6 +413,8 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
 .select { width: auto; min-width: 160px; justify-content: space-between; }
 .select svg { opacity: 1; }
 .select-menu { border: 3px solid var(--ink); border-radius: var(--r-md); background: #fff; color: var(--text); box-shadow: var(--shadow-soft); font-weight: 800; }
+.select-menu[data-state=open] { transform-origin: var(--radix-select-content-transform-origin); animation: menu-in 0.15s cubic-bezier(0.23, 1, 0.32, 1); }
+@keyframes menu-in { from { opacity: 0; scale: 0.96; } }
 
 /* ---------- Reviews ---------- */
 .menu-panel { position: relative; z-index: 20; margin-top: 28px; padding: 16px; border: 3px solid var(--ink); border-radius: var(--r-lg); background: var(--paper); box-shadow: var(--shadow-soft); }
