@@ -1345,10 +1345,10 @@ mark.overused { padding: 0 2px; border-radius: 3px; background: color-mix(in srg
 .band { position: relative; padding: 40px 16px 56px; }
 .band-inner { max-width: 1080px; margin: 0 auto; }
 
-.band.is-deep { --band: color-mix(in srgb, var(--mint) 22%, var(--page)); margin: 50px 0; background: var(--band); }
-.band.is-deep::before, .band.is-deep::after { content: ""; position: absolute; left: 0; right: 0; height: 51px; background: var(--band); -webkit-mask: var(--wave-curve) 0 0 / 100% 100% no-repeat; mask: var(--wave-curve) 0 0 / 100% 100% no-repeat; }
-.band.is-deep::before { top: -50px; transform: scaleY(-1); }
-.band.is-deep::after { bottom: -50px; }
+.band.is-deep { --band: var(--jade-light); margin: 32px 0; padding-block: 8px; background: var(--band); }
+.band.is-deep::before, .band.is-deep::after { content: ""; position: absolute; left: 0; right: 0; height: 33px; background: var(--band); -webkit-mask: var(--wave-curve) 0 0 / 100% 100% no-repeat; mask: var(--wave-curve) 0 0 / 100% 100% no-repeat; }
+.band.is-deep::before { top: -32px; transform: scaleY(-1); }
+.band.is-deep::after { bottom: -32px; }
 .band .showcase { margin-bottom: 0; }
 .band .landing { margin-bottom: 0; }
 .band:last-child { margin-bottom: 70px; }
