@@ -953,7 +953,10 @@ textarea.in { resize: vertical; min-height: 120px; }
 .goal-edit-row .alabel { flex: none; }
 .goal-edit-stretch { display: grid; gap: 8px; margin-top: 4px; padding-top: 12px; border-top: 2px dashed color-mix(in srgb, var(--ink) 15%, transparent); }
 
-.dialog { border: 3px solid var(--ink) !important; border-radius: var(--r-lg) !important; background: var(--paper) !important; color: var(--text) !important; box-shadow: var(--shadow-soft) !important; }
+.dialog { width: min(100% - 32px, 512px); padding: 24px; border: 3px solid var(--ink); border-radius: var(--r-lg); background: var(--paper); color: var(--text); box-shadow: var(--shadow-soft); }
+.dialog::backdrop { background: color-mix(in srgb, var(--ink) 70%, transparent); }
+.dialog p { margin: 8px 0 20px; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .dialog-title { font-size: var(--fs-xl); font-weight: 400; color: var(--title); }
 .admin > main { display: flex; flex-direction: column; }
 .admin > main > .page { flex: 1; display: flex; flex-direction: column; }

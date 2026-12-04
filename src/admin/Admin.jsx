@@ -4,9 +4,6 @@ import remarkGfm from "remark-gfm";
 import { toast } from "sonner";
 import { ArrowUpRight, Image as ImageIcon, Pencil, Plus, Search, Trash2, Wand2, X as XIcon } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { fetchReviews, adminCreateReview, adminUpdateReview, adminDeleteReview, refreshSite, errorMessage } from "./api";
 import { IgdbPicker } from "./IgdbPicker";
 import { WritingFlags } from "./WritingFlags";
@@ -57,6 +54,10 @@ export default function Admin() {
   const [sort, setSort] = useState("none");
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
+  const deleteDialog = useRef(null);
+  useEffect(() => {
+    if (deleting) deleteDialog.current?.showModal();
+  }, [deleting]);
   const [page, setPage] = useState(1);
 
   const load = async () => {
@@ -218,18 +219,14 @@ export default function Admin() {
         </nav>
       )}
 
-      <AlertDialog open={!!deleting} onOpenChange={(o) => !o && setDeleting(null)}>
-        <AlertDialogContent className="dialog">
-          <AlertDialogHeader>
-            <AlertDialogTitle className="logo-type dialog-title">Delete this review?</AlertDialogTitle>
-            <AlertDialogDescription>"{deleting?.title}" will be permanently removed. This can't be undone.</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel className="btn is-alt">Cancel</AlertDialogCancel>
-            <AlertDialogAction className="btn" onClick={handleDelete}>Delete</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <dialog ref={deleteDialog} className="dialog" aria-labelledby="delete-title" onClose={() => setDeleting(null)}>
+        <h2 id="delete-title" className="logo-type dialog-title">Delete this review?</h2>
+        <p>"{deleting?.title}" will be permanently removed. This can't be undone.</p>
+        <form method="dialog" className="dialog-actions">
+          <button className="btn is-alt" autoFocus>Cancel</button>
+          <button className="btn" onClick={handleDelete}>Delete</button>
+        </form>
+      </dialog>
     </div>
   );
 }
