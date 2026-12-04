@@ -108,8 +108,8 @@ async function adminRefresh(request, env, ctx) {
   try {
     const me = await fetch(`${API}/auth/me`, { headers: { Authorization: request.headers.get("Authorization") || "" } });
     if (!me.ok) return json({ detail: "Not signed in" }, { status: 401, maxAge: 0 });
-    // saving a year also writes how last year's goals went, which shows on last year's page
-    reviews = await refresh(env, [thisYear, thisYear - 1]);
+    // a year's page holds next year's goals, which also show on next year's page (and Home) once that year starts
+    reviews = await refresh(env, [thisYear, thisYear + 1]);
   } catch {
     return json({ detail: "Couldn't reach the API to update the site" }, { status: 502, maxAge: 0 });
   }
