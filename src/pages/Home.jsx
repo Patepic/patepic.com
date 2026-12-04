@@ -118,12 +118,14 @@ export default function Home() {
           {/* there from the start, so the buttons below don't move when the numbers come in */}
           {!error && (
             <dl className="landing-stats flipin d5">
-              {[["Reviews", stats?.reviews], ["Platforms", stats?.platforms], ["Average", stats?.average]].map(([label, value]) => (
-                <div key={label}><dt>{label}</dt><dd className={stats ? "fade-in" : "is-waiting"}>{value ?? "–"}</dd></div>
-              ))}
-              {[["Favorite", stats?.favorite], ["Plays most on", stats?.platform], ["Top genre", stats?.genre]].filter(([, value]) => !stats || value).map(([label, value]) => (
-                <div key={label} className="is-fact"><dt>{label}</dt><dd className={stats ? "fade-in" : "is-waiting"}>{value ?? "–"}</dd></div>
-              ))}
+              {[["Reviews", stats?.reviews], ["Platforms", stats?.platforms], ["Average", stats?.average], ["Favorite", stats?.favorite], ["Plays most on", stats?.platform], ["Top genre", stats?.genre]]
+                .filter(([, value]) => !stats || value)
+                .map(([label, value], i) => (
+                  <div key={label} className={i > 2 ? "is-fact" : undefined}>
+                    <dt>{label}</dt>
+                    {stats ? <dd className="fade-in">{value}</dd> : <dd className="skel-wait"><span className="skel-line" /></dd>}
+                  </div>
+                ))}
             </dl>
           )}
           <SocialStickers email className="flipin d5" />

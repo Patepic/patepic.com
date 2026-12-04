@@ -1312,11 +1312,15 @@ mark.overused { padding: 0 2px; border-radius: 3px; background: color-mix(in srg
 .landing-sub { margin: 0; font-size: var(--fs-xl); font-weight: 900; line-height: 1.2; }
 .landing-pitch { max-width: 52ch; margin: 0; font-size: var(--fs-lg); font-weight: 700; line-height: 1.6; }
 .landing-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.landing-stats { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 16px 28px; margin: 0; padding-top: 20px; border-top: 2px dashed color-mix(in srgb, var(--ink) 18%, transparent); }
+.landing-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(100%, 36rem); gap: 16px 24px; margin: 0; padding-top: 20px; border-top: 2px dashed color-mix(in srgb, var(--ink) 18%, transparent); }
 .landing-stats dt { font-size: var(--fs-xs); font-weight: 800; color: var(--text-muted); }
 
 .landing-stats dd { margin: 4px 0 0; font-family: var(--font-display); font-size: 2rem; line-height: 1; letter-spacing: 0.14em; color: var(--title); -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; }
-.landing-stats dd.is-waiting { opacity: 0.3; }
+/* the bars sit in the value's own line, so the row is the same height before and after */
+.landing-stats .skel-line { display: inline-block; width: 2.2em; max-width: 100%; height: 0.8em; vertical-align: middle; }
+.landing-stats .is-fact .skel-line { width: 8.5em; }
+/* the columns are narrow on a phone, so most game names take two lines; that room is kept from the start */
+@media (max-width: 639px) { .landing-stats .is-fact dd { min-height: 2lh; } }
 .landing-stats .is-fact dd { font-family: inherit; font-size: var(--fs-md); font-weight: 900; line-height: 1.25; letter-spacing: 0; color: var(--text); -webkit-text-stroke: 0; }
 .landing .socials { margin: 0; }
 
