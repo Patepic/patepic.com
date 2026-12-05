@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef, useMemo } from "react";
+import { useEffect, useId, useState, useRef, useMemo } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { toast } from "sonner";
@@ -54,10 +54,6 @@ export default function Admin() {
   const [sort, setSort] = useState("none");
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
-  const deleteDialog = useRef(null);
-  useEffect(() => {
-    if (deleting) deleteDialog.current?.showModal();
-  }, [deleting]);
   const [page, setPage] = useState(1);
 
   const load = async () => {
@@ -219,15 +215,31 @@ export default function Admin() {
         </nav>
       )}
 
-      <dialog ref={deleteDialog} className="dialog" aria-labelledby="delete-title" onClose={() => setDeleting(null)}>
-        <h2 id="delete-title" className="logo-type dialog-title">Delete this review?</h2>
-        <p>"{deleting?.title}" will be permanently removed. This can't be undone.</p>
-        <form method="dialog" className="dialog-actions">
-          <button className="btn is-alt" autoFocus>Cancel</button>
-          <button className="btn" onClick={handleDelete}>Delete</button>
-        </form>
-      </dialog>
+      <ConfirmDialog open={!!deleting} title="Delete this review?" cancel="Cancel" confirm="Delete" onConfirm={handleDelete} onClose={() => setDeleting(null)}>
+        "{deleting?.title}" will be permanently removed. This can't be undone.
+      </ConfirmDialog>
     </div>
+  );
+}
+
+/** A yes or no question in the browser's own dialog. Either button, or Escape, closes it and calls onClose. */
+function ConfirmDialog({ open, title, children, cancel, confirm, onConfirm, onClose }) {
+  const ref = useRef(null);
+  const titleId = useId();
+  useEffect(() => {
+    if (open) ref.current?.showModal();
+    else ref.current?.close();
+  }, [open]);
+  return (
+    <dialog ref={ref} className="dialog" aria-labelledby={titleId} onClose={onClose}>
+      <h2 id={titleId} className="logo-type dialog-title">{title}</h2>
+      <p>{children}</p>
+      {/* plain buttons, not a form: the editor's dialogs sit inside its own form, and forms can't nest */}
+      <div className="dialog-actions">
+        <button type="button" className="btn is-alt" autoFocus onClick={() => ref.current.close()}>{cancel}</button>
+        <button type="button" className="btn" onClick={() => { onConfirm(); ref.current.close(); }}>{confirm}</button>
+      </div>
+    </dialog>
   );
 }
 
@@ -481,31 +493,13 @@ function ReviewEditor({ review, allReviews, onClose, onSaved }) {
         )}
       </section>
 
-      <AlertDialog open={showCloseConfirm} onOpenChange={setShowCloseConfirm}>
-        <AlertDialogContent className="dialog">
-          <AlertDialogHeader>
-            <AlertDialogTitle className="logo-type dialog-title">Discard unsaved changes?</AlertDialogTitle>
-            <AlertDialogDescription>You have unsaved changes on this review. Leaving now will lose them.</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel className="btn is-alt">Keep editing</AlertDialogCancel>
-            <AlertDialogAction className="btn" onClick={() => { setShowCloseConfirm(false); onClose(); }}>Discard changes</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog open={showCloseConfirm} title="Discard unsaved changes?" cancel="Keep editing" confirm="Discard changes" onConfirm={onClose} onClose={() => setShowCloseConfirm(false)}>
+        You have unsaved changes on this review. Leaving now will lose them.
+      </ConfirmDialog>
 
-      <AlertDialog open={showCreateConfirm} onOpenChange={setShowCreateConfirm}>
-        <AlertDialogContent className="dialog">
-          <AlertDialogHeader>
-            <AlertDialogTitle className="logo-type dialog-title">Create this review?</AlertDialogTitle>
-            <AlertDialogDescription>"{form.title || "Untitled"}" will be published to the site.</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel className="btn is-alt">Go back</AlertDialogCancel>
-            <AlertDialogAction className="btn" onClick={doSave}>Create review</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog open={showCreateConfirm} title="Create this review?" cancel="Go back" confirm="Create review" onConfirm={doSave} onClose={() => setShowCreateConfirm(false)}>
+        "{form.title || "Untitled"}" will be published to the site.
+      </ConfirmDialog>
     </form>
   );
 }
