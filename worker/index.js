@@ -241,7 +241,7 @@ async function feed(env) {
     .slice(0, FEED_SIZE);
   const items = reviews.map((r) => {
     const url = `${SITE}/reviews/${encodeURIComponent(r.slug)}`;
-    const title = `${r.title} review${r.rating ? ` · ${r.rating}/10` : ""}`;
+    const title = `${r.title} Review${r.rating ? ` · ${r.rating}/10` : ""}`;
     return [
       "    <item>",
       `      <title>${xmlEscape(title)}</title>`,
@@ -278,7 +278,7 @@ function reviewData(review, url, description, image) {
     "@context": "https://schema.org",
     "@type": "Review",
     url,
-    name: `${review.title} review`,
+    name: `${review.title} Review`,
     reviewBody: description,
     image,
     author: { "@type": "Person", name: "Patepic", url: SITE },
