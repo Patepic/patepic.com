@@ -302,7 +302,7 @@ async function withReviewMeta(request, env, slug) {
   const url = `${SITE}/reviews/${review.slug}`;
   // a link from before the review was renamed goes on to its new address
   if (review.slug !== slug) return Response.redirect(url, 301);
-  const title = `${review.title} review${review.rating ? ` · ${review.rating}/10` : ""} | Patepic`;
+  const title = `${review.title} Review${review.rating ? ` · ${review.rating}/10` : ""} | Patepic`;
   const description = review.summary || `Patepic's review of ${review.title}.`;
   const image = `${SITE}/api/og/${encodeURIComponent(review.slug)}.png?v=${encodeURIComponent(shareVersion(review))}`;
 

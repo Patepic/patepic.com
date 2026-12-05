@@ -113,7 +113,7 @@ export default function ReviewDetail() {
   const viaCard = passed?.slug === slug;
   const review = loaded?.slug === slug ? loaded : viaCard ? passed : null;
 
-  usePageTitle(review ? `${review.title} review${review.rating ? ` · ${review.rating}/10` : ""}` : "Review");
+  usePageTitle(review ? `${review.title} Review${review.rating ? ` · ${review.rating}/10` : ""}` : "Review");
 
   // the writing renders just after the header, so the page opens without a pause
   const body = useDeferredValue(review?.body, "");
