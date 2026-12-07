@@ -67,7 +67,7 @@ export default function YearInGaming() {
       <div className="flipin d3">
         <YearPicker year={year} years={years} onChange={(y) => navigate(`/year-in-gaming/${y}`, { replace: true })} label="Year" />
       </div>
-      <p className="ysub">{years.length > 1 ? `${Math.min(...years)} – ${Math.max(...years)}` : years[0]}</p>
+      {years.length > 1 && <p className="ysub">{Math.min(...years)} – {Math.max(...years)}</p>}
 
       {error ? (
         <TextBox className="intro mt-10">I couldn't load the reviews just now. Try refreshing in a moment.</TextBox>
