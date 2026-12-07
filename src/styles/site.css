@@ -1167,7 +1167,7 @@ button.topnav-link { cursor: pointer; }
 
 .ledger h2 { margin: 0 0 6px; font: 400 var(--fs-lg) var(--font-display); letter-spacing: var(--ls-display); text-transform: uppercase; }
 .ledger ul { margin: 0; padding: 0; list-style: none; }
-.ledger li { display: grid; grid-template-columns: 22px minmax(0, 1fr); padding: 8px 0; border-bottom: 2px dashed color-mix(in srgb, var(--ink) 18%, transparent); font-weight: 700; line-height: 1.45; }
+.ledger li { display: grid; grid-template-columns: 22px minmax(0, 1fr); padding: 8px 0; border-bottom: 2px dashed color-mix(in srgb, var(--ink) 18%, transparent); font-weight: 400; line-height: 1.45; }
 .ledger li:last-child { border-bottom: 0; }
 .ledger li::before { font: 400 1.2rem/1.1 var(--font-display); }
 .ledger .is-pro li::before { content: "+"; color: var(--jade); }
