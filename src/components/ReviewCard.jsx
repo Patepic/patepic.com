@@ -170,7 +170,7 @@ export function VCardFace({ element: el, score, diamond = false, full = false, h
               <circle cx="290" cy="48" r="22.5" fill={INK} />
             </>
           )}
-          <text x="290" y="48" textAnchor="middle" dominantBaseline="central" fontFamily="Fredoka" fontWeight="800" fontSize={scoreText.length > 1 ? 27 : 31} fill="#fff">{scoreText}</text>
+          <text x="290" y="48" textAnchor="middle" dominantBaseline="central" fontFamily="Zen Maru Gothic" fontWeight="800" fontSize={scoreText.length > 1 ? 27 : 31} fill="#fff">{scoreText}</text>
 
           <Coin cx={79} cy={74} r={40} c={el.c} rim={metal}>
             <svg x="63" y="58" width="32" height="32" viewBox={el.viewBox}><el.Glyph D={c2} L="#fff" /></svg>
@@ -179,7 +179,7 @@ export function VCardFace({ element: el, score, diamond = false, full = false, h
           {!full && (
             <>
               <path fill={SILVER} d="M64 590H516L506 620H74Z" transform={`translate(0 ${statsDrop})`} />
-              <text x="290" y={606 + statsDrop} textAnchor="middle" dominantBaseline="central" fontFamily="Fredoka" fontStretch="75%" fontWeight="700" fontSize={Math.min(22, (22 * 46) / Math.max(stats.length, 1))} fill={TEXT}>{stats}</text>
+              <text x="290" y={606 + statsDrop} textAnchor="middle" dominantBaseline="central" fontFamily="Zen Maru Gothic" fontWeight="700" fontSize={Math.min(22, (22 * 46) / Math.max(stats.length, 1))} fill={TEXT}>{stats}</text>
             </>
           )}
           {body && <g transform={`translate(518 ${full ? 668 : 640})`}>
@@ -188,16 +188,16 @@ export function VCardFace({ element: el, score, diamond = false, full = false, h
           </g>}
 
           <rect x="31" y={rowY} width="172" height={rowH} fill={metal} {...cellLine} />
-          <text x="117" y={rowY + rowH / 2} textAnchor="middle" dominantBaseline="central" fontFamily="Coiny" fontSize="26" fill={TEXT}>PATEPIC</text>
+          <text x="117" y={rowY + rowH / 2} textAnchor="middle" dominantBaseline="central" fontFamily="Zen Maru Gothic Display" fontSize="26" fill={TEXT}>PATEPIC</text>
           {full && <path fill={INK} opacity=".55" d={`${roundedRect(205, rowY + 2, 169, rowH - 4, 6)} ${roundedRect(378, rowY + 2, 169, rowH - 4, 6)}`} />}
           <path fillRule="evenodd" fill={metal} d={`M201 ${rowY - 2}H551V${rowY + rowH + 2}H201Z ${roundedRect(205, rowY + 2, 169, rowH - 4, 6)} ${roundedRect(378, rowY + 2, 169, rowH - 4, 6)}`} />
           <rect x="370" y={rowY + rowH / 2 - 6} width="12" height="12" transform={`rotate(45 376 ${rowY + rowH / 2})`} fill={metal} />
           <path d={`M366 ${rowY}H386L376 ${rowY + 10}Z M366 ${rowY + rowH}H386L376 ${rowY + rowH - 10}Z`} fill={metal} />
-          <text x="289.5" y={rowY + rowH / 2} textAnchor="middle" dominantBaseline="central" fontFamily="Fredoka" fontWeight="800" fontSize="20" fill={pillText} {...overArt}>{pills[0]}</text>
-          <text x="462.5" y={rowY + rowH / 2} textAnchor="middle" dominantBaseline="central" fontFamily="Fredoka" fontWeight="800" fontSize="20" fill={pillText} {...overArt}>{pills[1]}</text>
+          <text x="289.5" y={rowY + rowH / 2} textAnchor="middle" dominantBaseline="central" fontFamily="Zen Maru Gothic" fontWeight="800" fontSize="20" fill={pillText} {...overArt}>{pills[0]}</text>
+          <text x="462.5" y={rowY + rowH / 2} textAnchor="middle" dominantBaseline="central" fontFamily="Zen Maru Gothic" fontWeight="800" fontSize="20" fill={pillText} {...overArt}>{pills[1]}</text>
 
-          {year && <text x="37" y="791" dominantBaseline="central" fontFamily="Fredoka" fontWeight="700" fontSize="15" fill={full ? "#fff" : el.ink} {...overArt}>©{year}, Patepic</text>}
-          <text x={543 - markWidth - 5} y="791" textAnchor="end" dominantBaseline="central" fontFamily="Fredoka" fontWeight="800" fontSize="15" fill={full ? "#fff" : el.ink} {...overArt}>{plate}</text>
+          {year && <text x="37" y="791" dominantBaseline="central" fontFamily="Zen Maru Gothic" fontWeight="700" fontSize="15" fill={full ? "#fff" : el.ink} {...overArt}>©{year}, Patepic</text>}
+          <text x={543 - markWidth - 5} y="791" textAnchor="end" dominantBaseline="central" fontFamily="Zen Maru Gothic" fontWeight="800" fontSize="15" fill={full ? "#fff" : el.ink} {...overArt}>{plate}</text>
           <g fill={rarity?.gold ? "#ffd34d" : full ? "#fff" : el.ink} stroke={rarity?.gold || full ? INK : "none"} strokeWidth="1.2" strokeLinejoin="round">
             {Array.from({ length: markCount }, (_, i) => {
               const cx = 543 - 6.5 - i * 13;

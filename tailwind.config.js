@@ -12,8 +12,8 @@ module.exports = {
     },
     extend: {
       fontFamily: {
-        display: ['"Coiny"', "ui-sans-serif", "system-ui", "sans-serif"],
-        sans: ['"Fredoka"', "ui-sans-serif", "system-ui", "sans-serif"],
+        display: ['"Zen Maru Gothic Display"', "ui-sans-serif", "system-ui", "sans-serif"],
+        sans: ['"Zen Maru Gothic"', "ui-sans-serif", "system-ui", "sans-serif"],
       },
       // the site's palette, plus the names the select menu was built with
       colors: {

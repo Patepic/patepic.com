@@ -1,15 +1,16 @@
-/* the logo and headings wait for their font, fetched first by the page, instead of flashing a stand-in */
+/* the logo and headings use Zen Maru Gothic's heaviest weight under its own name, so heading styles can keep weight 400;
+   they wait for it, fetched first by the page, instead of flashing a stand-in */
 @font-face {
-  font-family: "Coiny";
-  src: url("/fonts/Coiny.woff2") format("woff2");
+  font-family: "Zen Maru Gothic Display";
+  src: url("/fonts/ZenMaruGothic-900.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: block;
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: "Coiny";
-  src: url("/fonts/Coiny-ext.woff2") format("woff2");
+  font-family: "Zen Maru Gothic Display";
+  src: url("/fonts/ZenMaruGothic-900-ext.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: block;
@@ -20,7 +21,7 @@
   --paper: var(--white);
   --stage: var(--page);
   --felt: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27220%27%20height%3D%27220%27%3E%3Cfilter%20id%3D%27l%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.8%27%20numOctaves%3D%273%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%201%200%200%200%200%201%200%200%200%200%201%20.24%200%200%200%20-.05%27%2F%3E%3C%2Ffilter%3E%3Cfilter%20id%3D%27d%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.8%27%20numOctaves%3D%273%27%20seed%3D%277%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20.29%200%200%200%20-.08%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23l%29%27%2F%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23d%29%27%2F%3E%3C%2Fsvg%3E");
-  --font-display: "Coiny", "Fredoka", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Zen Maru Gothic Display", "Zen Maru Gothic", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --r-sm: 6px;
   --r-md: 12px;
@@ -120,7 +121,7 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
 @keyframes foil { 0% { background-position: 150% 0; } 28%, 100% { background-position: -50% 0; } }
 @media (prefers-reduced-motion: reduce) { .logo::after { display: none; } }
 .banner.is-slim .logo small { margin-top: 11px; font-size: var(--fs-xs); }
-.logo small { display: block; margin-top: 8px; font-family: var(--font-sans); font-size: var(--fs-2xs); font-weight: 800; font-stretch: 85%; letter-spacing: var(--ls-display); text-transform: uppercase; color: var(--text); -webkit-text-stroke: 0; text-shadow: none; }
+.logo small { display: block; margin-top: 8px; font-family: var(--font-sans); font-size: var(--fs-2xs); font-weight: 800; letter-spacing: var(--ls-display); text-transform: uppercase; color: var(--text); -webkit-text-stroke: 0; text-shadow: none; }
 /* ---------- nav ---------- */
 
 /* index tabs standing on the shelf the logo and the live button also sit on; the open page's tab comes forward over it */
@@ -531,7 +532,7 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
 
 .prose h2 { margin: 36px 0 10px; font: 400 var(--fs-xl) var(--font-display); letter-spacing: var(--ls-display); text-transform: uppercase; line-height: 1.15; color: var(--text); scroll-margin-top: 20px; }
 .prose h3 { margin: 26px 0 4px; font: 400 var(--fs-lg) var(--font-display); letter-spacing: var(--ls-display); text-transform: uppercase; color: var(--text); scroll-margin-top: 20px; }
-.prose p, .prose li { font-size: var(--fs-md); line-height: 1.75; font-weight: 400; }
+.prose p, .prose li { font-size: var(--fs-md); line-height: 1.75; font-weight: 500; }
 .prose p { margin: 12px 0; }
 .prose ul, .prose ol { margin: 12px 0; padding-left: 1.4em; }
 .prose ul { list-style: disc; } .prose ol { list-style: decimal; }
@@ -713,7 +714,7 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
 .spread-card .vcard { max-width: none; }
 .spread-card .vcard-face { box-shadow: var(--shadow-soft); }
 
-.about-text { padding: 24px 0; font-weight: 400; font-size: var(--fs-md); }
+.about-text { padding: 24px 0; font-weight: 500; font-size: var(--fs-md); }
 
 .about-text p { margin: 0; line-height: 1.7; }
 .about-text p + p { margin-top: 12px; }
@@ -1010,7 +1011,7 @@ textarea.in { resize: vertical; min-height: 120px; }
 .vcard-sum { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 3.85cqi; line-height: 1.25; }
 .vcard-box { position: absolute; display: grid; place-items: center; text-align: center; color: var(--el-ink); }
 
-.vcard-fa-text small { font-family: var(--font-sans); font-stretch: 75%; font-weight: 700; font-size: 3.85cqi; line-height: 1; }
+.vcard-fa-text small { font-family: var(--font-sans); font-weight: 700; font-size: 3.85cqi; line-height: 1; }
 .vcard-fa-text { position: absolute; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 1cqi; text-align: center; color: #fff; text-shadow: 0 1px 0 #000d, 1px 0 0 #000d, -1px 0 0 #000d, 0 -1px 0 #000d; }
 
 @media (max-width: 639px) {
@@ -1187,7 +1188,7 @@ button.topnav-link { cursor: pointer; }
 
 .ledger h2 { margin: 0 0 6px; font: 400 var(--fs-lg) var(--font-display); letter-spacing: var(--ls-display); text-transform: uppercase; }
 .ledger ul { margin: 0; padding: 0; list-style: none; }
-.ledger li { display: grid; grid-template-columns: 22px minmax(0, 1fr); padding: 8px 0; border-bottom: 2px dashed color-mix(in srgb, var(--ink) 18%, transparent); font-weight: 400; line-height: 1.45; }
+.ledger li { display: grid; grid-template-columns: 22px minmax(0, 1fr); padding: 8px 0; border-bottom: 2px dashed color-mix(in srgb, var(--ink) 18%, transparent); font-weight: 500; line-height: 1.45; }
 .ledger li:last-child { border-bottom: 0; }
 .ledger li::before { font: 400 1.2rem/1.1 var(--font-display); }
 .ledger .is-pro li::before { content: "+"; color: var(--jade); }

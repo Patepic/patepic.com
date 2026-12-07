@@ -114,8 +114,10 @@ def get_rarity(score: float, tier: str) -> tuple[str, int, bool]:
 
 
 FONT_FILES = {
-    "sans": "Fredoka.woff2",
-    "display": "Coiny.woff2",
+    "sans-400": "ZenMaruGothic-400.woff2",
+    "sans-700": "ZenMaruGothic-700.woff2",
+    "sans-900": "ZenMaruGothic-900.woff2",
+    "display": "ZenMaruGothic-900.woff2",
 }
 _font_bytes: dict[str, bytes] = {}
 _font_failed_at: dict[str, float] = {}
@@ -144,21 +146,14 @@ def _load_font_bytes(name: str) -> Optional[bytes]:
     return data
 
 
-def _font(name: str, size: float, weight: Optional[int] = None, width: Optional[int] = None) -> ImageFont.FreeTypeFont:
+def _font(name: str, size: float, weight: Optional[int] = None) -> ImageFont.FreeTypeFont:
+    # the body font comes as separate files per weight; a weight between them uses the next one, like the site
+    if name == "sans":
+        name = "sans-900" if (weight or 400) > 700 else "sans-700" if (weight or 400) > 500 else "sans-400"
     data = _load_font_bytes(name)
     if data is None:
         return ImageFont.load_default(round(size))
-    font = ImageFont.truetype(io.BytesIO(data), max(1, round(size)))
-    if weight or width:
-        # Fredoka has a width axis as well as weight; any axis not asked for keeps its default
-        wanted = {"Weight": min(weight or 0, 700) or None, "Width": width}
-        try:
-            axes = font.get_variation_axes()
-            names = [a["name"].decode() if isinstance(a["name"], bytes) else a["name"] for a in axes]
-            font.set_variation_by_axes([wanted.get(n) or a["default"] for n, a in zip(names, axes)])
-        except Exception as e:
-            logger.warning("Share image: could not set font weight %s / width %s: %s", weight, width, e)
-    return font
+    return ImageFont.truetype(io.BytesIO(data), max(1, round(size)))
 
 
 def _mix(a: tuple, b: tuple, t: float) -> tuple:
@@ -406,11 +401,11 @@ def _draw_card(review: dict, tier: str, cover: Optional[Image.Image]) -> Image.I
         for i, line in enumerate(sum_lines):
             card.text((278, y + i * 27.9 + 14), line, sum_font, text_on, **outline)
         if stats:
-            card.text((278, y - 14), stats, _font("sans", 22.3 * K, 700, 75), text_on, **outline)
+            card.text((278, y - 14), stats, _font("sans", 22.3 * K, 700), text_on, **outline)
     else:
         card.poly([(64, 590), (516, 590), (506, 620), (74, 620)], SILVER)
         if stats:
-            card.text((290, 606), stats, _font("sans", stats_size * K, 700, 75), TIER_INK)
+            card.text((290, 606), stats, _font("sans", stats_size * K, 700), TIER_INK)
         sum_lines = _wrap(draw, summary, sum_font, 450 * K, 3) if summary else []
         for i, line in enumerate(sum_lines):
             card.text((277, 663 + (i - (len(sum_lines) - 1) / 2) * 27.9), line, sum_font, TIER_INK)
@@ -482,7 +477,7 @@ def _render(review: dict, cover: Optional[Image.Image]) -> bytes:
 
     tx = cx0 + card_w + 70
     tw = WIDTH - tx - 60
-    draw.text((tx, 112), "PATEPIC REVIEW", font=_font("sans", 26, 700, 75), fill=JADE)
+    draw.text((tx, 112), "PATEPIC REVIEW", font=_font("sans", 26, 700), fill=JADE)
 
     title = (review.get("title") or "").upper()
     size = 70
@@ -498,7 +493,7 @@ def _render(review: dict, cover: Optional[Image.Image]) -> bytes:
         ty += round(size * 1.05)
 
     ty += 22
-    pill_font = _font("sans", 26, 700, 75)
+    pill_font = _font("sans", 26, 700)
     pill_text = (label if tier == "★" else f"{tier} · {label}").upper()
     pw = round(draw.textlength(pill_text, font=pill_font)) + 40
     draw.rounded_rectangle((tx, ty, tx + pw, ty + 46), radius=23, fill=TIER_COLOR[tier], outline=FOREST, width=3)
