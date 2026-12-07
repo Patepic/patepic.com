@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { byReviewDate, getYearFromDate, defaultYearInGamingYear } from "../../lib/year";
 import { compareReviewsByRank } from "../../lib/tier";
 import { normalizeAwards } from "../../lib/awards";
+import { playHours } from "../../lib/playtime";
 
 function seriesOf(review) {
   const listed = Array.isArray(review?.series) ? review.series : [];
@@ -58,6 +59,7 @@ export function useYearInGamingData(reviews, year = defaultYearInGamingYear()) {
         monthlyGames: {},
         genreCounts: {},
         platformCounts: {},
+        totalHours: 0,
       };
     }
 
@@ -160,6 +162,8 @@ export function useYearInGamingData(reviews, year = defaultYearInGamingYear()) {
       };
     });
 
+    const totalHours = Math.round(yearReviews.reduce((sum, r) => sum + (playHours(r.playTime) || 0), 0));
+
     const completionPercentage = totalReviews
       ? Math.round((gamesFinished / totalReviews) * 100)
       : 0;
@@ -197,6 +201,7 @@ export function useYearInGamingData(reviews, year = defaultYearInGamingYear()) {
       monthlyGames,
       genreCounts,
       platformCounts,
+      totalHours,
       genreEntries,
       platformEntries,
       hasData: true,
