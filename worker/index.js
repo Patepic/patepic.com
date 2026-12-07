@@ -24,7 +24,7 @@ const PAGE_META = {
   "/awards": ["Awards", "The awards Patepic hands out each year, with a note on why each game earned its badge."],
   "/year-in-gaming": ["Year in Gaming", "Patepic's year in games: game of the year, the runners-up and the year in numbers."],
   "/guidelines": ["Guidelines", "How Patepic plays, scores and tiers every game before it gets a review."],
-  "/about": ["About", "Who Patepic is: the VTuber and streamer behind the reviews."],
+  "/about": ["About", "Who Patepic is: the VTuber behind the reviews."],
   "/contact": ["Contact", "Get in touch with Patepic about review requests, sponsorships or collaborations."],
   "/credits": ["Credits", "The art, fonts and tools behind patepic.com."],
 };

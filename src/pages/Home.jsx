@@ -119,8 +119,8 @@ export default function Home() {
           <h1 className="landing-title logo-type">Hi, I'm {creator.name}!</h1>
           <p className="landing-sub flipin d2">Every game, finished and graded.</p>
           <p className="landing-pitch flipin d3">
-            I play every game start to finish, usually live on stream, and only then does it get a score and a tier. Every
-            review becomes a card in my collection.
+            I play every game start to finish, and only then does it get a score and a tier. Every review becomes a card in
+            my collection.
           </p>
           <div className="landing-actions flipin d4">
             <PaperButton to="/reviews">Browse the reviews</PaperButton>
