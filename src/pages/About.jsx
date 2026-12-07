@@ -1,13 +1,9 @@
-import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
-import { Code2, Gamepad2, PenLine, Trophy } from "lucide-react";
+import { useState } from "react";
 import { creator } from "../data/creator";
 import { PrideFlags } from "../components/PrideFlags";
-import { CardBack, LoadingCard, ReviewCard, VCardFace } from "../components/ReviewCard";
-import { ELEMENTS, PROFILE_ELEMENT, ElementBadge } from "../lib/elements";
-import { useReviews } from "../hooks/useReviews";
-import { getTier } from "../lib/tier";
-import { PageHead, Slab } from "../components/paper";
+import { CardBack, VCardFace } from "../components/ReviewCard";
+import { PROFILE_ELEMENT } from "../lib/elements";
+import { PaperButton, Slab } from "../components/paper";
 import { WATCH_LINKS } from "../components/WatchLinks";
 import { usePageTitle } from "../hooks/usePageTitle";
 
@@ -24,27 +20,14 @@ const PROFILE = [
 ];
 
 const HOBBIES = [
-  { Icon: Gamepad2, title: "Gaming", desc: "RPGs and adventure titles are my go-to.", element: ELEMENTS.water },
-  { Icon: PenLine, title: "Writing game reviews", desc: "I break games down after the credits roll.", element: ELEMENTS.sakura },
-  { Icon: Code2, title: "Coding", desc: "I tinker with small projects and tools between streams.", element: ELEMENTS.glitch },
-  { Icon: Trophy, title: "Sports", desc: "I love watching baseball and hockey.", element: ELEMENTS.grass },
+  { title: "Gaming", desc: "RPGs and adventure titles are my go-to." },
+  { title: "Writing game reviews", desc: "I break games down after the credits roll." },
+  { title: "Coding", desc: "I tinker with small projects and tools in my spare time." },
+  { title: "Sports", desc: "I love watching baseball and hockey." },
 ];
 
-const WATCH_ELEMENTS = { Twitch: ELEMENTS.glitch, YouTube: ELEMENTS.heart };
-
-const HAND_TIERS = ["★", "S+", "S"];
-
-/** Three of my best games, dealt at random each visit from the reviews already loaded, so it costs no extra requests. */
-function useRandomHand(reviews) {
-  return useMemo(() => {
-    const pool = reviews.filter((review) => HAND_TIERS.includes(getTier(review.rating, review)));
-    for (let i = pool.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [pool[i], pool[j]] = [pool[j], pool[i]];
-    }
-    return pool.slice(0, 3);
-  }, [reviews]);
-}
+const LIKES = ["Coffee", "Baseball", "Hockey", "RPGs", "Fried / comfort food"];
+const DISLIKES = ["Slow internet", "Cold weather", "Brutal difficulty spikes"];
 
 function ProfileCard() {
   const [flipped, setFlipped] = useState(false);
@@ -82,91 +65,63 @@ function ProfileCard() {
   );
 }
 
-const LIKES = ["Coffee", "Baseball", "Hockey", "RPGs", "Fried / comfort food"];
-const DISLIKES = ["Slow internet", "Cold weather", "Brutal difficulty spikes"];
-const FAN_TILT = [-15, 15, 0];
-
 export default function About() {
   usePageTitle("About");
-  const { reviews, loading } = useReviews();
-  const hand = useRandomHand(reviews);
 
+  // a VTuber-style profile: the card (flip it for the details) beside the intro and a likes and dislikes ledger,
+  // then hobbies and where to watch side by side
   return (
-    <div>
-      <PageHead title={`Who is ${creator.name}?`}>The person behind the reviews.</PageHead>
-
-      <section className="about-intro">
-        <div className="spread flipin d3">
-          <div className="spread-fan">
-            {loading
-              ? FAN_TILT.map((tilt, i) => (
-                <div key={i} className="spread-card" style={{ "--tilt": `${tilt}deg` }}><LoadingCard /></div>
-              ))
-              : hand.map((review, i) => (
-                <div key={review.slug} className="spread-card" style={{ "--tilt": `${FAN_TILT[i]}deg` }}>
-                  <ReviewCard review={review} />
-                </div>
-              ))}
+    <article className="about-doc flipin d2">
+      <h1 className="about-bar">About</h1>
+      <div className="about-top">
+        <div className="about-figure"><ProfileCard /></div>
+        <div className="about-profile">
+          <div className="about-intro">
+            <p>
+              Hey, I'm {creator.name} (they/them)! I'm a <b>VTuber</b> and <b>game reviewer</b> from the Eastern United States, and I
+              have one rule: I finish every game before I judge it. Every game I beat gets a score, a tier, and a card in my
+              collection, and over 100 games in, that rule hasn't changed. I'm <b>nonbinary</b> and <b>bi/pan</b>, and I want everyone
+              who stops by to feel welcome exactly as they are.
+            </p>
           </div>
+          <h2 className="about-tag">Likes and dislikes</h2>
+          {/* the same pros and cons ledger the reviews use, so I get reviewed too */}
+          <section className="ledger" aria-label="Likes and dislikes">
+            <div className="is-pro">
+              <h2>Likes</h2>
+              <ul>{LIKES.map((like) => <li key={like}>{like}</li>)}</ul>
+            </div>
+            <div className="is-con">
+              <h2>Dislikes</h2>
+              <ul>{DISLIKES.map((dislike) => <li key={dislike}>{dislike}</li>)}</ul>
+            </div>
+          </section>
         </div>
-        <div className="about-text flipin d4">
-          <p>
-            Hey, I'm {creator.name}! Every game I finish becomes a card in my collection. I started reviewing because I kept
-            seeing games judged off a few hours, or off whatever the internet was saying that week, and I wanted a place that
-            gives each game a fair shot. So I play every one start to finish, usually live on stream so you can hang out with
-            me along the way, and only then does it get a score and a tier.
-          </p>
-          <p>
-            I'm nonbinary, bi, and pan, and I'm comfortable with all three. I've called myself bi for years, and pan feels
-            right too since gender doesn't really matter to me when it comes to attraction. My content isn't centered around
-            LGBTQIA+, but it's still part of who I am. At the end of the day, I'm just here to share what I love and create a
-            space where everyone can feel welcome and be themselves.
-          </p>
-          <p>
-            Browse the <Link to="/reviews" className="link">reviews</Link> to see the cards, the <Link to="/tier-list" className="link">tier list</Link> to
-            see the whole collection ranked, and the <Link to="/guidelines" className="link">guidelines</Link> for the rules of the game.
-          </p>
-        </div>
-      </section>
+      </div>
 
-      <section className="about-two">
-        <div className="flipin d4">
-          <ProfileCard />
-        </div>
-
-        <div className="about-stack">
-          <div className="about-panel flipin d5">
-            <h2 className="ph logo-type">Hobbies</h2>
-            {HOBBIES.map(({ Icon, title, desc, element }) => (
-              <div key={title} className="hobby">
-                <ElementBadge element={element}><Icon /></ElementBadge>
-                <div><b>{title}</b><span>{desc}</span></div>
-              </div>
+      <div className="about-cols">
+        <section>
+          <h2 className="about-tag">Hobbies</h2>
+          <dl className="about-list">
+            {HOBBIES.map(({ title, desc }) => <div key={title}><dt>{title}</dt><dd>{desc}</dd></div>)}
+          </dl>
+        </section>
+        <section>
+          <h2 className="about-tag">Where to watch</h2>
+          <div className="watch-cards">
+            {WATCH_LINKS.map(({ href, Icon, name, handle, body }) => (
+              <a key={href} href={href} target="_blank" rel="noopener noreferrer" className="soc-tile">
+                <Icon aria-hidden="true" />
+                <span><small>{name}</small>{handle}<em>{body}</em></span>
+              </a>
             ))}
           </div>
-          <div className="about-panel flipin d6">
-            <h2 className="ph logo-type">Likes and dislikes</h2>
-            <div className="likes">
-              <span className="lbl">Likes</span>
-              <div>{LIKES.map((l) => <span key={l} className="like">{l}</span>)}</div>
-              <span className="lbl">Dislikes</span>
-              <div>{DISLIKES.map((d) => <span key={d} className="dislike">{d}</span>)}</div>
-            </div>
-          </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
-      <section className="about-panel watch-panel flipin d6">
-        <h2 className="ph logo-type">Where to watch</h2>
-        <div className="watch-rows">
-          {WATCH_LINKS.map(({ href, Icon, name, handle, body }) => (
-            <a key={href} href={href} target="_blank" rel="noopener noreferrer" className="hobby watch-row">
-              <ElementBadge element={WATCH_ELEMENTS[name]}><Icon /></ElementBadge>
-              <div><b>{name} · {handle}</b><span>{body}</span></div>
-            </a>
-          ))}
-        </div>
-      </section>
-    </div>
+      <div className="about-end">
+        <PaperButton to="/reviews">Browse the reviews</PaperButton>
+      </div>
+    </article>
   );
 }
