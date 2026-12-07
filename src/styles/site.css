@@ -713,7 +713,7 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
 .spread-card .vcard { max-width: none; }
 .spread-card .vcard-face { box-shadow: var(--shadow-soft); }
 
-.about-text { padding: 24px 0; font-weight: 700; font-size: var(--fs-md); }
+.about-text { padding: 24px 0; font-weight: 400; font-size: var(--fs-md); }
 
 .about-text p { margin: 0; line-height: 1.7; }
 .about-text p + p { margin-top: 12px; }
