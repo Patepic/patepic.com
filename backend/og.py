@@ -114,11 +114,8 @@ def get_rarity(score: float, tier: str) -> tuple[str, int, bool]:
 
 
 FONT_FILES = {
-    "nunito": "Nunito-Variable.woff2",
-    "barlow": "Barlow-800.woff2",
-    "barlow-bold": "Barlow-700.woff2",
-    "condensed": "BarlowCondensed-700.woff2",
-    "display": "LuckiestGuy-Regular.woff2",
+    "sans": "Fredoka.woff2",
+    "display": "Coiny.woff2",
 }
 _font_bytes: dict[str, bytes] = {}
 _font_failed_at: dict[str, float] = {}
@@ -147,16 +144,20 @@ def _load_font_bytes(name: str) -> Optional[bytes]:
     return data
 
 
-def _font(name: str, size: float, weight: Optional[int] = None) -> ImageFont.FreeTypeFont:
+def _font(name: str, size: float, weight: Optional[int] = None, width: Optional[int] = None) -> ImageFont.FreeTypeFont:
     data = _load_font_bytes(name)
     if data is None:
         return ImageFont.load_default(round(size))
     font = ImageFont.truetype(io.BytesIO(data), max(1, round(size)))
-    if weight:
+    if weight or width:
+        # Fredoka has a width axis as well as weight; any axis not asked for keeps its default
+        wanted = {"Weight": min(weight or 0, 700) or None, "Width": width}
         try:
-            font.set_variation_by_axes([weight])
+            axes = font.get_variation_axes()
+            names = [a["name"].decode() if isinstance(a["name"], bytes) else a["name"] for a in axes]
+            font.set_variation_by_axes([wanted.get(n) or a["default"] for n, a in zip(names, axes)])
         except Exception as e:
-            logger.warning("Share image: could not set font weight %s: %s", weight, e)
+            logger.warning("Share image: could not set font weight %s / width %s: %s", weight, width, e)
     return font
 
 
@@ -367,7 +368,7 @@ def _draw_card(review: dict, tier: str, cover: Optional[Image.Image]) -> Image.I
         card.fill(lambda d, c: d.ellipse((264 * K, 22 * K, 316 * K, 74 * K), fill=c), metal)
         card.fill(lambda d, c: d.ellipse((267.5 * K, 25.5 * K, 312.5 * K, 70.5 * K), fill=c), FOREST)
     score_text = str(review.get("rating") or "?")
-    card.text((290, 48), score_text, _font("barlow", (27 if len(score_text) > 1 else 31) * K), (255, 255, 255))
+    card.text((290, 48), score_text, _font("sans", (27 if len(score_text) > 1 else 31) * K, 800), (255, 255, 255))
 
     # the tier's hexagon coin
     card.poly(_hex(79, 74, 40), FOREST)
@@ -378,15 +379,15 @@ def _draw_card(review: dict, tier: str, cover: Optional[Image.Image]) -> Image.I
     if tier == "★":
         card.poly(_star(79, 75, 15), c2)
     else:
-        card.text((79, 75), tier, _font("barlow", (24 if len(tier) > 1 else 30) * K), c2)
+        card.text((79, 75), tier, _font("sans", (24 if len(tier) > 1 else 30) * K, 800), c2)
 
     # the name, right-aligned in the banner: big on one line, shrinking to fit, then two lines
     title = (review.get("title") or "").upper()
     draw = card.draw()
     size = 34.8
-    while size > 21.6 and draw.textlength(title, font=_font("barlow", size * K)) > 198 * K:
+    while size > 21.6 and draw.textlength(title, font=_font("sans", size * K, 800)) > 198 * K:
         size -= 1
-    font = _font("barlow", size * K)
+    font = _font("sans", size * K, 800)
     lines = [title] if draw.textlength(title, font=font) <= 198 * K else _wrap(draw, title, font, 198 * K, 2)
     line_h = size * 1.0
     for i, line in enumerate(lines):
@@ -398,18 +399,18 @@ def _draw_card(review: dict, tier: str, cover: Optional[Image.Image]) -> Image.I
     year = _card_year(review)
     stats = " · ".join(str(x) for x in [review.get("platform"), ", ".join(g for g in genres if g), year, review.get("playTime")] if x)
     stats_size = min(22, 22 * 46 / max(len(stats), 1))
-    sum_font = _font("barlow", 22.3 * K)
+    sum_font = _font("sans", 22.3 * K, 800)
     if full:
         sum_lines = _wrap(draw, summary, sum_font, 440 * K, 3) if summary else []
         y = 698 - len(sum_lines) * 27.9
         for i, line in enumerate(sum_lines):
             card.text((278, y + i * 27.9 + 14), line, sum_font, text_on, **outline)
         if stats:
-            card.text((278, y - 14), stats, _font("condensed", 22.3 * K), text_on, **outline)
+            card.text((278, y - 14), stats, _font("sans", 22.3 * K, 700, 75), text_on, **outline)
     else:
         card.poly([(64, 590), (516, 590), (506, 620), (74, 620)], SILVER)
         if stats:
-            card.text((290, 606), stats, _font("condensed", stats_size * K), TIER_INK)
+            card.text((290, 606), stats, _font("sans", stats_size * K, 700, 75), TIER_INK)
         sum_lines = _wrap(draw, summary, sum_font, 450 * K, 3) if summary else []
         for i, line in enumerate(sum_lines):
             card.text((277, 663 + (i - (len(sum_lines) - 1) / 2) * 27.9), line, sum_font, TIER_INK)
@@ -419,7 +420,7 @@ def _draw_card(review: dict, tier: str, cover: Optional[Image.Image]) -> Image.I
     pros = len(review.get("pros") or []) if isinstance(review.get("pros"), list) else 0
     flaws = len([c for c in cons if c != NO_FLAWS])
     card.rect(29, row_y - 2, 205, row_y + row_h + 2, metal)
-    card.text((117, row_y + row_h / 2 + 1), "PATEPIC", _font("display", 27 * K), TIER_INK)
+    card.text((117, row_y + row_h / 2 + 1), "PATEPIC", _font("display", 26 * K), TIER_INK)
     holes = Image.new("L", card.img.size, 0)
     hd = ImageDraw.Draw(holes)
     hd.rectangle((201 * K, (row_y - 2) * K, 551 * K, (row_y + row_h + 2) * K), fill=255)
@@ -433,7 +434,7 @@ def _draw_card(review: dict, tier: str, cover: Optional[Image.Image]) -> Image.I
     card.poly([(376, mid - 8.5), (384.5, mid), (376, mid + 8.5), (367.5, mid)], metal)
     card.poly([(366, row_y), (386, row_y), (376, row_y + 10)], metal)
     card.poly([(366, row_y + row_h), (386, row_y + row_h), (376, row_y + row_h - 10)], metal)
-    pill_font = _font("barlow", 20 * K)
+    pill_font = _font("sans", 20 * K, 800)
     card.text((289.5, mid), f"Pros: +{pros}" if pros else "Pros: 0", pill_font, text_on, **({"stroke": 2, "stroke_fill": FOREST} if full else {}))
     card.text((462.5, mid), f"Cons: −{flaws}" if flaws else "Cons: 0", pill_font, text_on, **({"stroke": 2, "stroke_fill": FOREST} if full else {}))
 
@@ -441,9 +442,9 @@ def _draw_card(review: dict, tier: str, cover: Optional[Image.Image]) -> Image.I
     small = {"stroke": 1, "stroke_fill": FOREST} if full else {}
     shape, count, gold = get_rarity(score, tier)
     if year:
-        card.text((37, 791), f"©{year}, Patepic", _font("barlow-bold", 15 * K), text_on, anchor="lm", **small)
+        card.text((37, 791), f"©{year}, Patepic", _font("sans", 15 * K, 700), text_on, anchor="lm", **small)
     plate = "Favorite" if tier == "★" else f"{tier} · {TIER_LABEL[tier]}"
-    card.text((543 - count * 13 - 5, 791), plate, _font("barlow", 15 * K), text_on, anchor="rm", **small)
+    card.text((543 - count * 13 - 5, 791), plate, _font("sans", 15 * K, 800), text_on, anchor="rm", **small)
     mark = GOLD_MARK if gold else text_on
     for i in range(count):
         cx = 543 - 6.5 - i * 13
@@ -481,12 +482,13 @@ def _render(review: dict, cover: Optional[Image.Image]) -> bytes:
 
     tx = cx0 + card_w + 70
     tw = WIDTH - tx - 60
-    draw.text((tx, 112), "PATEPIC REVIEW", font=_font("condensed", 26), fill=JADE)
+    draw.text((tx, 112), "PATEPIC REVIEW", font=_font("sans", 26, 700, 75), fill=JADE)
 
     title = (review.get("title") or "").upper()
     size = 70
     title_lines = _wrap(draw, title, _font("display", size), tw, 3)
-    while size > 44 and (len(title_lines) > 2 or " ".join(title_lines) != title):
+    # a long single word (GENERATIONS) can be wider than the space even on its own line, so width counts too
+    while size > 44 and (len(title_lines) > 2 or " ".join(title_lines) != title or max(draw.textlength(line, font=_font("display", size)) for line in title_lines) > tw):
         size -= 4
         title_lines = _wrap(draw, title, _font("display", size), tw, 3)
     title_font = _font("display", size)
@@ -496,24 +498,24 @@ def _render(review: dict, cover: Optional[Image.Image]) -> bytes:
         ty += round(size * 1.05)
 
     ty += 22
-    pill_font = _font("condensed", 26)
+    pill_font = _font("sans", 26, 700, 75)
     pill_text = (label if tier == "★" else f"{tier} · {label}").upper()
     pw = round(draw.textlength(pill_text, font=pill_font)) + 40
     draw.rounded_rectangle((tx, ty, tx + pw, ty + 46), radius=23, fill=TIER_COLOR[tier], outline=FOREST, width=3)
     draw.text((tx + pw / 2, ty + 24), pill_text, font=pill_font, fill=TIER_INK, anchor="mm")
     if review.get("rating"):
-        draw.text((tx + pw + 22, ty + 26), f"{review.get('rating')}/10", font=_font("display", 40), fill=FOREST, anchor="lm")
+        draw.text((tx + pw + 22, ty + 26), f"{review.get('rating')}/10", font=_font("sans", 40, 700), fill=FOREST, anchor="lm")
 
     genres = review.get("genre") or []
     if isinstance(genres, str):
         genres = [genres]
     facts = " · ".join(x for x in [review.get("platform") or "", ", ".join(g for g in genres if g)] if x)
     if facts:
-        fact_font = _font("nunito", 24, 700)
+        fact_font = _font("sans", 24, 700)
         for i, line in enumerate(_wrap(draw, facts, fact_font, tw, 2)):
             draw.text((tx, ty + 72 + i * 32), line, font=fact_font, fill=SAGE)
 
-    draw.text((tx, HEIGHT - 64), "patepic.com", font=_font("nunito", 24, 900), fill=FOREST, anchor="ls")
+    draw.text((tx, HEIGHT - 64), "patepic.com", font=_font("sans", 24, 900), fill=FOREST, anchor="ls")
 
     out = io.BytesIO()
     img.save(out, "PNG", optimize=True)

@@ -12,8 +12,8 @@ module.exports = {
     },
     extend: {
       fontFamily: {
-        display: ['"Nunito"', "ui-sans-serif", "system-ui", "sans-serif"],
-        sans: ['"Nunito"', "ui-sans-serif", "system-ui", "sans-serif"],
+        display: ['"Coiny"', "ui-sans-serif", "system-ui", "sans-serif"],
+        sans: ['"Fredoka"', "ui-sans-serif", "system-ui", "sans-serif"],
       },
       // the site's palette, plus the names the select menu was built with
       colors: {
