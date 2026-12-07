@@ -53,9 +53,12 @@ export const Banner = () => {
             <NavLink key={item.to} to={item.to} end={item.to === "/"} className={navClass("topnav-link")}>{item.label}</NavLink>
           ))}
         </nav>
-        <a href={creator.twitch.url} target="_blank" rel="noopener noreferrer" className={`btn is-small topnav-live${live ? " is-live" : ""}`}>
-          {live ? <><span className="dot" aria-hidden="true" />Live now</> : "Watch live"}
-        </a>
+        {/* only while I'm streaming; the rest of the time Twitch is linked from the hero and the footer */}
+        {live && (
+          <a href={creator.twitch.url} target="_blank" rel="noopener noreferrer" className="btn is-small topnav-live is-live">
+            <span className="dot" aria-hidden="true" />Live now
+          </a>
+        )}
         <button type="button" className="menu-toggle" aria-expanded={open} aria-controls="menu" onClick={() => setOpen((o) => !o)}>
           {open ? <X className="w-4 h-4" aria-hidden="true" /> : <Menu className="w-4 h-4" aria-hidden="true" />}
           Menu
