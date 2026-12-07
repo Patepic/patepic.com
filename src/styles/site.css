@@ -1327,16 +1327,8 @@ mark.overused { padding: 0 2px; border-radius: 3px; background: color-mix(in srg
 .landing-stats .is-fact dd { font-family: inherit; font-size: var(--fs-md); font-weight: 900; line-height: 1.25; letter-spacing: 0; color: var(--text); -webkit-text-stroke: 0; }
 .landing .socials { margin: 0; }
 
-/* the hero's side shows what I'm playing; with nothing to show, the words take the whole width */
-.landing:not(:has(.playing)) { grid-template-columns: minmax(0, 1fr); }
-.landing:not(:has(.playing)) .landing-text { justify-items: center; text-align: center; }
-.landing:not(:has(.playing)) :is(.landing-actions, .socials) { justify-content: center; }
-
 @media (max-width: 899px) {
   .landing { grid-template-columns: 1fr; gap: 20px; }
-  .landing-text { justify-items: center; text-align: center; }
-  .landing-pitch { margin-inline: auto; }
-  .landing-actions, .landing-stats, .landing .socials { justify-content: center; }
 }
 
 /* ---------- full-width bands ---------- */
