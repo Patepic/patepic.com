@@ -32,7 +32,7 @@ export default function TierList() {
 
   return (
     <div>
-      <PageHead title="Tier List" centered>
+      <PageHead title="Tier List">
         I sort by tier, not by score. A 5 can still land in F. <Link to="/guidelines" className="link">Read the guidelines</Link> if that surprises you.
       </PageHead>
 
