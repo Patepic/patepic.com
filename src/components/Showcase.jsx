@@ -66,7 +66,7 @@ export function Showcase({ slides }) {
           const copy = j >= count;
           return (
           <div key={`${slide.key}-${j}`} className={`showcase-slide${slide.art ? "" : " is-pattern"}${place}`} style={{ "--offset": offset }} aria-roledescription={copy ? undefined : "slide"} aria-label={copy ? undefined : `${j + 1} of ${count}`} aria-hidden={copy || undefined} inert={offset !== 0}>
-            {slide.art && <img src={slide.art} alt="" loading={j ? "lazy" : "eager"} onLoad={(e) => e.currentTarget.classList.add("is-loaded")} />}
+            {slide.art && <img src={slide.art} srcSet={slide.srcSet} sizes="(max-width: 1080px) 100vw, 1080px" alt="" loading="lazy" onLoad={(e) => e.currentTarget.classList.add("is-loaded")} />}
             {slide.score && <b className="showcase-score logo-type">{slide.score}</b>}
             <div className="showcase-cap">
               <p className="showcase-kicker">{slide.kicker}</p>

@@ -32,6 +32,9 @@ function mostCommon(values) {
   return best;
 }
 
+// the slides are at most 1080px wide, so most screens only need the 720p art (1280px), not 1080p
+const showcaseArt = (review) => ({ art: heroArt(review, "720p"), srcSet: `${heroArt(review, "720p")} 1280w, ${heroArt(review, "1080p")} 1920w` });
+
 function useSlides(reviews, featured, nowPlaying) {
   return useMemo(() => {
     const slides = [];
@@ -40,17 +43,17 @@ function useSlides(reviews, featured, nowPlaying) {
     }
     const newest = [...reviews].sort(byNewest)[0];
     if (newest) {
-      slides.push({ key: "new", slug: newest.slug, art: heroArt(newest, "1080p"), score: newest.rating, kicker: "New review", title: newest.title, text: newest.summary, to: `/reviews/${newest.slug}`, cta: "Read the review" });
+      slides.push({ key: "new", slug: newest.slug, ...showcaseArt(newest), score: newest.rating, kicker: "New review", title: newest.title, text: newest.summary, to: `/reviews/${newest.slug}`, cta: "Read the review" });
     }
     // a line from one of my better-scored reviews, a different one each visit, picked from notes short enough to read
     // at a glance
     const quotable = reviews.filter((r) => r.slug !== newest?.slug && r.slug !== featured?.slug && r.hero_image && r.summary?.length <= QUOTE_MAX && scoreOf(r) >= QUOTE_MIN_SCORE);
     const quoted = quotable[Math.floor(Math.random() * quotable.length)];
     if (quoted) {
-      slides.push({ key: "quote", slug: quoted.slug, art: heroArt(quoted, "1080p"), quote: true, kicker: `${quoted.title}${quoted.rating ? ` · ${quoted.rating}/10` : ""}`, title: quoted.summary, to: `/reviews/${quoted.slug}`, cta: "Read the review" });
+      slides.push({ key: "quote", slug: quoted.slug, ...showcaseArt(quoted), quote: true, kicker: `${quoted.title}${quoted.rating ? ` · ${quoted.rating}/10` : ""}`, title: quoted.summary, to: `/reviews/${quoted.slug}`, cta: "Read the review" });
     }
     if (featured && featured.slug !== newest?.slug) {
-      slides.push({ key: "fav", slug: featured.slug, art: heroArt(featured, "1080p"), score: featured.rating, kicker: "My favorite", title: featured.title, text: featured.summary, to: `/reviews/${featured.slug}`, cta: "Read the review" });
+      slides.push({ key: "fav", slug: featured.slug, ...showcaseArt(featured), score: featured.rating, kicker: "My favorite", title: featured.title, text: featured.summary, to: `/reviews/${featured.slug}`, cta: "Read the review" });
     }
     return slides;
   }, [reviews, featured, nowPlaying]);
@@ -113,7 +116,7 @@ export default function Home() {
       <section className="band">
       <div className="band-inner landing">
         <div className="landing-text">
-          <h1 className="landing-title logo-type flipin d2">Hi, I'm {creator.name}!</h1>
+          <h1 className="landing-title logo-type">Hi, I'm {creator.name}!</h1>
           <p className="landing-sub flipin d2">Every game, finished and graded.</p>
           <p className="landing-pitch flipin d3">
             I play every game start to finish, usually live on stream, and only then does it get a score and a tier. Every
