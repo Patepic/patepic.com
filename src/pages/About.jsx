@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { Link } from "react-router-dom";
+import { Code2, Gamepad2, PenLine, Trophy } from "lucide-react";
 import { creator } from "../data/creator";
 import { PrideFlags } from "../components/PrideFlags";
-import { CardBack, VCardFace } from "../components/ReviewCard";
-import { PROFILE_ELEMENT } from "../lib/elements";
-import { PaperButton, Slab } from "../components/paper";
+import { ELEMENTS, EMBLEM, ElementBadge } from "../lib/elements";
+import { PaperButton } from "../components/paper";
 import { WATCH_LINKS } from "../components/WatchLinks";
 import { usePageTitle } from "../hooks/usePageTitle";
+import { useReviews } from "../hooks/useReviews";
 
 const PROFILE = [
   { label: "Birthday", value: "October 24" },
@@ -20,73 +21,60 @@ const PROFILE = [
 ];
 
 const HOBBIES = [
-  { title: "Gaming", desc: "RPGs and adventure titles are my go-to." },
-  { title: "Writing game reviews", desc: "I break games down after the credits roll." },
-  { title: "Coding", desc: "I tinker with small projects and tools in my spare time." },
-  { title: "Sports", desc: "I love watching baseball and hockey." },
+  { Icon: Gamepad2, title: "Gaming", desc: "RPGs and adventure titles are my go-to.", element: ELEMENTS.water },
+  { Icon: PenLine, title: "Writing game reviews", desc: "I break games down after the credits roll.", element: ELEMENTS.sakura },
+  { Icon: Code2, title: "Coding", desc: "I tinker with small projects and tools in my spare time.", element: ELEMENTS.glitch },
+  { Icon: Trophy, title: "Sports", desc: "I love watching baseball and hockey.", element: ELEMENTS.grass },
 ];
 
 const LIKES = ["Coffee", "Baseball", "Hockey", "RPGs", "Fried / comfort food"];
 const DISLIKES = ["Slow internet", "Cold weather", "Brutal difficulty spikes"];
 
-function ProfileCard() {
-  const [flipped, setFlipped] = useState(false);
-  const toggle = () => setFlipped((f) => !f);
-  const shared = { element: PROFILE_ELEMENT, score: "★", title: creator.name, year: new Date().getFullYear(), footer: <PrideFlags />, plate: "Creator", pills: ["Unit: Wild Card", "Handlers"] };
-  return (
-    <Slab title={creator.name} sub="Profile card" grade="★">
-      <div className="pc-wrap vcard creator-card profile-card">
-        <div
-          className={`creator-flipper${flipped ? " is-flipped" : ""}`}
-          role="button"
-          tabIndex={0}
-          aria-pressed={flipped}
-          aria-label={flipped ? `Turn ${creator.name}'s profile card face down` : `Turn over ${creator.name}'s profile card`}
-          onClick={toggle}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              toggle();
-            }
-          }}
-        >
-          <div className="vcard-face creator-side" aria-hidden={flipped}>
-            <CardBack name={creator.name} sub="Profile card" tap="Click to turn over" />
-          </div>
-          <div className="vcard-face creator-side creator-back" aria-hidden={!flipped}>
-            <VCardFace {...shared} plain stats="Profile" body={`"That's ${creator.name}! They finish every game before they judge it. Pretty fair, huh?"`} />
-            <dl className="profile-list">
-              {PROFILE.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-            </dl>
-          </div>
-        </div>
+/** My profile, laid out like a talent page: emblem and name up top, the details listed underneath. */
+const ProfilePanel = () => (
+  <section className="profile-panel" aria-label={`${creator.name}'s profile`}>
+    <div className="profile-panel-head">
+      <ElementBadge element={EMBLEM} className="profile-panel-badge" />
+      <div>
+        <p className="profile-panel-name">{creator.name}</p>
+        <p className="profile-panel-role">VTuber · Game reviewer</p>
       </div>
-    </Slab>
-  );
-}
+    </div>
+    <dl className="profile-panel-list">
+      {PROFILE.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+    </dl>
+  </section>
+);
 
 export default function About() {
   usePageTitle("About");
+  const { reviews } = useReviews();
+  const favorite = reviews.find((r) => r.isFeatured);
 
-  // a VTuber-style profile: the card (flip it for the details) beside the intro and a likes and dislikes ledger,
+  // a VTuber-style profile: my details beside the intro and a likes and dislikes ledger,
   // then hobbies and where to watch side by side
   return (
     <article className="about-doc flipin d2">
       <h1 className="about-bar">About</h1>
       <div className="about-top">
-        <div className="about-figure"><ProfileCard /></div>
+        <div className="about-figure"><ProfilePanel /></div>
         <div className="about-profile">
           <div className="about-intro">
             <p>
-              Hey, I'm {creator.name} (they/them)! I'm a <b>VTuber</b> and <b>game reviewer</b> from the Eastern United States, and I
-              have one rule: I finish every game before I judge it. Every game I beat gets a score, a tier, and a card in my
-              collection, and over 100 games in, that rule hasn't changed. I'm <b>nonbinary</b> and <b>bi/pan</b>, and I want everyone
-              who stops by to feel welcome exactly as they are.
+              Hey, I'm {creator.name} (they/them)! I'm a <b>VTuber</b> and <b>game reviewer</b> from the Eastern United States, and
+              I'm the kind of player who has to see the credits. If I start a game, I finish it, and I don't judge a game until I
+              have. That stubbornness is what got me reviewing in the first place.
+            </p>
+            <p>
+              {/* the Favorite set in the admin, so this line follows it without anyone editing the page */}
+              {favorite && <>My favorite game of all time? <Link to={`/reviews/${favorite.slug}`} className="link">{favorite.title}</Link>, no contest. </>}
+              I'm <b>nonbinary</b> and <b>bi/pan</b>, and I want everyone who stops by, my Handlers included, to feel welcome
+              exactly as they are.
             </p>
           </div>
-          <h2 className="about-tag">Likes and dislikes</h2>
+          <h2 className="about-tag">Likes and Dislikes</h2>
           {/* the same pros and cons ledger the reviews use, so I get reviewed too */}
-          <section className="ledger" aria-label="Likes and dislikes">
+          <section className="ledger" aria-label="Likes and Dislikes">
             <div className="is-pro">
               <h2>Likes</h2>
               <ul>{LIKES.map((like) => <li key={like}>{like}</li>)}</ul>
@@ -102,12 +90,17 @@ export default function About() {
       <div className="about-cols">
         <section>
           <h2 className="about-tag">Hobbies</h2>
-          <dl className="about-list">
-            {HOBBIES.map(({ title, desc }) => <div key={title}><dt>{title}</dt><dd>{desc}</dd></div>)}
-          </dl>
+          <ul className="hobby-tiles">
+            {HOBBIES.map(({ Icon, title, desc, element }) => (
+              <li key={title}>
+                <ElementBadge element={element}><Icon /></ElementBadge>
+                <div><b>{title}</b><span>{desc}</span></div>
+              </li>
+            ))}
+          </ul>
         </section>
         <section>
-          <h2 className="about-tag">Where to watch</h2>
+          <h2 className="about-tag">Where to Watch</h2>
           <div className="watch-cards">
             {WATCH_LINKS.map(({ href, Icon, name, handle, body }) => (
               <a key={href} href={href} target="_blank" rel="noopener noreferrer" className="soc-tile">

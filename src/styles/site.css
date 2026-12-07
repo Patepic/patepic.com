@@ -769,6 +769,18 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
 .about-top { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 36px; align-items: start; }
 .about-profile { display: grid; gap: 24px; min-width: 0; }
 .about-intro { max-width: 75ch; }
+/* the profile panel: a framed talent-page block, emblem and name in a mint head, details listed below */
+.profile-panel { overflow: hidden; border: 3px solid var(--ink); border-radius: var(--r-lg); background: var(--paper); box-shadow: var(--shadow-soft); }
+.profile-panel-head { display: flex; align-items: center; gap: 14px; padding: 18px 20px; border-bottom: 3px solid var(--ink); background: var(--checker) 0 0 / 32px 32px, var(--panel); }
+.profile-panel-badge.el-badge { width: 64px; height: 70px; }
+.profile-panel-name { margin: 0; font-family: var(--font-display); font-size: var(--fs-2xl); line-height: 1.1; color: var(--title); -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; }
+.profile-panel-role { margin: 4px 0 0; font-weight: 800; font-size: var(--fs-xs); letter-spacing: var(--ls-label); text-transform: uppercase; }
+.profile-panel-list { margin: 0; padding: 6px 16px 10px; }
+.profile-panel-list div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 2px dashed color-mix(in srgb, var(--ink) 15%, transparent); }
+.profile-panel-list div:last-child { border-bottom: 0; }
+.profile-panel-list dt { font-weight: 800; font-size: var(--fs-xs); letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--jade); }
+.profile-panel-list dd { display: flex; align-items: center; gap: 6px; margin: 0; font-weight: 700; text-align: right; white-space: nowrap; }
+.profile-panel-list .pride-flags img { width: 20px; height: 20px; }
 /* in the column the label sits on the grid, so it needs telling to stay as wide as its words; the gap does the spacing */
 .about-profile .about-tag { justify-self: start; margin-block: 0; }
 .about-doc .ledger { max-width: none; margin: 0; }
@@ -779,9 +791,18 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
 /* a highlighted label, like a tag stuck on the page; display: table keeps it only as wide as its words */
 .about-tag { display: table; margin: 26px 0 10px; padding: 2px 12px; border: 2px solid var(--ink); border-radius: var(--r-sm); background: var(--mint); font-family: var(--font-display); font-weight: 400; font-size: var(--fs-xl); line-height: 1.3; color: var(--ink); }
 .about-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; margin-top: 12px; }
-.about-list { display: grid; gap: 14px; margin: 0; }
-.about-list dt { font-weight: 800; }
-.about-list dd { margin: 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--text-muted); }
+/* hobbies as small tiles, two to a row, each with its element badge */
+/* both columns stretch to the taller one; their tiles and cards grow to fill it, so the bottoms line up */
+.about-cols > section { display: flex; flex-direction: column; }
+.about-cols .about-tag { align-self: flex-start; }
+.about-cols .hobby-tiles, .about-cols .watch-cards { flex: 1; grid-auto-rows: 1fr; }
+.hobby-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.hobby-tiles li { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border: 3px solid var(--ink); border-radius: var(--r-md); background: var(--paper); box-shadow: var(--shadow-sm); }
+.hobby-tiles b { display: block; font-weight: 800; line-height: 1.3; }
+.hobby-tiles li > div span { display: block; margin-top: 2px; font-size: var(--fs-xs); line-height: 1.45; color: var(--text-muted); }
+@media (max-width: 479px) { .hobby-tiles { grid-template-columns: minmax(0, 1fr); } }
+/* likes and dislikes read as names, so every word starts with a capital */
+.about-doc .ledger li { text-transform: capitalize; }
 @media (max-width: 899px) { .about-cols { grid-template-columns: minmax(0, 1fr); } }
 .about-end { display: flex; justify-content: center; padding-top: 36px; }
 @media (max-width: 799px) {
@@ -789,14 +810,6 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
   .about-figure { justify-self: center; width: min(340px, 100%); }
 }
 
-.profile-card.creator-card.vcard { max-width: 400px; }
-/* overlaps the art window by a hair on every side so none of its colour peeks out */
-.profile-list { position: absolute; left: 7.76%; top: 14.74%; width: 84.48%; height: 57.86%; margin: 0; padding: 1.5cqi 3.5cqi; box-sizing: border-box; display: grid; align-content: center; overflow: hidden; border-radius: 1cqi; background: linear-gradient(180deg, #fff, #f1f3f6); font-family: var(--font-sans); }
-.profile-list div { display: grid; grid-template-columns: 27cqi minmax(0, 1fr); gap: 2cqi; align-items: center; padding: 0.55cqi 0; border-bottom: 1px dashed color-mix(in srgb, var(--deck-ink) 22%, transparent); }
-.profile-list div:last-child { border-bottom: 0; }
-.profile-list dt { font-family: var(--font-display); font-weight: 400; font-size: 3.1cqi; letter-spacing: var(--ls-display); text-transform: uppercase; color: var(--accent-deep); }
-.profile-list dd { display: flex; align-items: center; gap: 1.5cqi; margin: 0; font-weight: 800; font-size: 3.5cqi; line-height: 1.15; color: var(--deck-ink); }
-.profile-list dd .pride-flags img { width: 5cqi; height: 5cqi; }
 
 .cardback-frame { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4cqi; border: 3.6cqi solid var(--mint); border-radius: inherit; background: var(--deck); }
 .cardback-frame::before { content: ""; position: absolute; inset: 4cqi; border: 0.7cqi solid var(--mint); clip-path: polygon(5cqi 0, calc(100% - 5cqi) 0, calc(100% - 5cqi) 1.5cqi, 100% 1.5cqi, 100% calc(100% - 1.5cqi), calc(100% - 5cqi) calc(100% - 1.5cqi), calc(100% - 5cqi) 100%, 5cqi 100%, 5cqi calc(100% - 1.5cqi), 0 calc(100% - 1.5cqi), 0 1.5cqi, 5cqi 1.5cqi); pointer-events: none; }
