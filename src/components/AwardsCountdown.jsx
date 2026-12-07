@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Trophy } from "lucide-react";
 import { awardsReleaseDate } from "../lib/year";
 import { PaperButton } from "./paper";
 
@@ -59,18 +58,27 @@ export function AwardsCountdown({ lastDays, link = false, className = "" }) {
   const day = release.toLocaleString(undefined, { weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
   return (
     <section className={`countdown ${className}`} aria-label={`The ${release.getFullYear()} awards come out ${day}`}>
-      <Trophy className="countdown-icon" aria-hidden="true" />
-      <h2 className="countdown-title logo-type">The {release.getFullYear()} Awards</h2>
-      <p className="countdown-date">Out {day}</p>
-      <div className="countdown-tiles" role="timer" aria-hidden="true">
-        {parts.map(([label, n]) => (
-          <span key={label} className="count-tile">
-            <b>{String(n).padStart(2, "0")}</b>
-            <small>{label}</small>
-          </span>
-        ))}
+      {/* a ticket: the countdown on the main part, a stub past the perforation */}
+      <div className="ticket-main">
+        <div className="countdown-head">
+          <h2 className="countdown-title logo-type">The {release.getFullYear()} Awards</h2>
+          <p className="countdown-date">Out {day}</p>
+        </div>
+        <div className="countdown-tiles" role="timer" aria-hidden="true">
+          {parts.map(([label, n]) => (
+            <span key={label} className="count-tile">
+              {/* keyed by the number, so each new number flips in like a departure board */}
+              <b key={n}>{String(n).padStart(2, "0")}</b>
+              <small>{label}</small>
+            </span>
+          ))}
+        </div>
       </div>
-      {link && <PaperButton to="/awards" alt>See the awards</PaperButton>}
+      <div className="ticket-stub">
+        <small>Admit one</small>
+        <b className="logo-type">{release.getFullYear()}</b>
+        {link && <PaperButton to="/awards" alt className="is-small">See the awards</PaperButton>}
+      </div>
     </section>
   );
 }
