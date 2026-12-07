@@ -1,5 +1,3 @@
-import { LoadingCard } from "../ReviewCard";
-
 /*
  * Loading stand-ins built from the real layouts' own classes, so the page keeps its shape while it loads: soft lines
  * where text will be, plain dark forest green where art will be, and face-down cards where cards will be. They wait
@@ -63,16 +61,5 @@ export const AwardSkeleton = () => (
   </article>
 );
 
-export const YearSkeleton = () => (
-  <div className="skel-wait" aria-label="Loading the year">
-    <div className="goty mt-10">
-      <LoadingCard />
-      <div>
-        <Line w="160px" />
-        <Line w="60%" title />
-        <Lines widths={["40%", "52%", "36%"]} />
-      </div>
-    </div>
-    <div className="statcard skel-statcard" />
-  </div>
-);
+// stands in for the numbers while the reviews load; the opening above already shows the year
+export const YearSkeleton = () => <div className="skel-wait numbers-skel" aria-label="Loading the year" />;

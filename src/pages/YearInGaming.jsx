@@ -1,15 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { Flag } from "lucide-react";
 import { useReviews } from "../hooks/useReviews";
 import { useYearInGamingData } from "../components/year-in-gaming/useYearInGamingData";
 import { ReviewCard } from "../components/ReviewCard";
-import { SectionHeading, TextBox, PaperButton, PageHead, Slab } from "../components/paper";
-import { YearPicker } from "../components/YearPicker";
+import { SectionHeading, TextBox, PaperButton, Slab } from "../components/paper";
 import { fetchYearInGaming } from "../lib/api";
-import { getTier, getTierLabel } from "../lib/tier";
+import { TIERS, getTier, getTierColor, getTierLabel } from "../lib/tier";
 import { AWARDS_START_YEAR, awardsReleaseDate, buildYearRange, defaultYearInGamingYear } from "../lib/year";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { YearSkeleton } from "../components/ui/skeleton";
@@ -24,6 +22,7 @@ const HIGHLIGHTS = [
 ];
 
 const filled = (text) => String(text || "").trim();
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** Highlights and goals written in the admin for a year, plus last year's goals for the check-in. */
 function useYearWriting(year) {
@@ -44,7 +43,6 @@ const Markdown = ({ children }) => (
 
 export default function YearInGaming() {
   const { year: yearParam } = useParams();
-  const navigate = useNavigate();
   const years = useMemo(() => buildYearRange(), []);
   const requested = yearParam ? parseInt(yearParam, 10) : NaN;
   const year = years.includes(requested) ? requested : defaultYearInGamingYear();
@@ -63,11 +61,7 @@ export default function YearInGaming() {
 
   return (
     <div>
-      <PageHead title="Year in Gaming" />
-      <div className="flipin d3">
-        <YearPicker year={year} years={years} onChange={(y) => navigate(`/year-in-gaming/${y}`, { replace: true })} label="Year" />
-      </div>
-      {years.length > 1 && <p className="ysub">{Math.min(...years)} – {Math.max(...years)}</p>}
+      <Wrapped year={year} years={years} data={!loading && !error && data.hasData ? data : null} />
 
       {error ? (
         <TextBox className="intro mt-10">I couldn't load the reviews just now. Try refreshing in a moment.</TextBox>
@@ -77,16 +71,9 @@ export default function YearInGaming() {
         <TextBox className="intro mt-10">
           Nothing dated {year} is up yet. Reviews from {year} show up here as I publish them.
         </TextBox>
-      ) : (
-        <div className="load-in">
-          <GameOfTheYear data={data} />
-          <ByTheNumbers data={data} />
-          <MostPlayedSeries data={data} />
-          <TheJourney data={data} />
-        </div>
-      )}
+      ) : null}
 
-
+      {/* my own words come before the numbers */}
       {highlights.length > 0 && (
         <section className="section yig-block">
           <SectionHeading>My year in gaming</SectionHeading>
@@ -98,6 +85,14 @@ export default function YearInGaming() {
             ))}
           </div>
         </section>
+      )}
+
+      {!loading && !error && data.hasData && (
+        <div className="load-in">
+          <ByTheNumbers data={data} />
+          <TheJourney data={data} />
+          <MostPlayedSeries data={data} />
+        </div>
       )}
 
       {lastYearGoals.length > 0 && (
@@ -128,69 +123,106 @@ export default function YearInGaming() {
   );
 }
 
-function GameOfTheYear({ data }) {
-  const goty = data.gameOfTheYear;
-  if (!goty) return null;
-  const tier = getTier(goty.rating, goty);
+/** The opening: the year big, a binder tab per year, and the Game of the Year in its case. */
+function Wrapped({ year, years, data }) {
+  const goty = data?.gameOfTheYear;
   // until the year's awards are out, the pick isn't final: it's just my highest-reviewed game so far
-  const release = awardsReleaseDate(data.year);
+  const release = awardsReleaseDate(year);
   const final = new Date() >= release;
-  const facts = [
-    { label: "Score", value: goty.rating },
-    { label: "Tier", value: `${tier} ${getTierLabel(tier)}` },
-    goty.platform && { label: "Platform", value: goty.platform },
-    goty.playTime && { label: "Play time", value: goty.playTime },
-    goty.date && { label: "Reviewed", value: goty.date },
-  ].filter(Boolean);
+  const tier = goty && getTier(goty.rating, goty);
   return (
-    <section className="section yig-block">
-      <SectionHeading sub={final ? undefined : `Not final yet: this is my highest-reviewed game of ${data.year} so far. The real pick comes with the awards on ${release.toLocaleDateString("en-US", { month: "long", day: "numeric" })}.`}>
-        {final ? "Game of the Year" : "Game of the Year so far"}
-      </SectionHeading>
-      <div className="goty flipin d4">
-        <Slab className="goty-card" title={final ? `Game of the Year ${data.year}` : `Leading ${data.year} so far`} sub={goty.title} grade={goty.rating}><ReviewCard review={goty} size="lg" /></Slab>
-        <div className="min-w-0">
-          <h3>{goty.title}</h3>
-          <dl className="goty-facts">
-            {facts.map((f) => <div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
-          </dl>
-          {data.runnersUp.length > 0 && (
-            <div className="runners">
-              <span>Runners-up:</span>
-              {data.runnersUp.map((r) => <PaperButton key={r.slug} to={`/reviews/${r.slug}`} alt className="runner">{r.title}</PaperButton>)}
-            </div>
-          )}
-        </div>
+    <section className="wrapped flipin d2">
+      <div className="wrapped-text">
+        <h1 className="wrapped-title"><span>Year in Gaming</span><b className="logo-type">{year}</b></h1>
+        {/* one tab per year, once there's more than one to pick from */}
+        {years.length > 1 && (
+        <nav className="year-tabs" aria-label="Year">
+          {[...years].sort((x, y) => x - y).map((y) => (
+            <Link key={y} to={`/year-in-gaming/${y}`} replace className={`year-tab${y === year ? " is-on" : ""}`} aria-current={y === year ? "page" : undefined}>{y}</Link>
+          ))}
+        </nav>
+        )}
+        {data && <p className="wrapped-line">{data.gamesFinished} {data.gamesFinished === 1 ? "game" : "games"}, every one played to the end.</p>}
+        {goty && (
+          <div className="wrapped-goty">
+            <p className="wrapped-kicker">{final ? `Game of the Year ${year}` : "Game of the Year so far"}</p>
+            <h2>{goty.title}</h2>
+            <dl className="goty-facts">
+              {[["Score", goty.rating], ["Tier", `${tier} ${getTierLabel(tier)}`], ["Platform", goty.platform], ["Play time", goty.playTime]]
+                .filter(([, v]) => v)
+                .map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+            </dl>
+            {data.runnersUp.length > 0 && (
+              <div className="runners">
+                <span>Runners-up:</span>
+                {data.runnersUp.map((r) => <PaperButton key={r.slug} to={`/reviews/${r.slug}`} alt className="runner">{r.title}</PaperButton>)}
+              </div>
+            )}
+            {!final && <p className="wrapped-note">Not final yet: the real pick comes with the awards on {release.toLocaleDateString("en-US", { month: "long", day: "numeric" })}.</p>}
+          </div>
+        )}
       </div>
+      {goty && (
+        <Slab className="goty-card" title={final ? `Game of the Year ${year}` : `Leading ${year} so far`} sub={goty.title} grade={goty.rating}>
+          <ReviewCard review={goty} size="lg" />
+        </Slab>
+      )}
     </section>
   );
 }
 
 function ByTheNumbers({ data }) {
   const game = (r) => (r ? <Link to={`/reviews/${r.slug}`} className="link">{r.title}</Link> : null);
-  const headline = [
+  const big = [
     { label: "Games finished", value: data.gamesFinished },
     { label: "Average score", value: data.averageScore },
-  ].filter((s) => s.value !== null && s.value !== undefined && s.value !== "");
+    { label: "Hours played", value: data.totalHours || null },
+    { label: "Platforms", value: data.totalPlatformsPlayed },
+  ].filter((s) => s.value);
   const rows = [
     { label: "Top genre", value: data.mostPlayedGenre },
     { label: "Top platform", value: data.favoritePlatform },
     { label: "Highest rated", value: game(data.highestRated) },
     { label: "Lowest rated", value: game(data.lowestRated) },
     { label: "Biggest surprise", value: game(data.biggestSurprise) },
-    { label: "Most reviewed franchise", value: data.seriesMarathons.length ? null : data.mostReviewedFranchise },
     { label: "Genres played", value: data.totalGenresPlayed },
   ].filter((s) => s.value !== null && s.value !== undefined && s.value !== "");
+  const tiers = TIERS.map((t) => ({ tier: t, count: data.reviews.filter((r) => getTier(r.rating, r) === t).length }));
+  const topTier = Math.max(1, ...tiers.map((t) => t.count));
+  const perMonth = MONTHS.map((name, i) => ({ name, count: data.monthlyGames[`${data.year}-${String(i + 1).padStart(2, "0")}`]?.games.length || 0 }));
+  const topMonth = Math.max(1, ...perMonth.map((m) => m.count));
   return (
     <section className="section yig-block">
       <SectionHeading>The Year in Numbers</SectionHeading>
-      <div className="statcard">
-        <div className="statcard-big">
-          {headline.map(({ label, value }) => (
-            <span key={label}><b className="logo-type">{value}</b><small>{label}</small></span>
-          ))}
+      <div className="numbers">
+        <dl className="numbers-big">
+          {big.map(({ label, value }) => <div key={label}><dd className="logo-type">{value}</dd><dt>{label}</dt></div>)}
+        </dl>
+        <div className="numbers-panel">
+          <h3>By tier</h3>
+          <ul className="tier-bars">
+            {tiers.map(({ tier, count }) => (
+              <li key={tier} style={{ "--tier": getTierColor(tier) }}>
+                <span className="tier-chip logo-type" title={getTierLabel(tier)}>{tier}</span>
+                <span className="tier-bar"><span style={{ width: `${(count / topTier) * 100}%` }} /></span>
+                <b>{count}</b>
+              </li>
+            ))}
+          </ul>
         </div>
-        <dl className="statcard-rows">
+        <div className="numbers-panel">
+          <h3>By month</h3>
+          <ol className="month-bars" aria-label="Games finished each month">
+            {perMonth.map(({ name, count }) => (
+              <li key={name} aria-label={`${name}: ${count}`}>
+                <b>{count || ""}</b>
+                <span style={{ height: `${(count / topMonth) * 100}%` }} />
+                <small>{name}</small>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <dl className="numbers-rows">
           {rows.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
         </dl>
       </div>
@@ -198,43 +230,54 @@ function ByTheNumbers({ data }) {
   );
 }
 
+/** Pick a series, see every game from it I finished this year; the same picker-and-grid as the journey. */
 function MostPlayedSeries({ data }) {
-  if (!data.seriesMarathons.length) return null;
+  const [picked, setPicked] = useState(0);
+  const all = data.seriesMarathons;
+  if (!all.length) return null;
+  const shown = all[picked] || all[0];
   return (
     <section className="section yig-block">
       <SectionHeading>Most played series</SectionHeading>
-      {data.seriesMarathons.map(({ series, count, games }) => (
-        <div key={series} className="marathon">
-          <h3>
-            <Flag className="w-5 h-5" aria-hidden="true" />
-            {series}
-            <small>{count} games</small>
-          </h3>
-          <div className="marathon-cards">
-            {games.map((g) => <ReviewCard key={g.slug} review={g} />)}
-          </div>
-        </div>
-      ))}
+      <div className="picker" role="group" aria-label="Series">
+        {all.map((m, i) => (
+          <button key={m.series} type="button" className="month-chip" aria-pressed={m === shown} onClick={() => setPicked(i)}>
+            {m.series}<small>{m.count} games</small>
+          </button>
+        ))}
+      </div>
+      <h3 className="journey-month">{shown.series} <small>{shown.count} games</small></h3>
+      <div key={shown.series} className="journey-cards load-in">
+        {shown.games.map((g) => <ReviewCard key={g.slug} review={g} />)}
+      </div>
     </section>
   );
 }
 
+/** The year month by month: pick a month, see the games I finished in it. Starts on the latest month with any. */
 function TheJourney({ data }) {
-  const months = Object.entries(data.monthlyGames || {}).sort(([a], [b]) => a.localeCompare(b)).filter(([, m]) => m.games?.length);
-  if (!months.length) return null;
+  const months = MONTHS.map((name, i) => {
+    const entry = data.monthlyGames[`${data.year}-${String(i + 1).padStart(2, "0")}`];
+    return { name, full: entry?.monthName, games: entry?.games || [] };
+  });
+  const latest = months.findLastIndex((m) => m.games.length);
+  const [picked, setPicked] = useState(null);
+  const shown = months[picked ?? latest];
+  if (latest < 0) return null;
   return (
     <section className="section yig-block">
-      <SectionHeading>The Journey</SectionHeading>
-      <ol className="path">
-        {months.map(([key, m]) => (
-          <li key={key} className="month">
-            <h3>{m.monthName} <small>{m.games.length} {m.games.length === 1 ? "game" : "games"}</small></h3>
-            <div className="month-cards">
-              {m.games.map((g) => <ReviewCard key={g.slug} review={g} />)}
-            </div>
-          </li>
+      <SectionHeading sub="Every game in the order I finished it">The Journey</SectionHeading>
+      <div className="month-picker" role="group" aria-label="Month">
+        {months.map((m, i) => (
+          <button key={m.name} type="button" className="month-chip" aria-pressed={i === (picked ?? latest)} disabled={!m.games.length} onClick={() => setPicked(i)}>
+            {m.name}<small>{m.games.length || "–"}</small>
+          </button>
         ))}
-      </ol>
+      </div>
+      <h3 className="journey-month">{shown.full} <small>{shown.games.length} {shown.games.length === 1 ? "game" : "games"}</small></h3>
+      <div key={shown.name} className="journey-cards load-in">
+        {shown.games.map((g) => <ReviewCard key={g.slug} review={g} />)}
+      </div>
     </section>
   );
 }
