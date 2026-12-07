@@ -216,7 +216,7 @@ function ByTheNumbers({ data }) {
             {perMonth.map(({ name, count }) => (
               <li key={name} aria-label={`${name}: ${count}`}>
                 <b>{count || ""}</b>
-                <span style={{ height: `${(count / topMonth) * 100}%` }} />
+                <span className="month-track"><span style={{ height: `${(count / topMonth) * 100}%` }} /></span>
                 <small>{name}</small>
               </li>
             ))}
