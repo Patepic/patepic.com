@@ -1,4 +1,4 @@
-import { useCallback, useId, useLayoutEffect, useRef } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { NO_FLAWS, getRarity, getTier, getTierLabel } from "../lib/tier";
 import { Coin, EMBLEM, ElementBadge, getElement } from "../lib/elements";
@@ -281,8 +281,22 @@ export const LoadingCard = () => (
 /** Rainbow foil that lights up on A tier and better cards while you hover them: the art window on regular cards, the whole card on full art. */
 const CardShine = ({ holo }) => (holo ? <span className="vcard-holo" aria-hidden="true" /> : null);
 
+// an SVG <image> has no loading="lazy", so a card only asks for its art once it comes near the screen
+function useNearScreen() {
+  const ref = useRef(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    if (near || !ref.current) return;
+    const watch = new IntersectionObserver(([entry]) => entry.isIntersecting && setNear(true), { rootMargin: "400px" });
+    watch.observe(ref.current);
+    return () => watch.disconnect();
+  }, [near]);
+  return [ref, near];
+}
+
 export function ReviewCard({ review, size = "sm" }) {
   const tilt = useCardTilt();
+  const [cardRef, near] = useNearScreen();
   const navigate = useNavigate();
   const tier = getTier(review.rating, review);
   const el = getElement(tier);
@@ -297,7 +311,7 @@ export function ReviewCard({ review, size = "sm" }) {
   const fresh = isNewReview(review);
 
   return (
-    <div className={`pc-wrap vcard${full ? " is-full" : ""}${size === "lg" ? " is-lg" : ""}`} data-tier={tier} style={{ "--el-ink": el.ink }}>
+    <div ref={cardRef} className={`pc-wrap vcard${full ? " is-full" : ""}${size === "lg" ? " is-lg" : ""}`} data-tier={tier} style={{ "--el-ink": el.ink }}>
       <Link to={`/reviews/${review.slug}`} className="vcard-face" aria-label={`${review.title}, ${review.rating} out of 10${fresh ? ", new" : ""}`} onClick={(e) => openFromCard(e, review, navigate)} onPointerEnter={() => preloadHero(review)} onPointerDown={() => preloadHero(review)} {...(rare ? tilt : {})}>
         <VCardFace
           element={el}
@@ -305,7 +319,7 @@ export function ReviewCard({ review, size = "sm" }) {
           diamond={full}
           full={full}
           title={review.title}
-          cover={cardArt(review)}
+          cover={near ? cardArt(review) : null}
           stats={[review.platform, genres.join(", "), year, review.playTime].filter(Boolean).join(" · ")}
           body={review.summary}
           pills={[`Pros: ${pros > 0 ? `+${pros}` : 0}`, `Cons: ${cons > 0 ? `−${cons}` : 0}`]}
