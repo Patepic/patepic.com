@@ -2,7 +2,7 @@ import { useState } from "react";
 import { creator } from "../data/creator";
 import { ELEMENTS } from "../lib/elements";
 import { CardBack, VCardFace } from "../components/ReviewCard";
-import { SectionHeading, TextBox, PaperButton } from "../components/paper";
+import { TextBox, PaperButton } from "../components/paper";
 import { usePageTitle } from "../hooks/usePageTitle";
 
 function MissingCard() {
@@ -50,7 +50,7 @@ export default function NotFound() {
   return (
     <div className="notfound">
       <MissingCard />
-      <SectionHeading as="h1" className="notfound-title flipin d3">Game over. Continue?</SectionHeading>
+      <h1 className="h logo-type notfound-title flipin d3">Game over. Continue?</h1>
       <TextBox className="notfound-box flipin d4">
         This page doesn't exist, or it moved. Pick up where you left off below.
       </TextBox>

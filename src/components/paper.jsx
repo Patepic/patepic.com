@@ -6,9 +6,10 @@ import { Blossom } from "./ui/decor";
 
 const HeadingBlossom = () => <Blossom className="heading-blossom" stroke="var(--ink)" strokeWidth={14} />;
 
-export const SectionHeading = ({ children, sub, as: Tag = "h2", className = "" }) => (
+/** A binder divider: the heading sits in a tab standing on a line across the section. */
+export const SectionHeading = ({ children, sub, as: Tag = "h2" }) => (
   <>
-    <Tag className={`h logo-type ${className}`}><HeadingBlossom />{children}<HeadingBlossom /></Tag>
+    <Tag className="h logo-type divider"><span className="divider-tab"><HeadingBlossom />{children}</span></Tag>
     {sub && <p className="sub">{sub}</p>}
   </>
 );

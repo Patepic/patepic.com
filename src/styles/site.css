@@ -249,7 +249,11 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
 /* ---------- paper pieces ---------- */
 .h { margin: 0 0 6px; font-size: var(--fs-2xl); line-height: 1.1; color: var(--title); text-align: center; }
 
-.heading-blossom { display: inline-block; width: 0.65em; height: 0.65em; margin-inline: 0.35em; vertical-align: 0.08em; color: var(--pink); overflow: visible; }
+.heading-blossom { display: inline-block; flex: none; width: 0.65em; height: 0.65em; color: var(--pink); overflow: visible; }
+/* binder divider: a tab with the open-tab pink edge, standing on a line that runs across the section from the tab's left edge */
+.h.divider { display: flex; align-items: flex-end; margin: 0 0 10px; text-align: left; border-bottom: 3px solid var(--ink); }
+.divider-tab { display: inline-flex; align-items: center; gap: 0.35em; max-width: 100%; padding: 10px 20px 6px 14px; border: 3px solid var(--ink); border-bottom: 0; border-radius: var(--r-md) var(--r-md) 0 0; background: var(--tab-bg, var(--page)); box-shadow: inset 0 4px 0 var(--accent); text-wrap: balance; }
+.divider + .sub { margin-top: 0; text-align: left; }
 .sub { margin-bottom: 16px; text-align: center; font-weight: 700; font-size: var(--fs-sm); color: color-mix(in srgb, var(--text) 69%, transparent); }
 .section + .section { margin-top: 42px; }
 .read { max-width: 900px; margin-inline: auto; }
@@ -1291,9 +1295,10 @@ mark.overused { padding: 0 2px; border-radius: 3px; background: color-mix(in srg
 .playing > .link { justify-self: start; }
 
 .intro + .shelf { margin-top: 44px; }
-.shelf-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.shelf-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+/* the divider line runs right up to the arrows */
+.shelf-head > div { flex: 1; min-width: 0; }
 .shelf-head .h { margin: 0; text-align: left; }
-.shelf-head .h .heading-blossom:first-child { margin-left: 0; }
 .shelf-head .sub { margin: 2px 0 0; text-align: left; }
 .shelf-nav { display: flex; align-items: center; gap: 8px; }
 .shelf-more { margin-top: 22px; }
