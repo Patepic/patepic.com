@@ -6,7 +6,7 @@ import { Flag } from "lucide-react";
 import { useReviews } from "../hooks/useReviews";
 import { useYearInGamingData } from "../components/year-in-gaming/useYearInGamingData";
 import { ReviewCard } from "../components/ReviewCard";
-import { SectionHeading, TextBox, PaperButton, PageHead } from "../components/paper";
+import { SectionHeading, TextBox, PaperButton, PageHead, Slab } from "../components/paper";
 import { YearPicker } from "../components/YearPicker";
 import { fetchYearInGaming } from "../lib/api";
 import { getTier, getTierLabel } from "../lib/tier";
@@ -148,9 +148,8 @@ function GameOfTheYear({ data }) {
         {final ? "Game of the Year" : "Game of the Year so far"}
       </SectionHeading>
       <div className="goty flipin d4">
-        <div className="goty-card"><ReviewCard review={goty} size="lg" /></div>
+        <Slab className="goty-card" title={final ? `Game of the Year ${data.year}` : `Leading ${data.year} so far`} sub={goty.title} grade={goty.rating}><ReviewCard review={goty} size="lg" /></Slab>
         <div className="min-w-0">
-          <span className="crown">★ {final ? `Game of the Year ${data.year}` : `Leading ${data.year} so far`}</span>
           <h3>{goty.title}</h3>
           <dl className="goty-facts">
             {facts.map((f) => <div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}

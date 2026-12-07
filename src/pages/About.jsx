@@ -7,7 +7,7 @@ import { CardBack, LoadingCard, ReviewCard, VCardFace } from "../components/Revi
 import { ELEMENTS, PROFILE_ELEMENT, ElementBadge } from "../lib/elements";
 import { useReviews } from "../hooks/useReviews";
 import { getTier } from "../lib/tier";
-import { PageHead } from "../components/paper";
+import { PageHead, Slab } from "../components/paper";
 import { WATCH_LINKS } from "../components/WatchLinks";
 import { usePageTitle } from "../hooks/usePageTitle";
 
@@ -51,32 +51,34 @@ function ProfileCard() {
   const toggle = () => setFlipped((f) => !f);
   const shared = { element: PROFILE_ELEMENT, score: "★", title: creator.name, year: new Date().getFullYear(), footer: <PrideFlags />, plate: "Creator", pills: ["Unit: Wild Card", "Handlers"] };
   return (
-    <div className="pc-wrap vcard creator-card profile-card">
-      <div
-        className={`creator-flipper${flipped ? " is-flipped" : ""}`}
-        role="button"
-        tabIndex={0}
-        aria-pressed={flipped}
-        aria-label={flipped ? `Turn ${creator.name}'s profile card face down` : `Turn over ${creator.name}'s profile card`}
-        onClick={toggle}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            toggle();
-          }
-        }}
-      >
-        <div className="vcard-face creator-side" aria-hidden={flipped}>
-          <CardBack name={creator.name} sub="Profile card" tap="Click to turn over" />
-        </div>
-        <div className="vcard-face creator-side creator-back" aria-hidden={!flipped}>
-          <VCardFace {...shared} plain stats="Profile" body={`"That's ${creator.name}! They finish every game before they judge it. Pretty fair, huh?"`} />
-          <dl className="profile-list">
-            {PROFILE.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-          </dl>
+    <Slab title={creator.name} sub="Profile card" grade="★">
+      <div className="pc-wrap vcard creator-card profile-card">
+        <div
+          className={`creator-flipper${flipped ? " is-flipped" : ""}`}
+          role="button"
+          tabIndex={0}
+          aria-pressed={flipped}
+          aria-label={flipped ? `Turn ${creator.name}'s profile card face down` : `Turn over ${creator.name}'s profile card`}
+          onClick={toggle}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              toggle();
+            }
+          }}
+        >
+          <div className="vcard-face creator-side" aria-hidden={flipped}>
+            <CardBack name={creator.name} sub="Profile card" tap="Click to turn over" />
+          </div>
+          <div className="vcard-face creator-side creator-back" aria-hidden={!flipped}>
+            <VCardFace {...shared} plain stats="Profile" body={`"That's ${creator.name}! They finish every game before they judge it. Pretty fair, huh?"`} />
+            <dl className="profile-list">
+              {PROFILE.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+            </dl>
+          </div>
         </div>
       </div>
-    </div>
+    </Slab>
   );
 }
 

@@ -14,6 +14,17 @@ export const SectionHeading = ({ children, sub, as: Tag = "h2" }) => (
   </>
 );
 
+/** A graded card case: a clear rigid holder with a label strip, for the cards that matter most. */
+export const Slab = ({ title, sub, grade, className = "", children }) => (
+  <div className={`slab ${className}`}>
+    <div className="slab-label">
+      <span className="min-w-0"><b>{title}</b>{sub && <small>{sub}</small>}</span>
+      {grade != null && <strong className="slab-grade logo-type">{grade}</strong>}
+    </div>
+    <div className="slab-well">{children}</div>
+  </div>
+);
+
 export const PageHead = ({ title, children, centered = false }) => (
   <header className={`pagehead flipin d2${centered ? " is-centered" : ""}`}>
     <h1 className="h page-title logo-type">{title}</h1>
