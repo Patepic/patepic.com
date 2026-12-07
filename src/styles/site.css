@@ -827,21 +827,23 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
 .ph { margin: 0 0 8px; font-size: var(--fs-xl); color: var(--title); }
 
 /* ---------- Contact ---------- */
-.contact { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; align-items: start; margin-top: 30px; }
+/* the form and the side panels stretch to the same height */
+.contact { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; margin-top: 30px; }
 
-.letter { position: relative; padding: 20px 22px 18px; border: 3px solid var(--ink); border-radius: var(--r-md); box-shadow: var(--shadow-soft); background: repeating-linear-gradient(#ffffff 0 31px, color-mix(in srgb, var(--jade-light) 35%, var(--white)) 31px 32px); }
-.letter-stamp { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 58px; height: 68px; border: 3px dashed var(--jade); border-radius: var(--r-sm); background: #fff; rotate: 6deg; }
-.letter-stamp svg { width: 36px; }
+.letter { display: flex; flex-direction: column; padding: 20px 22px 18px; border: 3px solid var(--ink); border-radius: var(--r-md); background: var(--paper); box-shadow: var(--shadow-soft); }
 .letter-title { margin: 0 0 10px; font-size: var(--fs-2xl); color: var(--title); }
 .letter label { display: block; margin-top: 12px; }
 .letter label > span { display: flex; justify-content: space-between; font-size: var(--fs-xs); font-weight: 900; color: var(--text-muted); }
 .letter label em { font-style: normal; letter-spacing: 0; }
 .letter label em.is-over { color: var(--jade); }
-.letter-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-right: 70px; }
+.letter-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .in { display: block; width: 100%; margin-top: 6px; padding: 10px 12px; border: 3px solid var(--ink); border-radius: var(--r-md); background: #fff; color: var(--text); font: 700 var(--fs-sm) var(--font-sans); }
 .in::placeholder { color: color-mix(in srgb, var(--text) 55%, transparent); }
 .in:focus { outline: 3px solid var(--jade); outline-offset: 2px; }
 textarea.in { resize: vertical; min-height: 120px; }
+/* the message box takes whatever height the form has to spare */
+.letter label.letter-message { display: flex; flex-direction: column; flex: 1; }
+.letter-message textarea { flex: 1; }
 .field-error { display: block; margin-top: 4px; font-weight: 800; font-size: var(--fs-xs); color: var(--jade); }
 .letter-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
 .letter-foot small { font-weight: 700; color: color-mix(in srgb, var(--text) 63%, transparent); }
@@ -855,7 +857,8 @@ textarea.in { resize: vertical; min-height: 120px; }
 .sent .h { margin-top: 18px; }
 .sent-box { max-width: 420px; margin: 16px auto 0; text-align: left; }
 
-.contact-side { display: grid; gap: 16px; }
+/* the last panel grows, so the column ends level with the form */
+.contact-side { display: grid; grid-template-rows: auto 1fr; gap: 16px; }
 .direct { margin: 0; }
 .direct div { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 10px; padding: 7px 0; border-top: 2px dashed color-mix(in srgb, var(--ink) 13%, transparent); font-size: var(--fs-sm); }
 .direct dt { padding-top: 2px; font-size: var(--fs-xs); font-weight: 900; color: var(--text-muted); }
@@ -866,7 +869,7 @@ textarea.in { resize: vertical; min-height: 120px; }
 .faq dd { margin: 2px 0 0; font-size: var(--fs-sm); font-weight: 600; line-height: 1.5; }
 
 @media (max-width: 899px) { .contact { grid-template-columns: 1fr; } }
-@media (max-width: 639px) { .letter-row { grid-template-columns: 1fr; margin-right: 0; } .letter-title { margin-right: 70px; } }
+@media (max-width: 639px) { .letter-row { grid-template-columns: 1fr; } }
 
 /* ---------- Guidelines ---------- */
 

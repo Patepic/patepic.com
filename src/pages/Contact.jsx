@@ -80,8 +80,7 @@ export default function Contact() {
           </div>
         ) : (
           <form onSubmit={submit} noValidate className="letter flipin d4">
-            <span className="letter-stamp" aria-hidden="true"><Blossom className="text-pink" stroke="var(--ink)" strokeWidth={10} /></span>
-            <h2 className="letter-title logo-type">Send a message</h2>
+            <h2 className="letter-title logo-type">Send a Message</h2>
             <div className="letter-row">
               <label>
                 <span>Name</span>
@@ -99,7 +98,7 @@ export default function Contact() {
               <input className="in" maxLength={200} value={form.subject} onChange={(e) => update("subject", e.target.value)} placeholder="Sponsorship, review request, collaboration…" />
               {error("subject")}
             </label>
-            <label>
+            <label className="letter-message">
               <span>Message <em className={charsOver ? "is-over" : undefined}>{form.message.length} / {MAX_MESSAGE}</em></span>
               <textarea className="in" rows={6} value={form.message} onChange={(e) => update("message", e.target.value)} placeholder="Your message" />
               {error("message")}
@@ -120,7 +119,7 @@ export default function Contact() {
             </dl>
           </div>
           <div className="about-panel flipin d6">
-            <h2 className="ph logo-type">Good to know</h2>
+            <h2 className="ph logo-type">Good to Know</h2>
             <dl className="faq">
               {FAQ.map(([q, a]) => <div key={q}><dt>{q}</dt><dd>{a}</dd></div>)}
             </dl>
