@@ -18,6 +18,7 @@ const NAV = [
   { to: "/contact", label: "Contact" },
   { to: "/guidelines", label: "Guidelines" },
 ];
+const TABS = ["/reviews", "/tier-list", "/awards", "/year-in-gaming", "/about"];
 
 // blossoms resting on the banner's wavy edge and on the footer's: [left, how far down the
 // banner's wave, size, colour]; the wave repeats every quarter of the width, so the spots line up with its dips and
@@ -46,8 +47,9 @@ export const Banner = () => {
           {creator.name.toUpperCase()}
           <small>Reviewer · Streamer · VTuber</small>
         </Link>
+        {/* the binder's index tabs: the logo goes home, and Contact and Guidelines live in the footer and the phone menu */}
         <nav className="topnav" aria-label="Main">
-          {NAV.map((item) => (
+          {NAV.filter((item) => TABS.includes(item.to)).map((item) => (
             <NavLink key={item.to} to={item.to} end={item.to === "/"} className={navClass("topnav-link")}>{item.label}</NavLink>
           ))}
         </nav>

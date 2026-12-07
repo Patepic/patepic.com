@@ -13,7 +13,6 @@
   font-display: swap;
 }
 
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -21,6 +20,8 @@
 :root {
   --mint: #91dcc2; 
   --pink: #f3a8d3; 
+  /* the one sharp accent: the main call to action, the open tab, the live button */
+  --accent: #f58bbd;
   --mint-pale: #e4fff4; 
   --warm-white: #fff8eb; 
   --jade: #326b60; 
