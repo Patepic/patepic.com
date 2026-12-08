@@ -470,6 +470,11 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
 .card-grid { display: grid; gap: 30px 24px; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
 @media (max-width: 639px) { .card-grid { grid-template-columns: minmax(0, 300px); justify-content: center; } }
 
+/* a page of the binder: nine pockets on a sheet, each card sitting in a recessed slot; nothing covers the card */
+.binder-page { padding: 22px; border: 3px solid var(--ink); border-radius: var(--r-lg); background: color-mix(in srgb, var(--mint-pale) 70%, var(--page)); box-shadow: var(--shadow-soft); gap: 22px; }
+.pocket { padding: 10px; border-radius: 16px; background: color-mix(in srgb, var(--ink) 7%, transparent); box-shadow: inset 0 2px 6px color-mix(in srgb, var(--ink) 18%, transparent); }
+@media (max-width: 639px) { .binder-page { padding: 12px; gap: 14px; } .pocket { padding: 6px; } }
+.pager-label { flex-basis: 100%; text-align: center; font-weight: 800; font-size: var(--fs-sm); color: var(--text-muted); }
 .pager { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 34px; }
 .pg { display: grid; place-items: center; min-width: 40px; height: 40px; padding: 0 8px; border: 3px solid var(--ink); border-radius: var(--r-md); background: #fff; color: var(--text); font-weight: 900; box-shadow: var(--shadow-sm); transition: translate 0.2s, scale 0.12s ease-out; }
 @media (hover: hover) { .pg:hover:not(:disabled) { translate: 0 -2px; } }

@@ -134,7 +134,8 @@ export default function Reviews() {
     const value = typeof next === "function" ? next(page) : next;
     setParam({ page: value > 1 ? String(value) : "" });
   };
-  const PAGE_SIZE = 12;
+  // a binder page holds nine cards, three by three
+  const PAGE_SIZE = 9;
 
   const PLATFORMS = useMemo(() => [...new Set(allReviews.map((r) => r.platform).filter(Boolean))].sort(), [allReviews]);
   const pickedPlatforms = useMemo(() => PLATFORMS.filter((p) => platformParam.split(",").includes(p)), [PLATFORMS, platformParam]);
@@ -277,8 +278,8 @@ export default function Reviews() {
       </div>
 
       {loading ? (
-        <div className="card-grid" aria-label="Loading reviews">
-          {Array.from({ length: 8 }, (_, i) => <LoadingCard key={i} />)}
+        <div className="card-grid binder-page" aria-label="Loading reviews">
+          {Array.from({ length: 9 }, (_, i) => <div key={i} className="pocket"><LoadingCard /></div>)}
         </div>
       ) : loadFailed ? (
         <TextBox className="intro">I couldn't load the reviews just now. Try refreshing in a moment.</TextBox>
@@ -288,14 +289,15 @@ export default function Reviews() {
         </TextBox>
       ) : (
         <>
-          <div className="card-grid">
+          <div className="card-grid binder-page">
             {paginated.map((r, i) => (
-              <div key={r.slug} className={`flipin d${(i % 6) + 1}`}><ReviewCard review={r} /></div>
+              <div key={r.slug} className={`pocket flipin d${(i % 6) + 1}`}><ReviewCard review={r} /></div>
             ))}
           </div>
 
           {totalPages > 1 && (
             <nav className="pager" aria-label="Pages">
+              <span className="pager-label">Page {page} of {totalPages}</span>
               <button type="button" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1} className="pg is-arrow" aria-label="Previous page">◀</button>
               {Array.from({ length: totalPages }, (_, i) => i + 1).filter((p) => p === 1 || p === totalPages || Math.abs(p - page) <= 1)
                 .reduce((acc, p, idx, arr) => { if (idx > 0 && p - arr[idx - 1] > 1) acc.push("…"); acc.push(p); return acc; }, [])
