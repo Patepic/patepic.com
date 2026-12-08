@@ -1,11 +1,12 @@
 import { startTransition, useEffect, useState } from "react";
 import { fetchReviews } from "../lib/api";
+import { withCollectorNumbers } from "../lib/year";
 
 // one request per visit: every page shares the same list instead of fetching it again on each navigation
 let cached = null;
 const loadReviews = () => {
   cached ??= fetchReviews()
-    .then((data) => (Array.isArray(data) ? data : (data?.items ?? data?.reviews ?? [])))
+    .then((data) => withCollectorNumbers(Array.isArray(data) ? data : (data?.items ?? data?.reviews ?? [])))
     .catch((e) => {
       cached = null;
       throw e;

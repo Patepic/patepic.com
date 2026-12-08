@@ -9,7 +9,7 @@ import { getElement, ElementBadge } from "../lib/elements";
 import { ReviewCard } from "../components/ReviewCard";
 import { heroArt, igdbImage } from "../lib/igdb";
 import { awardBadge } from "../lib/awards";
-import { byReviewDate } from "../lib/year";
+import { byReviewDate, withCollectorNumbers } from "../lib/year";
 import { CONTENT_TYPES } from "../lib/contentType";
 import { ACQUIRED, DISCLOSURES } from "../lib/acquired";
 import { FitArt, SectionHeading } from "../components/paper";
@@ -86,7 +86,7 @@ export default function ReviewDetail() {
       }
       // the review shows as soon as it's here; the next and previous links and the picks below fill in after
       setLoaded(fetched);
-      const all = await fetchReviews();
+      const all = withCollectorNumbers(await fetchReviews());
       if (!live) return;
       const byDate = [...all].sort(byReviewDate);
       const at = byDate.findIndex((r) => r.slug === fetched.slug);

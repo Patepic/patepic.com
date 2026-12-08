@@ -48,3 +48,9 @@ const reviewTime = (review) => {
 
 /** Oldest first by review date; reviews from the same day keep the order they were created in. */
 export const byReviewDate = (a, b) => reviewTime(a) - reviewTime(b) || new Date(a.created_at || 0) - new Date(b.created_at || 0);
+
+/** Each review with its collector number, like a card in a numbered set: 1 for the first one I reviewed, counting up. */
+export function withCollectorNumbers(reviews) {
+  const order = new Map([...reviews].sort(byReviewDate).map((r, i) => [r.slug, i + 1]));
+  return reviews.map((r) => ({ ...r, number: order.get(r.slug) }));
+}

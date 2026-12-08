@@ -92,7 +92,7 @@ const ART_Y = 81;
  * art filling the card; the score shows in a circle, or a diamond when `diamond` is set. `coverTop` keeps the top of tall art in view.
  * `plain` swaps the element-coloured body for silver, for cards that are mostly text.
  */
-export function VCardFace({ element: el, score, diamond = false, full = false, holoFrame = false, plain = false, title, cover, coverTop = false, stats = "", body, pills, year, plate, rarity, footer }) {
+export function VCardFace({ element: el, score, diamond = false, full = false, holoFrame = false, plain = false, title, cover, coverTop = false, stats = "", body, pills, year, number, plate, rarity, footer }) {
   const uid = useId().replace(/:/g, "");
   const titleRef = useRef(null);
   useFitTitle(titleRef, title);
@@ -196,7 +196,7 @@ export function VCardFace({ element: el, score, diamond = false, full = false, h
           <text x="289.5" y={rowY + rowH / 2} textAnchor="middle" dominantBaseline="central" fontFamily="Zen Maru Gothic" fontWeight="800" fontSize="20" fill={pillText} {...overArt}>{pills[0]}</text>
           <text x="462.5" y={rowY + rowH / 2} textAnchor="middle" dominantBaseline="central" fontFamily="Zen Maru Gothic" fontWeight="800" fontSize="20" fill={pillText} {...overArt}>{pills[1]}</text>
 
-          {year && <text x="37" y="791" dominantBaseline="central" fontFamily="Zen Maru Gothic" fontWeight="700" fontSize="15" fill={full ? "#fff" : el.ink} {...overArt}>©{year}, Patepic</text>}
+          {year && <text x="37" y="791" dominantBaseline="central" fontFamily="Zen Maru Gothic" fontWeight="700" fontSize="15" fill={full ? "#fff" : el.ink} {...overArt}>{number ? `No. ${String(number).padStart(3, "0")} · ` : ""}©{year}, Patepic</text>}
           <text x={543 - markWidth - 5} y="791" textAnchor="end" dominantBaseline="central" fontFamily="Zen Maru Gothic" fontWeight="800" fontSize="15" fill={full ? "#fff" : el.ink} {...overArt}>{plate}</text>
           <g fill={rarity?.gold ? "#ffd34d" : full ? "#fff" : el.ink} stroke={rarity?.gold || full ? INK : "none"} strokeWidth="1.2" strokeLinejoin="round">
             {Array.from({ length: markCount }, (_, i) => {
@@ -325,6 +325,7 @@ export function ReviewCard({ review, size = "sm" }) {
           pills={[`Pros: ${pros > 0 ? `+${pros}` : 0}`, `Cons: ${cons > 0 ? `−${cons}` : 0}`]}
           holoFrame={tier === "★"}
           year={year}
+          number={review.number}
           plate={tier === "★" ? "Favorite" : `${tier} · ${getTierLabel(tier)}`}
           rarity={getRarity(review.rating, tier)}
         />
