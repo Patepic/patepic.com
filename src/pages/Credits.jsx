@@ -39,7 +39,7 @@ export default function Credits() {
           <span className="credit-who"><CreditName name="IGDB.com" url="https://www.igdb.com/" /></span>
           <span className="credit-dots" aria-hidden="true" />
           <div className="credit-what">
-            Box art, artworks and screenshots on the review cards and pages. The art belongs to each game's publisher.
+            Box art, artworks and screenshots on the album sleeves and review pages. The art belongs to each game's publisher.
           </div>
         </div>
       </div>
