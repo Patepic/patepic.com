@@ -6,11 +6,11 @@ import { TextBox, PageHead, SectionHeading } from "../components/paper";
 import { YearPicker } from "../components/YearPicker";
 import { TIERS, getTier, getTierColor, compareReviewsByRank } from "../lib/tier";
 import { awardBadge, normalizeAwards } from "../lib/awards";
-import { CURRENT_YEAR, buildYearRange, defaultAwardsYear, getYearFromDate } from "../lib/year";
+import { CURRENT_YEAR, awardsReleaseDate, buildYearRange, defaultAwardsYear, getYearFromDate } from "../lib/year";
 import { AwardsCountdown } from "../components/AwardsCountdown";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { AwardSkeleton } from "../components/ui/skeleton";
-import { ReviewCard } from "../components/ReviewCard";
+import { ReviewCard, LoadingCard } from "../components/ReviewCard";
 
 // before the awards are out, every game of the year from this tier up shows, so the list grows with the year
 const TOP_TIER_CUTOFF = "A";
@@ -61,9 +61,17 @@ export default function Awards() {
       {error ? (
         <TextBox className="intro mt-8">I couldn't load the awards just now. Try refreshing in a moment.</TextBox>
       ) : loading ? (
-        <div className="award-grid" aria-label="Loading awards">
-          {Array.from({ length: 2 }, (_, i) => <AwardSkeleton key={i} />)}
-        </div>
+        // before the year's awards are out the page shows the top of the year as albums, so the loader does too
+        new Date() < awardsReleaseDate(year) ? (
+          <section className="section mt-10 skel-wait" aria-label="Loading the top of the year">
+            <div className="podium">{[1, 2, 3].map((rank) => <div key={rank} className={`ranked rank-${rank}`}><LoadingCard /></div>)}</div>
+            <div className="ranked-grid">{[4, 5, 6].map((rank) => <div key={rank} className="ranked"><LoadingCard /></div>)}</div>
+          </section>
+        ) : (
+          <div className="award-grid" aria-label="Loading awards">
+            {Array.from({ length: 2 }, (_, i) => <AwardSkeleton key={i} />)}
+          </div>
+        )
       ) : games.length === 0 ? (
         <>
           <TextBox className="intro mt-10">I hand out awards once the year's reviews are in.</TextBox>
