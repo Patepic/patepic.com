@@ -4,7 +4,7 @@ import { useReviews } from "../hooks/useReviews";
 import { useNowPlaying } from "../hooks/useNowPlaying";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { creator } from "../data/creator";
-import { SectionHeading, TextBox, PaperButton, SocialStickers } from "../components/paper";
+import { SectionHeading, TextBox, PaperButton, SocialStickers, EdgeBlossoms } from "../components/paper";
 import { PlayingSkeleton, ShowcaseSkeleton } from "../components/ui/skeleton";
 import { AwardsCountdown } from "../components/AwardsCountdown";
 import { Showcase } from "../components/Showcase";
@@ -113,13 +113,14 @@ export default function Home() {
 
   return (
     <div className="home">
-      <section className="band">
+      {/* the hero is the page's dark top block, joined to the banner like the other pages' titles */}
+      <section className="band pagehead is-hero">
       <div className="band-inner landing">
         <div className="landing-text">
           <h1 className="landing-title logo-type">Hi, I'm {creator.name}!</h1>
           <p className="landing-sub flipin d2">Every game, finished and graded.</p>
           <p className="landing-pitch flipin d3">
-            I play every game start to finish, and only then does it get a score and a tier. Every review becomes a card in
+            I play every game start to finish, and only then does it get a score and a tier. Every review becomes an album in
             my collection.
           </p>
           <div className="landing-actions flipin d4">
@@ -148,8 +149,9 @@ export default function Home() {
           : <PlayingCard playing={playing} schedule={homeExtras.schedule} />}
       </div>
       </section>
+      <EdgeBlossoms />
 
-      <section className="band is-deep">
+      <section className="band">
         {/* the entrance is on the frame around it, so it plays once and the real banner just takes the stand-in's place */}
         <div className="band-inner flipin d2">
           {loading ? <ShowcaseSkeleton /> : <Showcase slides={slides} />}
@@ -169,7 +171,7 @@ export default function Home() {
             </section>
           ) : (
             <>
-              <CardRow title="Latest Reviews" sub="The newest cards in my collection" reviews={latest} loading={loading} to="/reviews" />
+              <CardRow title="Latest Reviews" sub="The newest albums in my collection" reviews={latest} loading={loading} to="/reviews" />
               <CardRow title="Top Rated" sub="The top of the tier list" reviews={topRated} loading={loading} to="/tier-list" />
             </>
           )}
