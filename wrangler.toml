@@ -15,6 +15,8 @@ run_worker_first = ["/reviews/*", "/sitemap.xml", "/admin", "/admin/*", "/api/*"
 binding = "SNAPSHOT"
 id = "6fa5748db37f45e7b3b1669dca26bdc0"
 
-# a daily refresh of that copy, which also keeps the database from pausing
+# a daily refresh of that copy, which also keeps the database from pausing; and one just after 10am EST on December's
+# Saturdays, so on the second one the year's writing goes up the moment the awards do (a schedule can't say "second
+# Saturday" on its own, so it runs on all four or five)
 [triggers]
-crons = ["0 9 * * *"]
+crons = ["0 9 * * *", "1 15 * 12 6"]

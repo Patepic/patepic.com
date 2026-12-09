@@ -12,14 +12,14 @@ const TWITCH_HANDLE = "Patepic";
 // a refresh renders at most this many share images, to stay inside a worker's subrequest limit; the rest are made when first shared
 const OG_PER_REFRESH = 15;
 // bump when the share image's design changes, so every saved one is made again
-const OG_DESIGN = 2;
+const OG_DESIGN = 3;
 const shareVersion = (review) => `${OG_DESIGN}:${review.updated_at || ""}`;
 
 const STATIC_PAGES = ["/", "/reviews", "/tier-list", "/awards", "/year-in-gaming", "/guidelines", "/about", "/contact"];
 
 // each page's own title and description, so search engines and link previews don't see every page as the home page
 const PAGE_META = {
-  "/reviews": ["Reviews", "Every game Patepic has finished, reviewed in full and collected as a card."],
+  "/reviews": ["Reviews", "Every game Patepic has finished, reviewed in full and collected as an album."],
   "/tier-list": ["Tier List", "Every game Patepic has reviewed, sorted into tiers from Favorite down to F."],
   "/awards": ["Awards", "The awards Patepic hands out each year, with a note on why each game earned its badge."],
   "/year-in-gaming": ["Year in Gaming", "Patepic's year in games: game of the year, the runners-up and the year in numbers."],
