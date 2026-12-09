@@ -1,4 +1,3 @@
-import logging
 import re
 import unicodedata
 from datetime import datetime, timezone
@@ -8,7 +7,6 @@ import httpx
 
 from twitch import TWITCH_CLIENT_ID, _get_app_token
 
-logger = logging.getLogger(__name__)
 
 IGDB_URL = "https://api.igdb.com/v4"
 

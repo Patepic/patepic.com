@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Check, ChevronDown, Search, X } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
-import { TextBox, PaperButton, PageHead } from "../components/paper";
+import { TextBox, PageHead } from "../components/paper";
 import { LoadingCard, ReviewCard } from "../components/ReviewCard";
 import { getElement, ElementBadge } from "../lib/elements";
 import { PlatformIcon } from "../components/PlatformIcon";

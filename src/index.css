@@ -118,7 +118,7 @@ h1, h2, h3, h4, h5, h6 { font-family: var(--font-sans); font-weight: 900; }
 
 strong, b { font-weight: 700; color: var(--tier-ink); }
 .pc-wrap {
-  position: relative; height: 100%; perspective: 700px; container-type: inline-size; --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 50%;
+  position: relative; height: 100%; container-type: inline-size;
 }
 .pc-wrap[data-tier] { height: auto; }
 .pc-platform { display: block; width: 1.4em; height: 1.4em; }

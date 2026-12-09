@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { NO_FLAWS, getTier, getTierLabel } from "../lib/tier";
 import { ElementBadge, getElement } from "../lib/elements";

@@ -4,7 +4,7 @@ import { useReviews } from "../hooks/useReviews";
 import { useNowPlaying } from "../hooks/useNowPlaying";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { creator } from "../data/creator";
-import { SectionHeading, TextBox, PaperButton, SocialStickers, EdgeBlossoms } from "../components/paper";
+import { TextBox, PaperButton, SocialStickers, EdgeBlossoms } from "../components/paper";
 import { PlayingSkeleton, ShowcaseSkeleton } from "../components/ui/skeleton";
 import { AwardsCountdown } from "../components/AwardsCountdown";
 import { Showcase } from "../components/Showcase";
