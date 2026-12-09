@@ -134,7 +134,7 @@ export default function Reviews() {
     const value = typeof next === "function" ? next(page) : next;
     setParam({ page: value > 1 ? String(value) : "" });
   };
-  // a binder page holds nine cards, three by three
+  // a page holds nine cards, three by three
   const PAGE_SIZE = 9;
 
   const PLATFORMS = useMemo(() => [...new Set(allReviews.map((r) => r.platform).filter(Boolean))].sort(), [allReviews]);
@@ -197,14 +197,14 @@ export default function Reviews() {
       {/* while loading, the panel already shows with blank counts, so the page below doesn't drop when it fills in */}
       {(loading || allReviews.length > 0) && (
         <section className="collection flipin d3" aria-label="My collection">
-          <p className="collection-total"><b className="logo-type">{loading ? "–" : allReviews.length}</b> cards in my collection</p>
+          <p className="collection-total"><b className="logo-type">{loading ? "–" : allReviews.length}</b> albums in my collection</p>
           <div className="collection-els">
             {collection.map(({ tier, count }) => {
               const element = getElement(tier);
               const on = tierFiltered && selectedTiers.includes(tier);
               return (
                 <button key={tier} type="button" onClick={() => toggleTier(tier)} aria-pressed={on} disabled={loading}
-                  title={`${count} ${element.name} ${count === 1 ? "card" : "cards"} (${getTierLabel(tier)})`}
+                  title={`${count} ${element.name} ${count === 1 ? "album" : "albums"} (${getTierLabel(tier)})`}
                   className={`collection-el${on ? " is-on" : ""}${count === 0 && !loading ? " is-empty" : ""}`}>
                   <ElementBadge element={element} />
                   <b>{loading ? "–" : count}</b>
@@ -278,8 +278,8 @@ export default function Reviews() {
       </div>
 
       {loading ? (
-        <div className="card-grid binder-page" aria-label="Loading reviews">
-          {Array.from({ length: 9 }, (_, i) => <div key={i} className="pocket"><LoadingCard /></div>)}
+        <div className="card-grid" aria-label="Loading reviews">
+          {Array.from({ length: 9 }, (_, i) => <LoadingCard key={i} />)}
         </div>
       ) : loadFailed ? (
         <TextBox className="intro">I couldn't load the reviews just now. Try refreshing in a moment.</TextBox>
@@ -289,9 +289,9 @@ export default function Reviews() {
         </TextBox>
       ) : (
         <>
-          <div className="card-grid binder-page">
+          <div className="card-grid">
             {paginated.map((r, i) => (
-              <div key={r.slug} className={`pocket flipin d${(i % 6) + 1}`}><ReviewCard review={r} /></div>
+              <div key={r.slug} className={`flipin d${(i % 6) + 1}`}><ReviewCard review={r} /></div>
             ))}
           </div>
 
