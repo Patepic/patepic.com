@@ -3,7 +3,7 @@ import { Code2, Gamepad2, PenLine, Trophy } from "lucide-react";
 import { creator } from "../data/creator";
 import { PrideFlags } from "../components/PrideFlags";
 import { ELEMENTS, EMBLEM, ElementBadge } from "../lib/elements";
-import { PaperButton } from "../components/paper";
+import { PaperButton, PageHead, SectionHeading } from "../components/paper";
 import { WATCH_LINKS } from "../components/WatchLinks";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { useReviews } from "../hooks/useReviews";
@@ -12,7 +12,7 @@ const PROFILE = [
   { label: "Birthday", value: "October 24" },
   { label: "Height", value: "169 cm" },
   { label: "Based in", value: "Eastern United States" },
-  { label: "Oshi mark", value: "🎴🌸🐶" },
+  { label: "Oshi mark", value: "🖤🌸🐶" },
   { label: "Gender", value: <><PrideFlags only={["Nonbinary"]} />Nonbinary</> },
   { label: "Pronouns", value: "They/Them" },
   { label: "Orientation", value: <><PrideFlags only={["Bisexual", "Pansexual"]} />Bisexual, Pansexual</> },
@@ -54,8 +54,9 @@ export default function About() {
   // a VTuber-style profile: my details beside the intro and a likes and dislikes ledger,
   // then hobbies and where to watch side by side
   return (
+    <>
+    <PageHead title="About" />
     <article className="about-doc flipin d2">
-      <h1 className="about-bar">About</h1>
       <div className="about-top">
         <div className="about-figure"><ProfilePanel /></div>
         <div className="about-profile">
@@ -72,7 +73,7 @@ export default function About() {
               exactly as they are.
             </p>
           </div>
-          <h2 className="about-tag">Likes and Dislikes</h2>
+          <SectionHeading>Likes and Dislikes</SectionHeading>
           {/* the same pros and cons ledger the reviews use, so I get reviewed too */}
           <section className="ledger" aria-label="Likes and Dislikes">
             <div className="is-pro">
@@ -89,7 +90,7 @@ export default function About() {
 
       <div className="about-cols">
         <section>
-          <h2 className="about-tag">Hobbies</h2>
+          <SectionHeading>Hobbies</SectionHeading>
           <ul className="hobby-tiles">
             {HOBBIES.map(({ Icon, title, desc, element }) => (
               <li key={title}>
@@ -100,7 +101,7 @@ export default function About() {
           </ul>
         </section>
         <section>
-          <h2 className="about-tag">Where to Watch</h2>
+          <SectionHeading>Where to Watch</SectionHeading>
           <div className="watch-cards">
             {WATCH_LINKS.map(({ href, Icon, name, handle, body }) => (
               <a key={href} href={href} target="_blank" rel="noopener noreferrer" className="soc-tile">
@@ -116,5 +117,6 @@ export default function About() {
         <PaperButton to="/reviews">Browse the reviews</PaperButton>
       </div>
     </article>
+    </>
   );
 }
