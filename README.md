@@ -30,7 +30,7 @@ Honest game reviews covering everything from indie gems to AAA blockbusters. No 
 | Backend | Python |
 | Database | MongoDB |
 | Game images | IGDB |
-| Hosting | Cloudflare Pages |
+| Hosting | Cloudflare Workers |
 | Backend Hosting | Render |
 
 ---
