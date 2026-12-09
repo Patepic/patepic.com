@@ -13,7 +13,7 @@ import logging
 import uuid
 import email.utils
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import List, Optional
 
 import resend
@@ -386,6 +386,13 @@ async def get_review(slug: str, response: Response):
 HIGHLIGHT_KEYS = ("moments", "changed", "surprises", "disappointments", "nextYear")
 
 
+def awards_release(year: int) -> datetime:
+    """10am EST (15:00 UTC) on the second Saturday of December: when the year's awards and its writing go public.
+    The same rule as awardsReleaseDate in src/lib/year.js."""
+    first = datetime(year, 12, 1, 15, tzinfo=timezone.utc)
+    return first + timedelta(days=(5 - first.weekday()) % 7 + 7)
+
+
 def check_year_in_gaming_year(year: int) -> None:
     current = datetime.now(timezone.utc).year
     if year < FIRST_AWARD_YEAR or year > current:
@@ -404,9 +411,12 @@ def year_in_gaming_view(doc: Optional[dict]) -> dict:
 @api_router.get("/year-in-gaming/{year}")
 async def get_year_in_gaming(year: int, response: Response):
     check_year_in_gaming_year(year)
-    this_year = await db.year_in_gaming.find_one({"_id": year})
-    last_year = await db.year_in_gaming.find_one({"_id": year - 1}) if year > FIRST_AWARD_YEAR else None
     response.headers["Cache-Control"] = "no-cache"
+    # the year's highlights and next year's goals stay private until its awards come out (the admin sees them all);
+    # last year's goals went public with last year's awards, so the check-in and Home's goals card always get them
+    out = datetime.now(timezone.utc) >= awards_release(year)
+    this_year = await db.year_in_gaming.find_one({"_id": year}) if out else None
+    last_year = await db.year_in_gaming.find_one({"_id": year - 1}) if year > FIRST_AWARD_YEAR else None
     return {"year": year, **year_in_gaming_view(this_year), "previousGoals": year_in_gaming_view(last_year)["goals"]}
 
 
@@ -670,6 +680,9 @@ async def update_review(slug: str, payload: ReviewUpdate, admin=Depends(require_
     await db.reviews.update_one({"slug": slug}, change)
     if new_slug != slug:
         await db.reviews.update_one({"slug": new_slug}, {"$pull": {"old_slugs": new_slug}})
+    # only one Favorite: ticking it on an edit takes it off the old one, as creating a review does
+    if updates.get("isFeatured"):
+        await clear_other_featured(new_slug)
 
     return await db.reviews.find_one({"slug": new_slug}, {"_id": 0})
 
