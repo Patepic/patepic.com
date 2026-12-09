@@ -645,7 +645,8 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
 .badges { display: grid; gap: 12px; margin: 12px 0 0; padding: 0; list-style: none; }
 .badge-row { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; }
 .badge-row h3 { margin: 0; font-size: var(--fs-md); font-weight: 900; }
-.badge-row p { margin: 2px 0 0; font-size: var(--fs-sm); font-weight: 600; line-height: 1.5; color: color-mix(in srgb, var(--text) 85%, transparent); }
+.badge-row p { font-size: var(--fs-sm); font-weight: 600; line-height: 1.5; color: color-mix(in srgb, var(--text) 85%, transparent); }
+.badge-row .md { margin-top: 2px; }
 
 .badge {
   display: grid;

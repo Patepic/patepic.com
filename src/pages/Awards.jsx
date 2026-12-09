@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { useReviews } from "../hooks/useReviews";
 import { cardArt } from "../lib/igdb";
 import { TextBox, PageHead, SectionHeading } from "../components/paper";
@@ -127,7 +129,7 @@ function AwardPanel({ game, delay }) {
               <span className="badge" style={{ "--b": color }} aria-hidden="true"><Icon /></span>
               <div>
                 <h3>{award.name}</h3>
-                {award.explanation && <p>{award.explanation}</p>}
+                {award.explanation && <div className="md"><ReactMarkdown remarkPlugins={[remarkGfm]}>{award.explanation}</ReactMarkdown></div>}
               </div>
             </li>
           );
