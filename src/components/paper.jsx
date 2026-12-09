@@ -14,22 +14,27 @@ export const SectionHeading = ({ children, sub, as: Tag = "h2" }) => (
   </>
 );
 
-/** A graded card case: a clear rigid holder with a label strip, for the cards that matter most. */
-export const Slab = ({ title, sub, grade, className = "", children }) => (
-  <div className={`slab ${className}`}>
-    <div className="slab-label">
-      <span className="min-w-0"><b>{title}</b>{sub && <small>{sub}</small>}</span>
-      {grade != null && <strong className="slab-grade logo-type">{grade}</strong>}
-    </div>
-    <div className="slab-well">{children}</div>
+// blossoms resting on the wave that ends the top dark block, and on the footer's: [left, how far below the block's
+// bottom, size, colour]; the wave repeats every quarter of the width, so the spots line up with its dips and crests at
+// any width, and the footer's wave is the same one flipped
+const EDGE_BLOSSOMS = [["6.4%", 18, 30, "#f3a8d3"], ["18.5%", 11, 20, "#91dcc2"], ["81.4%", 18, 30, "#91dcc2"], ["93.5%", 11, 20, "#f3a8d3"]];
+
+export const EdgeBlossoms = ({ flipped = false }) => (
+  <div className="edge-blossoms" aria-hidden="true">
+    {EDGE_BLOSSOMS.map(([left, down, size, color]) => (
+      <Blossom key={left} detailed stroke="var(--ink)" strokeWidth={10} style={{ left, top: flipped ? 1 - down : down, width: size, color }} />
+    ))}
   </div>
 );
 
-export const PageHead = ({ title, children, centered = false }) => (
-  <header className={`pagehead flipin d2${centered ? " is-centered" : ""}`}>
-    <h1 className="h page-title logo-type">{title}</h1>
-    {children && <p className="lede">{children}</p>}
-  </header>
+export const PageHead =({ title, children, centered = false }) => (
+  <>
+    <header className={`pagehead${centered ? " is-centered" : ""}`}>
+      <h1 className="h page-title logo-type">{title}</h1>
+      {children && <p className="lede">{children}</p>}
+    </header>
+    <EdgeBlossoms />
+  </>
 );
 
 export const TextBox = ({ name, children, className = "", ...props }) => (

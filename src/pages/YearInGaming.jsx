@@ -4,13 +4,13 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useReviews } from "../hooks/useReviews";
 import { useYearInGamingData } from "../components/year-in-gaming/useYearInGamingData";
-import { ReviewCard } from "../components/ReviewCard";
-import { SectionHeading, TextBox, PaperButton, Slab } from "../components/paper";
+import { ReviewCard, LoadingCard } from "../components/ReviewCard";
+import { SectionHeading, TextBox, PaperButton } from "../components/paper";
 import { fetchYearInGaming } from "../lib/api";
 import { TIERS, getTier, getTierColor, getTierLabel } from "../lib/tier";
 import { AWARDS_START_YEAR, awardsReleaseDate, buildYearRange, defaultYearInGamingYear } from "../lib/year";
 import { usePageTitle } from "../hooks/usePageTitle";
-import { YearSkeleton } from "../components/ui/skeleton";
+import { YearSkeleton, WrappedSkeleton } from "../components/ui/skeleton";
 import { goalProgress, goalStatus, goalStretch } from "../lib/goals";
 
 const HIGHLIGHTS = [
@@ -61,7 +61,7 @@ export default function YearInGaming() {
 
   return (
     <div>
-      <Wrapped year={year} years={years} data={!loading && !error && data.hasData ? data : null} />
+      <Wrapped year={year} years={years} data={!loading && !error && data.hasData ? data : null} loading={loading} />
 
       {error ? (
         <TextBox className="intro mt-10">I couldn't load the reviews just now. Try refreshing in a moment.</TextBox>
@@ -90,7 +90,7 @@ export default function YearInGaming() {
       {!loading && !error && data.hasData && (
         <div className="load-in">
           <ByTheNumbers data={data} />
-          <TheJourney data={data} />
+          <TheJourney key={data.year} data={data} />
           <MostPlayedSeries data={data} />
         </div>
       )}
@@ -124,7 +124,7 @@ export default function YearInGaming() {
 }
 
 /** The opening: the year big, a binder tab per year, and the Game of the Year in its case. */
-function Wrapped({ year, years, data }) {
+function Wrapped({ year, years, data, loading }) {
   const goty = data?.gameOfTheYear;
   // until the year's awards are out, the pick isn't final: it's just my highest-reviewed game so far
   const release = awardsReleaseDate(year);
@@ -142,6 +142,7 @@ function Wrapped({ year, years, data }) {
           ))}
         </nav>
         )}
+        {loading && <WrappedSkeleton />}
         {data && <p className="wrapped-line">{data.gamesFinished} {data.gamesFinished === 1 ? "game" : "games"}, every one played to the end.</p>}
         {goty && (
           <div className="wrapped-goty">
@@ -162,11 +163,9 @@ function Wrapped({ year, years, data }) {
           </div>
         )}
       </div>
-      {goty && (
-        <Slab className="goty-card" title={final ? `Game of the Year ${year}` : `Leading ${year} so far`} sub={goty.title} grade={goty.rating}>
-          <ReviewCard review={goty} size="lg" />
-        </Slab>
-      )}
+      {goty ? (
+        <div className="goty-card"><ReviewCard review={goty} size="lg" /></div>
+      ) : loading && <div className="goty-card"><LoadingCard /></div>}
     </section>
   );
 }
@@ -215,7 +214,7 @@ function ByTheNumbers({ data }) {
           <ol className="month-bars" aria-label="Games finished each month">
             {perMonth.map(({ name, count }) => (
               <li key={name} aria-label={`${name}: ${count}`}>
-                <b>{count || ""}</b>
+                <b>{count}</b>
                 <span className="month-track"><span style={{ height: `${(count / topMonth) * 100}%` }} /></span>
                 <small>{name}</small>
               </li>
@@ -254,23 +253,30 @@ function MostPlayedSeries({ data }) {
   );
 }
 
-/** The year month by month: pick a month, see the games I finished in it. Starts on the latest month with any. */
+/**
+ * The year month by month: pick a month, see the games I finished in it. This year starts on the current month (or the
+ * latest with games, if this month has none yet); an earlier year starts at its first month with games.
+ */
 function TheJourney({ data }) {
   const months = MONTHS.map((name, i) => {
     const entry = data.monthlyGames[`${data.year}-${String(i + 1).padStart(2, "0")}`];
     return { name, full: entry?.monthName, games: entry?.games || [] };
   });
   const latest = months.findLastIndex((m) => m.games.length);
+  const now = new Date();
+  const start = data.year === now.getFullYear()
+    ? (months[now.getMonth()].games.length ? now.getMonth() : latest)
+    : months.findIndex((m) => m.games.length);
   const [picked, setPicked] = useState(null);
-  const shown = months[picked ?? latest];
+  const shown = months[picked ?? start];
   if (latest < 0) return null;
   return (
     <section className="section yig-block">
       <SectionHeading sub="Every game in the order I finished it">The Journey</SectionHeading>
       <div className="month-picker" role="group" aria-label="Month">
         {months.map((m, i) => (
-          <button key={m.name} type="button" className="month-chip" aria-pressed={i === (picked ?? latest)} disabled={!m.games.length} onClick={() => setPicked(i)}>
-            {m.name}<small>{m.games.length || "–"}</small>
+          <button key={m.name} type="button" className="month-chip" aria-pressed={i === (picked ?? start)} disabled={!m.games.length} onClick={() => setPicked(i)}>
+            {m.name}<small>{m.games.length}</small>
           </button>
         ))}
       </div>

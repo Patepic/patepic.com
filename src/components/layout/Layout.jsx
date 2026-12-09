@@ -1,6 +1,7 @@
 import { Outlet, useLocation } from "react-router-dom";
 import { useEffect } from "react";
-import { Banner, EdgeBlossoms, PageBody, Footer, BackToTopChip } from "../shell";
+import { Banner, PageBody, Footer, BackToTopChip } from "../shell";
+import { EdgeBlossoms } from "../paper";
 import { PageErrorBoundary } from "../PageErrorBoundary";
 
 export const Layout = () => {

@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { NO_FLAWS, getRarity, getTier, getTierLabel } from "../lib/tier";
-import { Coin, EMBLEM, ElementBadge, getElement } from "../lib/elements";
+import { NO_FLAWS, getTier, getTierLabel } from "../lib/tier";
+import { ElementBadge, getElement } from "../lib/elements";
 import { getYearFromDate } from "../lib/year";
-import { creator } from "../data/creator";
 import { cardArt } from "../lib/igdb";
 import { openFromCard, preloadHero } from "../lib/cardTransition";
 
@@ -14,213 +13,40 @@ const cardYear = (review) => {
   return d && !Number.isNaN(d.getTime()) ? d.getFullYear() : null;
 };
 
-// the card is drawn in a 580 x 821 space traced from a real vCard; html overlays are placed in % of it
-const W = 580;
-const H = 821;
-const box = (x, y, w, h) => ({ left: `${(x / W) * 100}%`, top: `${(y / H) * 100}%`, width: `${(w / W) * 100}%`, height: `${(h / H) * 100}%` });
-
-const roundedRect = (x, y, w, h, r) =>
-  `M${x + r} ${y}H${x + w - r}A${r} ${r} 0 0 1 ${x + w} ${y + r}V${y + h - r}A${r} ${r} 0 0 1 ${x + w - r} ${y + h}H${x + r}A${r} ${r} 0 0 1 ${x} ${y + h - r}V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`;
-
-const Sparkle = ({ x, y, s, fill }) => (
-  <path transform={`translate(${x} ${y}) scale(${s})`} d="M0-10C.7-4.5 4.5-.7 10 0 4.5.7.7 4.5 0 10-.7 4.5-4.5.7-10 0-4.5-.7-.7-4.5 0-10z" fill={fill} />
-);
-
 /**
- * The name prints big on one line in the top-right banner, like a real card. A longer name shrinks to fit that line; one
- * too long even at the smallest size wraps to two balanced lines, and if that still overflows its letters get narrower.
+ * The card is an album sleeve: the cover art at its own shape with the record sliding out behind it (the element icon is
+ * its label), the title like a band name, the score, the summary and the details as a tracklist. 9s and 10s are gold
+ * records in a foil sleeve (`full`), S+ goes platinum (`platinum`), the favorite is a holo picture disc (`holoFrame`) and
+ * the rest of A tier is a copper record (`copper`). With no cover yet, an empty
+ * slot holds the cover's place, and `children` go in it.
  */
-const TITLE_SIZE = 18;
-const TITLE_MIN = 0.62;
-
-function useFitTitle(ref, text) {
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    const fit = () => {
-      const span = el.firstElementChild;
-      const base = (TITLE_SIZE * el.parentElement.clientWidth) / 300;
-      let size = base;
-      let squeeze = 1;
-      const apply = () => {
-        el.style.fontSize = `${size}px`;
-        span.style.width = `${el.clientWidth / squeeze}px`;
-        span.style.transform = squeeze < 1 ? `scaleX(${squeeze})` : "none";
-      };
-      span.style.whiteSpace = "nowrap";
-      span.style.width = "auto";
-      span.style.transform = "none";
-      el.style.fontSize = `${size}px`;
-      while (size > base * TITLE_MIN && span.scrollWidth > el.clientWidth) {
-        size -= base * 0.03;
-        el.style.fontSize = `${size}px`;
-      }
-      if (span.scrollWidth <= el.clientWidth) return;
-      span.style.whiteSpace = "";
-      apply();
-      const twoLines = Math.min(el.clientHeight, size * 2.1);
-      while (squeeze > 0.4 && span.offsetHeight > twoLines) {
-        squeeze -= 0.04;
-        apply();
-      }
-    };
-    fit();
-    // fonts that were still loading change the width, so it fits again once they're in
-    if (document.fonts?.status !== "loaded") document.fonts.ready.then(fit);
-    // only a change in the card's width needs a refit; the observer's first call just reports the size it already fit
-    let width = el.parentElement.clientWidth;
-    const observer = new ResizeObserver(() => {
-      const next = el.parentElement.clientWidth;
-      if (next !== width) { width = next; fit(); }
-    });
-    observer.observe(el.parentElement);
-    return () => observer.disconnect();
-  }, [ref, text]);
-}
-
-// the dark forest green the card's text and outlines are drawn in, the same as the site's --forest
-const INK = "#203b35";
-// the card's words are near-black, the same as the site's --tier-ink
-const TEXT = "#171c1a";
-const SILVER = "#e9e9eb";
-const GOLD = "#efcb76";
-
-const ART_Y = 81;
-
-/**
- * The vCard drawing itself, shared by review cards and the creator card. `full` swaps the silver frame for gold with the
- * art filling the card; the score shows in a circle, or a diamond when `diamond` is set. `coverTop` keeps the top of tall art in view.
- * `plain` swaps the element-coloured body for silver, for cards that are mostly text.
- */
-export function VCardFace({ element: el, score, diamond = false, full = false, holoFrame = false, plain = false, title, cover, coverTop = false, stats = "", body, pills, year, number, plate, rarity, footer }) {
-  const uid = useId().replace(/:/g, "");
-  const titleRef = useRef(null);
-  useFitTitle(titleRef, title);
-
-  const [c1, c2] = el.c;
-  const id = (name) => `${name}-${uid}`;
-  const url = (name) => `url(#${id(name)})`;
-  const metal = holoFrame ? url("rainbow") : full ? GOLD : SILVER;
-  const pillText = full ? "#fff" : el.ink;
-  const scoreText = String(score);
-  const mark = rarity?.symbol ?? (full ? "★" : "●");
-  const markShape = mark[0] === "★" ? "star" : mark[0] === "◆" ? "diamond" : "circle";
-  const markCount = [...mark].length;
-  const markWidth = markCount * 13;
-  const artEnd = body || full ? 596 : 666;
-  const statsDrop = artEnd - 596;
-  const fit = coverTop ? "xMidYMin slice" : "xMidYMid slice";
-  const innerEnd = 801;
-  const rowH = full ? 42 : 44;
-  const rowY = 779 - rowH;
-  const cellLine = { stroke: metal, strokeWidth: 4 };
-  const overArt = full ? { stroke: INK, strokeWidth: 3, paintOrder: "stroke", strokeLinejoin: "round" } : {};
-
+export function VCardFace({ element: el, score, full = false, holoFrame = false, platinum = false, copper = false, title, cover, body, tracks = [], verdict, number, year, children }) {
+  const finish = holoFrame ? " is-holo" : platinum ? " is-platinum" : full ? " is-gold" : copper ? " is-copper" : "";
+  // the whole summary always shows; longer ones get a little smaller type so the card doesn't grow much
+  const length = body?.length ?? 0;
+  const fit = length > 150 ? { "--sum-size": "3.3cqi" } : length > 95 ? { "--sum-size": "3.6cqi" } : {};
   return (
-    <>
-        <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-          <defs>
-            <linearGradient id={id("rainbow")} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="580" y2="821"><stop offset="0" stopColor="#ffc2d4" /><stop offset=".2" stopColor="#ffe3a3" /><stop offset=".4" stopColor="#c4f2d2" /><stop offset=".6" stopColor="#b3dcff" /><stop offset=".8" stopColor="#dcc4ff" /><stop offset="1" stopColor="#ffc2d4" /></linearGradient>
-            <linearGradient id={id("shade")} x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stopColor="#000" stopOpacity="0" /><stop offset=".85" stopColor="#000" stopOpacity=".55" /></linearGradient>
-            <pattern id={id("streak")} width="60" height="60" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><rect width="22" height="60" fill="#fff" opacity=".08" /></pattern>
-            <clipPath id={id("art")}><rect x="53" y={ART_Y} width="474" height={artEnd - ART_Y} rx="4" /></clipPath>
-            <clipPath id={id("inner")}><rect x="31" y="30" width="518" height={innerEnd - 30} /></clipPath>
-          </defs>
-
-          {full ? (
-            <g clipPath={url("inner")}>
-              <rect x="31" y="30" width="518" height={innerEnd - 30} fill={c1} />
-              {cover && <image href={cover} x="31" y="30" width="518" height={innerEnd - 30} preserveAspectRatio={fit} />}
-              <rect x="31" y="30" width="518" height={innerEnd - 30} fill={url("shade")} />
-            </g>
-          ) : (
-            <>
-              <rect x="31" y="30" width="518" height={innerEnd - 30} fill={plain ? SILVER : c1} />
-              {!plain && <rect x="31" y="30" width="518" height={innerEnd - 30} fill={url("streak")} />}
-              {body && <Sparkle x={70} y={655} s={1.1} fill="rgba(255,255,255,.35)" />}
-              {body && <Sparkle x={505} y={690} s={0.8} fill="rgba(255,255,255,.3)" />}
-              {body && <Sparkle x={470} y={640} s={0.6} fill="rgba(255,255,255,.25)" />}
-              <rect x="49" y="74" width="482" height={artEnd + 4 - 74} rx="6" fill={SILVER} />
-              <rect x="53" y={ART_Y} width="474" height={artEnd - ART_Y} fill={plain ? SILVER : c2} clipPath={url("art")} />
-              {cover && <image href={cover} x="53" y={ART_Y} width="474" height={artEnd - ART_Y} preserveAspectRatio={fit} clipPath={url("art")} />}
-            </>
-          )}
-
-          <path fillRule="evenodd" fill={metal} d={`M28 14H552L566 28V793L552 807H28L14 793V28Z M31 30V${innerEnd}H549V30Z`} />
-          <path fill={metal} d="M186 15 L199 4 H381 L394 15Z" />
-          <rect x="221" y="7" width="54" height="5" rx="2.5" style={{ fill: "var(--deck-mid)" }} />
-          <rect x="305" y="7" width="54" height="5" rx="2.5" style={{ fill: "var(--deck-mid)" }} />
-          <path fill={metal} d={full ? "M290 23H552V102H549A18 18 0 0 0 531 84H332L316 68H290Z" : "M290 23H552V102H549A18 18 0 0 0 531 84H332L322 76H262V68H290Z"} />
-          {!full && !plain && (
-            <>
-              <path d="M88 30H284V69H95Q88 69 88 62Z" fill={c1} />
-              <path fill={SILVER} d="M114 59H272L280 76H106Z" />
-              <rect x="136" y="65" width="60" height="5" rx="2.5" style={{ fill: "var(--deck-mid)" }} />
-            </>
-          )}
-
-          {diamond ? (
-            <>
-              <rect x="262" y="20" width="56" height="56" rx="5" transform="rotate(45 290 48)" fill={metal} />
-              <rect x="267" y="25" width="46" height="46" rx="4" transform="rotate(45 290 48)" fill={INK} />
-            </>
-          ) : (
-            <>
-              <circle cx="290" cy="48" r="26" fill={metal} />
-              <circle cx="290" cy="48" r="22.5" fill={INK} />
-            </>
-          )}
-          <text x="290" y="48" textAnchor="middle" dominantBaseline="central" fontFamily="Zen Maru Gothic" fontWeight="800" fontSize={scoreText.length > 1 ? 27 : 31} fill="#fff">{scoreText}</text>
-
-          <Coin cx={79} cy={74} r={40} c={el.c} rim={metal}>
-            <svg x="63" y="58" width="32" height="32" viewBox={el.viewBox}><el.Glyph D={c2} L="#fff" /></svg>
-          </Coin>
-
-          {!full && (
-            <>
-              <path fill={SILVER} d="M64 590H516L506 620H74Z" transform={`translate(0 ${statsDrop})`} />
-              <text x="290" y={606 + statsDrop} textAnchor="middle" dominantBaseline="central" fontFamily="Zen Maru Gothic" fontWeight="700" fontSize={Math.min(22, (22 * 46) / Math.max(stats.length, 1))} fill={TEXT}>{stats}</text>
-            </>
-          )}
-          {body && <g transform={`translate(518 ${full ? 668 : 640})`}>
-            <Sparkle x={0} y={0} s={1.1} fill={pillText} />
-            <Sparkle x={9} y={9} s={0.45} fill={pillText} />
-          </g>}
-
-          <rect x="31" y={rowY} width="172" height={rowH} fill={metal} {...cellLine} />
-          <text x="117" y={rowY + rowH / 2} textAnchor="middle" dominantBaseline="central" fontFamily="Zen Maru Gothic Display" fontSize="26" fill={TEXT}>PATEPIC</text>
-          {full && <path fill={INK} opacity=".55" d={`${roundedRect(205, rowY + 2, 169, rowH - 4, 6)} ${roundedRect(378, rowY + 2, 169, rowH - 4, 6)}`} />}
-          <path fillRule="evenodd" fill={metal} d={`M201 ${rowY - 2}H551V${rowY + rowH + 2}H201Z ${roundedRect(205, rowY + 2, 169, rowH - 4, 6)} ${roundedRect(378, rowY + 2, 169, rowH - 4, 6)}`} />
-          <rect x="370" y={rowY + rowH / 2 - 6} width="12" height="12" transform={`rotate(45 376 ${rowY + rowH / 2})`} fill={metal} />
-          <path d={`M366 ${rowY}H386L376 ${rowY + 10}Z M366 ${rowY + rowH}H386L376 ${rowY + rowH - 10}Z`} fill={metal} />
-          <text x="289.5" y={rowY + rowH / 2} textAnchor="middle" dominantBaseline="central" fontFamily="Zen Maru Gothic" fontWeight="800" fontSize="20" fill={pillText} {...overArt}>{pills[0]}</text>
-          <text x="462.5" y={rowY + rowH / 2} textAnchor="middle" dominantBaseline="central" fontFamily="Zen Maru Gothic" fontWeight="800" fontSize="20" fill={pillText} {...overArt}>{pills[1]}</text>
-
-          {year && <text x="37" y="791" dominantBaseline="central" fontFamily="Zen Maru Gothic" fontWeight="700" fontSize="15" fill={full ? "#fff" : el.ink} {...overArt}>{number ? `No. ${String(number).padStart(3, "0")} · ` : ""}©{year}, Patepic</text>}
-          <text x={543 - markWidth - 5} y="791" textAnchor="end" dominantBaseline="central" fontFamily="Zen Maru Gothic" fontWeight="800" fontSize="15" fill={full ? "#fff" : el.ink} {...overArt}>{plate}</text>
-          <g fill={rarity?.gold ? "#ffd34d" : full ? "#fff" : el.ink} stroke={rarity?.gold || full ? INK : "none"} strokeWidth="1.2" strokeLinejoin="round">
-            {Array.from({ length: markCount }, (_, i) => {
-              const cx = 543 - 6.5 - i * 13;
-              if (markShape === "circle") return <circle key={i} cx={cx} cy="791" r="4" />;
-              if (markShape === "diamond") return <rect key={i} x={cx - 3.5} y="787.5" width="7" height="7" transform={`rotate(45 ${cx} 791)`} />;
-              return <path key={i} transform={`translate(${cx} 791.6)`} d="M0-6.3 1.85-2.15 6.3-1.95 2.95 1 4 5.5 0 3.1-4 5.5-2.95 1-6.3-1.95-1.85-2.15Z" />;
-            })}
-          </g>
-        </svg>
-
-        <span ref={titleRef} className="vcard-title" style={box(338, 18, 198, 62)}><span>{title}</span></span>
-        {full ? (
-          <span className="vcard-fa-text" style={box(58, 560, 440, 138)}>
-            {stats && <small>{stats}</small>}
-            {body && <span className="vcard-sum">{body}</span>}
-          </span>
-        ) : (
-          <span className="vcard-box" style={box(52, 624, 450, 78)}>
-            {body && <span className="vcard-sum">{body}</span>}
-          </span>
+    <span className={`sleeve${finish}`} style={{ "--el": el.c[0], ...fit }}>
+      <span className="sleeve-top">
+        <span className="sleeve-disc"><span className="sleeve-label"><ElementBadge element={el} /></span></span>
+        {cover ? <img className="sleeve-cover" src={cover} alt="" /> : <span className="sleeve-cover is-empty">{children}</span>}
+        {(number || year) && <span className="sleeve-no">{[number && `No. ${String(number).padStart(3, "0")}`, year].filter(Boolean).join(" · ")}</span>}
+      </span>
+      <span className="sleeve-head">
+        {/* long names step down a size so the whole title always fits */}
+        <span className="sleeve-title" style={{ "--title-size": title.length > 32 ? "5cqi" : title.length > 20 ? "5.8cqi" : "6.8cqi" }}>{title}</span>
+        <b className="sleeve-score">{score}</b>
+      </span>
+      {body && <span className="sleeve-sum">{body}</span>}
+      <ol className="sleeve-tracks">
+        {tracks.map(([label, value], i) => (
+          <li key={label}><span>{String(i + 1).padStart(2, "0")}</span>{label}<em>{value}</em></li>
+        ))}
+        {verdict && (
+          <li className="is-verdict"><span>{String(tracks.length + 1).padStart(2, "0")}</span>Verdict<em>{verdict[0]}<i aria-hidden="true" />{verdict[1]}</em></li>
         )}
-        {footer && <span className="vcard-footer" style={box(48, 698, 260, 26)}>{footer}</span>}
-    </>
+      </ol>
+    </span>
   );
 }
 
@@ -232,54 +58,19 @@ const isNewReview = (review) => {
 };
 
 
-/**
- * Tilts a card toward the mouse like it's being held, and tells the foil where the light is.
- * Only for a real mouse, and never when someone has asked for less motion.
- */
-function useCardTilt() {
-  const frame = useRef(0);
-  const onPointerMove = useCallback((e) => {
-    if (e.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const el = e.currentTarget;
-    const r = el.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width;
-    const y = (e.clientY - r.top) / r.height;
-    cancelAnimationFrame(frame.current);
-    frame.current = requestAnimationFrame(() => {
-      el.style.setProperty("--mx", `${x * 100}%`);
-      el.style.setProperty("--my", `${y * 100}%`);
-      el.style.setProperty("--rx", `${(0.5 - y) * 14}deg`);
-      el.style.setProperty("--ry", `${(x - 0.5) * 16}deg`);
-      el.style.setProperty("--light", Math.min(1, Math.hypot(x - 0.5, y - 0.5) * 2.2).toFixed(3));
-      el.classList.add("is-tilting");
-    });
-  }, []);
-  const onPointerLeave = useCallback((e) => {
-    cancelAnimationFrame(frame.current);
-    const el = e.currentTarget;
-    ["--mx", "--my", "--rx", "--ry", "--light"].forEach((v) => el.style.removeProperty(v));
-    el.classList.remove("is-tilting");
-  }, []);
-  return { onPointerMove, onPointerLeave };
-}
-
-export const CardBack = ({ name, sub, tap }) => (
-  <span className="cardback-frame">
-    <ElementBadge element={EMBLEM} className="cardback-badge" />
-    <span className="cardback-name logo-type">{name}</span>
-    <span className="cardback-sub">{sub}</span>
-    {tap && <span className="cardback-tap">{tap}</span>}
-  </span>
-);
-
+/** An empty sleeve while the reviews load, laid out like the real one so nothing moves when they arrive. */
 export const LoadingCard = () => (
   <div className="pc-wrap vcard is-loading" aria-hidden="true">
-    <span className="vcard-face"><CardBack name={creator.name} sub="Review card" /></span>
+    <span className="vcard-face">
+      <span className="sleeve is-skel">
+        <span className="sleeve-top"><span className="sleeve-disc" /><span className="sleeve-cover is-empty" /></span>
+        <span className="sleeve-head"><span className="skel-line is-name" /><span className="skel-line is-score" /></span>
+        <span className="sleeve-sum"><span className="skel-line" /><span className="skel-line is-short" /></span>
+        <span className="sleeve-tracks">{Array.from({ length: 5 }, (_, i) => <span key={i} className="skel-line" />)}</span>
+      </span>
+    </span>
   </div>
 );
-
-/** Rainbow foil that lights up on A tier and better cards while you hover them: the art window on regular cards, the whole card on full art. */
-const CardShine = ({ holo }) => (holo ? <span className="vcard-holo" aria-hidden="true" /> : null);
 
 // an SVG <image> has no loading="lazy", so a card only asks for its art once it comes near the screen
 function useNearScreen() {
@@ -295,7 +86,6 @@ function useNearScreen() {
 }
 
 export function ReviewCard({ review, size = "sm" }) {
-  const tilt = useCardTilt();
   const [cardRef, near] = useNearScreen();
   const navigate = useNavigate();
   const tier = getTier(review.rating, review);
@@ -306,30 +96,32 @@ export function ReviewCard({ review, size = "sm" }) {
   const pros = Array.isArray(review.pros) ? review.pros.length : 0;
   const cons = Array.isArray(review.cons) ? review.cons.filter((con) => con !== NO_FLAWS).length : 0;
 
-  // only the holo cards tilt and shine, so they stand out from the rest: A tier holo rares, the gold 9s and 10s and the rainbow favorite
-  const rare = full || tier === "★" || tier === "A";
   const fresh = isNewReview(review);
 
   return (
     <div ref={cardRef} className={`pc-wrap vcard${full ? " is-full" : ""}${size === "lg" ? " is-lg" : ""}`} data-tier={tier} style={{ "--el-ink": el.ink }}>
-      <Link to={`/reviews/${review.slug}`} className="vcard-face" aria-label={`${review.title}, ${review.rating} out of 10${fresh ? ", new" : ""}`} onClick={(e) => openFromCard(e, review, navigate)} onPointerEnter={() => preloadHero(review)} onPointerDown={() => preloadHero(review)} {...(rare ? tilt : {})}>
+      <Link to={`/reviews/${review.slug}`} className="vcard-face" aria-label={`${review.title}, ${review.rating} out of 10${fresh ? ", new" : ""}`} onClick={(e) => openFromCard(e, review, navigate)} onPointerEnter={() => preloadHero(review)} onPointerDown={() => preloadHero(review)}>
         <VCardFace
           element={el}
           score={review.rating}
-          diamond={full}
-          full={full}
+          full={full || tier === "S"}
+          holoFrame={tier === "★"}
+          platinum={tier === "S+"}
+          copper={tier === "A"}
           title={review.title}
           cover={near ? cardArt(review) : null}
-          stats={[review.platform, genres.join(", "), year, review.playTime].filter(Boolean).join(" · ")}
           body={review.summary}
-          pills={[`Pros: ${pros > 0 ? `+${pros}` : 0}`, `Cons: ${cons > 0 ? `−${cons}` : 0}`]}
-          holoFrame={tier === "★"}
+          tracks={[
+            ["Platform", review.platform],
+            // the first two genres: a longer list won't fit on the line, and the review page shows them all
+            ["Genre", genres.slice(0, 2).join(", ")],
+            ["Play time", review.playTime],
+            ["Pros / Cons", `${pros > 0 ? `+${pros}` : 0} / ${cons > 0 ? `−${cons}` : 0}`],
+          ].filter(([, value]) => value)}
+          verdict={[tier, getTierLabel(tier)]}
           year={year}
           number={review.number}
-          plate={tier === "★" ? "Favorite" : `${tier} · ${getTierLabel(tier)}`}
-          rarity={getRarity(review.rating, tier)}
         />
-        <CardShine holo={rare} />
       </Link>
       {fresh && <span className="new-sticker" aria-hidden="true">New</span>}
     </div>

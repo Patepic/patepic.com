@@ -1,22 +1,6 @@
 /* four weights; text set at 600 uses 700 and 800 uses 900 */
 @font-face {
   font-family: "Zen Maru Gothic";
-  src: url("/fonts/ZenMaruGothic-400.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "Zen Maru Gothic";
-  src: url("/fonts/ZenMaruGothic-400-ext.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: "Zen Maru Gothic";
   src: url("/fonts/ZenMaruGothic-500.woff2") format("woff2");
   font-weight: 500;
   font-style: normal;
@@ -144,22 +128,6 @@ strong, b { font-weight: 700; color: var(--tier-ink); }
 .pride-flags { display: inline-flex; align-items: center; gap: 0.4rem; }
 .pride-flags img { display: block; width: 32px; height: 32px; image-rendering: pixelated; }
 .phc-blossom { position: absolute; z-index: 4; stroke: var(--phc-paper); stroke-width: 9; filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--forest) 25%, transparent)); }
-@property --flip { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
-.creator-flipper {
-  --flip: 0deg;
-  display: grid;
-  position: relative;
-  transform-style: preserve-3d;
-  transform: rotateX(var(--rx)) rotateY(calc(var(--ry) + var(--flip)));
-  transition: transform 0.15s ease-out, --flip 0.7s cubic-bezier(0.3, 0.7, 0.2, 1);
-  border-radius: 16px;
-  cursor: pointer;
-}
-.creator-flipper.is-flipped { --flip: 180deg; }
-.creator-flipper:focus-visible { outline: 2px solid var(--forest); outline-offset: 4px; }
-.creator-side { grid-area: 1 / 1; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
-.creator-back { position: absolute; inset: 0; transform: rotateY(180deg); }
-.creator-card { height: auto; }
 *:focus-visible { outline: 2px solid var(--forest); outline-offset: 2px; }
 
 /* with motion turned off, animations jump to their end and loops play once instead of flickering on forever */

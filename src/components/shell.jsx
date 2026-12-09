@@ -3,8 +3,7 @@ import { Link, NavLink } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { creator } from "../data/creator";
 import { useNowPlaying } from "../hooks/useNowPlaying";
-import { Blossom } from "./ui/decor";
-import { SocialTiles } from "./paper";
+import { SocialTiles, EdgeBlossoms } from "./paper";
 import { EMBLEM, Coin } from "../lib/elements";
 import { scrollMotion } from "../lib/utils";
 
@@ -20,19 +19,6 @@ const NAV = [
 ];
 const TABS = ["/reviews", "/tier-list", "/awards", "/year-in-gaming", "/about"];
 
-// blossoms resting on the banner's wavy edge and on the footer's: [left, how far down the
-// banner's wave, size, colour]; the wave repeats every quarter of the width, so the spots line up with its dips and
-// crests at any width, and the footer's wave is the same one flipped
-const EDGE_BLOSSOMS = [["6.4%", 27, 30, "#f3a8d3"], ["18.5%", 16, 20, "#91dcc2"], ["81.4%", 27, 30, "#91dcc2"], ["93.5%", 16, 20, "#f3a8d3"]];
-
-export const EdgeBlossoms = ({ flipped = false }) => (
-  <div className="edge-blossoms" aria-hidden="true">
-    {EDGE_BLOSSOMS.map(([left, down, size, color]) => (
-      <Blossom key={left} detailed stroke="var(--ink)" strokeWidth={10} style={{ left, top: flipped ? 1 - down : down, width: size, color }} />
-    ))}
-  </div>
-);
-
 const navClass = (base) => ({ isActive }) => `${base}${isActive ? " is-on" : ""}`;
 
 export const Banner = () => {
@@ -43,7 +29,7 @@ export const Banner = () => {
   return (
     <header className="banner">
       <div className="bar">
-        <Link to="/" className="logo logo-type flipin d1" data-text={creator.name.toUpperCase()} aria-label={`${creator.name} home`}>
+        <Link to="/" className="logo logo-type flipin d1" aria-label={`${creator.name} home`}>
           {creator.name.toUpperCase()}
           <small>Reviewer · Streamer · VTuber</small>
         </Link>

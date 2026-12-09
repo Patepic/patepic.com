@@ -5,7 +5,7 @@ import { adminSearchIgdb, adminFetchIgdbGame, errorMessage } from "./api";
 import { igdbImage } from "@/lib/igdb";
 
 /**
- * Finds the game on IGDB and picks its two images: the box art for the cards and a wide artwork or screenshot for
+ * Finds the game on IGDB and picks its two images: the box art for the album sleeves and a wide artwork or screenshot for
  * the review page. Saves IGDB ids only; the site builds the image URLs at the size each place needs.
  */
 export function IgdbPicker({ title, igdbId, cardImage, heroImage, gallery, minutes, onChange }) {
@@ -88,7 +88,7 @@ export function IgdbPicker({ title, igdbId, cardImage, heroImage, gallery, minut
       <div className="igdb-picked">
         <figure>
           <span className="igdb-card">{card ? <img src={card} alt="" /> : <ImageIcon className="w-6 h-6" aria-hidden="true" />}</span>
-          <figcaption>Card</figcaption>
+          <figcaption>Album sleeve</figcaption>
         </figure>
         <figure>
           <span className="cover-pick">{hero ? <img src={hero} alt="" /> : <ImageIcon className="w-6 h-6" aria-hidden="true" />}</span>

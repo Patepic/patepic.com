@@ -1,6 +1,6 @@
 /*
  * Loading stand-ins built from the real layouts' own classes, so the page keeps its shape while it loads: soft lines
- * where text will be, plain dark forest green where art will be, and face-down cards where cards will be. They wait
+ * where text will be, plain dark forest green where art will be, and empty album sleeves where albums will be. They wait
  * a moment before showing (skel-wait), so a quick load goes straight to the content without a flash.
  */
 
@@ -42,7 +42,7 @@ export const PlayingSkeleton = () => (
 export const ReviewSkeleton = () => (
   <div className="review skel-wait" aria-label="Loading the review">
     <div className="review-column" style={UNKNOWN_TIER}>
-      <div className="review-hero-frame skel-deck" />
+      <div className="review-hero-mount"><div className="review-hero-frame skel-deck" /></div>
       <div className="skel-prose">
         <Lines widths={["98%", "95%", "97%", "60%"]} />
         <Lines widths={["96%", "98%", "92%", "94%", "45%"]} />
@@ -62,4 +62,23 @@ export const AwardSkeleton = () => (
 );
 
 // stands in for the numbers while the reviews load; the opening above already shows the year
-export const YearSkeleton = () => <div className="skel-wait numbers-skel" aria-label="Loading the year" />;
+/** The Year in Numbers while it loads: four stat tiles, then the tier and month panels. */
+export const YearSkeleton = () => (
+  <section className="section yig-block skel-wait" aria-label="Loading the year">
+    <div className="numbers">
+      <dl className="numbers-big numbers-skel-big">
+        {Array.from({ length: 4 }, (_, i) => <div key={i}><Line w="40%" title /><Line w="70%" /></div>)}
+      </dl>
+      <div className="numbers-panel"><Lines widths={["30%", "92%", "84%", "96%", "70%", "88%"]} /></div>
+      <div className="numbers-panel"><Lines widths={["30%", "92%", "84%", "96%", "70%", "88%"]} /></div>
+    </div>
+  </section>
+);
+
+/** The opening's Game of the Year details while they load. */
+export const WrappedSkeleton = () => (
+  <div className="wrapped-goty">
+    <Lines widths={["40%", "70%"]} />
+    <span className="skel-lines skel-badges"><Line w="85%" /><Line w="60%" /></span>
+  </div>
+);

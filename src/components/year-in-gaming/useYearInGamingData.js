@@ -88,10 +88,11 @@ export function useYearInGamingData(reviews, year = defaultYearInGamingYear()) {
       (r) => parseFloat(r.rating) === lowestScore
     ) || null;
 
-    // Runners-up: every other 10/10 when Game of the Year is a 10 and there are others; otherwise the next three by rank.
-    const others = ranked.filter((r) => r !== goty);
+    // Runners-up: every other 10/10; when there are fewer than five, the next highest scored games fill it up to five
+    // (ties in tier list order). A year with one game has none, and the page leaves the line out.
+    const others = ranked.filter((r) => r !== goty).sort((a, b) => (parseFloat(b.rating) || 0) - (parseFloat(a.rating) || 0));
     const otherTens = others.filter((r) => parseFloat(r.rating) === 10);
-    const runnersUp = parseFloat(goty.rating) === 10 && otherTens.length ? otherTens : others.slice(0, 3);
+    const runnersUp = otherTens.length >= 5 ? otherTens : others.slice(0, 5);
 
     const platformCounts = {};
     yearReviews.forEach((r) => {

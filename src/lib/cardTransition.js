@@ -18,7 +18,13 @@ const nameOnly = (el) => {
   el?.classList.add("vt-art");
   el?.closest(".vcard")?.classList.add("is-moving");
 };
-const landed = () => document.querySelectorAll(".vcard.is-moving").forEach((card) => card.classList.remove("is-moving"));
+const landed = () => {
+  document.querySelectorAll(".vcard.is-moving").forEach((card) => card.classList.remove("is-moving"));
+  document.documentElement.classList.remove("is-growing");
+};
+
+// while the card grows, its shadow travels with it; the header's own shadow waits until it has landed
+const growing = () => document.documentElement.classList.add("is-growing");
 
 const later = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -52,12 +58,10 @@ export function openFromCard(e, review, navigate) {
   preloadHero(review);
   // remembered on this page's history entry, so the back button can return to the same spot
   window.history.replaceState({ ...window.history.state, cardScroll: window.scrollY }, "");
-  // level the card first, so the tile doesn't start at the angle the mouse tilted it to
   face.style.transition = "none";
-  ["--rx", "--ry"].forEach((v) => face.style.removeProperty(v));
-  face.classList.remove("is-tilting");
   nameOnly(face);
   setTile(tileColor(review));
+  growing();
   document.startViewTransition(async () => {
     flushSync(() => navigate(`/reviews/${review.slug}`, { state: { review, from: window.location.pathname } }));
     await reviewShown(review.slug);
@@ -111,6 +115,7 @@ export function animateBackToCards() {
       setTile(tileColor(ahead));
       nameOnly(card);
     }
+    growing();
     document.startViewTransition(async () => {
       replaying = true;
       window.dispatchEvent(new PopStateEvent("popstate", { state: e.state }));
