@@ -78,6 +78,8 @@
   --shadow-sm: 0 3px 0 var(--ink);
   --shadow-hard: 0 4px 0 var(--ink);
   --shadow-soft: 5px 5px 0 var(--ink);
+  /* the shadow on the dark green blocks, a few shades deeper than them so it still shows */
+  --ink-deep: #0b1613;
   --shadow-table: 0 6px 0 color-mix(in srgb, var(--forest) 33%, transparent);
   --fs-2xs: 0.7rem;
   --fs-xs: 0.8rem;
@@ -149,6 +151,13 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
   background: var(--fishnet), var(--felt) 0 0 / 220px fixed, var(--band-bg);
 }
 
+/* hard shadows on the dark green blocks: the usual dark green would vanish into them, so they go a few shades deeper */
+:is(.banner, .pagehead, .footer, .showcase-slide, .review-hero-frame) {
+  --shadow-sm: 0 3px 0 var(--ink-deep);
+  --shadow-hard: 0 4px 0 var(--ink-deep);
+  --shadow-soft: 5px 5px 0 var(--ink-deep);
+}
+
 /* the wave hanging off the bottom of a dark band; off the top of the footer, with an upside-down mask rather than a
    transform, because a transform breaks the fixed fishnet and the lines stop meeting at the seam */
 :is(.banner, .pagehead)::after, .footer::before { content: ""; position: absolute; left: 0; right: 0; bottom: -33px; height: 34px; background: var(--fishnet), var(--felt) 0 0 / 220px fixed, var(--band-bg); -webkit-mask: var(--wave-curve) 0 0 / 100% 100% no-repeat; mask: var(--wave-curve) 0 0 / 100% 100% no-repeat; pointer-events: none; }
@@ -171,18 +180,20 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
 
 /* plain links on the dark band; the open page's link turns pink with a pink bar under it */
 .bar { align-items: center; }
-.topnav { position: relative; display: flex; gap: 4px; margin-left: auto; }
-.topnav-link { position: relative; padding: 7px 12px; border: 0; background: none; color: var(--warm-white); font-family: inherit; font-weight: 900; font-size: var(--fs-xs); letter-spacing: var(--ls-display); text-transform: uppercase; white-space: nowrap; cursor: pointer; transition: color 0.15s ease-out; }
-@media (hover: hover) { .topnav-link:hover { color: var(--pink); } }
-.topnav-link:focus-visible { color: var(--mint); outline-color: var(--mint); }
-.topnav-link.is-on { color: var(--pink); box-shadow: inset 0 -3px 0 var(--pink); }
+/* the same buttons as the phone menu: the current page filled pink like there, the rest go mint on hover so the two never look alike */
+.topnav { position: relative; display: flex; gap: 10px; margin-left: auto; }
+.topnav-link { position: relative; padding: 6px 12px 7px; border: 3px solid var(--ink); border-radius: var(--r-md); background: var(--page); color: var(--text); box-shadow: var(--shadow-hard); font-family: var(--font-sans); font-weight: 900; font-size: var(--fs-xs); letter-spacing: var(--ls-display); text-transform: uppercase; white-space: nowrap; cursor: pointer; transition: transform 0.08s ease-out, box-shadow 0.08s ease-out, background-color 0.15s; }
+@media (hover: hover) { .topnav-link:not(.is-on):hover { background: var(--mint); } }
+.topnav-link:active { transform: translateY(3px); box-shadow: 0 0 0 transparent; }
+.topnav-link:focus-visible { outline-color: var(--mint); }
+.topnav-link.is-on { background: var(--accent); }
 .topnav-live { flex: none; }
 .btn.topnav-live { background: var(--accent); }
 .topnav-live.is-live { display: inline-flex; align-items: center; gap: 8px; background: var(--pink); color: var(--text); }
 .menu-toggle { display: none; }
 .menu { display: none; }
 /* on smaller laptops the page links shrink a step; below that they move into the phone menu rather than wrap */
-@media (max-width: 1279px) { .bar { gap: 16px; } .topnav-link { padding-inline: 11px; } }
+@media (max-width: 1279px) { .bar { gap: 16px; } .topnav { gap: 8px; } .topnav-link { padding-inline: 10px; } }
 @media (max-width: 1099px) {
   .topnav, .bar .topnav-live { display: none; }
   .bar { justify-content: space-between; }
@@ -234,9 +245,10 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
 /* socials in the footer read like a flyer: [ icon  handle ] in mono, no boxes */
 /* socials in the footer: square outlined links, the handle in condensed caps */
 .footer .soc-tile { gap: 10px; padding: 8px 14px; border: 2px solid color-mix(in srgb, var(--warm-white) 35%, transparent); border-radius: var(--r-sm); background: none; box-shadow: none; color: var(--warm-white); font-family: var(--font-heading); font-weight: 800; font-size: var(--fs-lg); letter-spacing: 0.03em; text-transform: uppercase; transition: border-color 0.15s, color 0.15s; }
+.footer .soc-tile :is(svg, small) { transition: color 0.15s; }
 .footer .soc-tile svg { width: 20px; height: 20px; color: var(--mint); }
 .footer .soc-tile small { font-family: var(--font-sans); font-size: var(--fs-2xs); letter-spacing: var(--ls-label); color: var(--mint); }
-@media (hover: hover) { .footer .soc-tile:hover { border-color: var(--pink); color: var(--pink); } }
+@media (hover: hover) { .footer .soc-tile:hover, .footer .soc-tile:hover :is(svg, small) { border-color: var(--pink); color: var(--pink); } }
 .copy { margin-top: 10px; font-weight: 800; font-size: var(--fs-xs); color: var(--sage-soft); }
 @media (max-width: 767px) {
   .fgrid { grid-template-columns: 1fr; gap: 28px; }
@@ -351,7 +363,8 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
 :is(.btn, .soc, .soc-tile, .pg, .yarrow, .month-chip, .shelf-arrow, .showcase-arrow) { transition: transform 0.08s ease-out, box-shadow 0.08s ease-out, background-color 0.15s, color 0.15s; }
 @media (hover: hover) {
   .btn:hover { background: #ec6fa9; }
-  :is(.btn.is-alt, .soc, .soc-tile, .pg:not(.is-on), .yarrow, .month-chip:not([aria-pressed="true"]), .shelf-arrow, .showcase-arrow):hover:not(:disabled) { background: var(--pink); }
+  /* not the footer's tiles: they hover as a pink outline and pink text on the dark band */
+  :is(.btn.is-alt, .soc, .soc-tile:not(.footer *), .pg:not(.is-on), .yarrow, .month-chip:not([aria-pressed="true"]), .shelf-arrow, .showcase-arrow):hover:not(:disabled) { background: var(--pink); }
 }
 .btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 transparent; }
 :is(.soc, .soc-tile):active { transform: translateY(4px); box-shadow: 0 0 0 transparent; }
@@ -508,8 +521,10 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
 .count-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 26px 0 34px; font-weight: 800; }
 
 /* cards in a row stretch to the tallest one, so every row lines up */
+/* the albums: 3 a row on wide screens, 2 on smaller ones, 1 on phones */
 .card-grid { display: grid; gap: 30px 24px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-@media (max-width: 639px) { .card-grid { grid-template-columns: minmax(0, 300px); justify-content: center; } }
+@media (max-width: 1099px) { .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 639px) { .card-grid { grid-template-columns: minmax(0, 1fr); } }
 
 .pager-label { flex-basis: 100%; text-align: center; font-weight: 800; font-size: var(--fs-sm); color: var(--text-muted); }
 .pager { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 34px; }
@@ -634,19 +649,37 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
 .ysub { margin-top: 8px; text-align: center; font-weight: 800; font-size: var(--fs-xs); color: color-mix(in srgb, var(--text) 69%, transparent); }
 
 /* ---------- Awards ---------- */
-.award-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 26px; align-items: start; }
-.award { position: relative; padding: 14px; border: 3px solid var(--ink); border-radius: var(--r-md); background: var(--paper); box-shadow: var(--shadow-soft); }
-.award-head { display: flex; gap: 14px; align-items: center; padding-bottom: 12px; border-bottom: 3px dashed color-mix(in srgb, var(--ink) 20%, transparent); }
-.award-cover { flex: none; width: 64px; height: 64px; overflow: hidden; border: 3px solid var(--ink); border-radius: var(--r-md); background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--tier) 55%, #fff) 0 10px, #fff 10px 20px); box-shadow: 0 3px 0 var(--tier); }
+/* one box per award, in the admin's order: the award, the game that won it, then why */
+.award-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin-top: 26px; }
+.award { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 3px solid var(--ink); border-radius: var(--r-md); background: var(--paper); box-shadow: var(--shadow-soft); }
+.award-name { display: flex; gap: 12px; align-items: center; }
+.award-name h3 { margin: 0; font-size: var(--fs-lg); font-weight: 900; line-height: 1.2; }
+.award-head { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-block: 3px dashed color-mix(in srgb, var(--ink) 20%, transparent); }
+.award-head:last-child { padding-bottom: 0; border-bottom: 0; }
+.award-cover { flex: none; width: 52px; height: 52px; overflow: hidden; border: 3px solid var(--ink); border-radius: var(--r-md); background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--tier) 55%, #fff) 0 10px, #fff 10px 20px); box-shadow: 0 3px 0 var(--tier); }
 .award-cover img { width: 100%; height: 100%; object-fit: cover; }
 .award-date { display: block; font-size: var(--fs-xs); font-weight: 800; color: color-mix(in srgb, var(--text) 69%, transparent); }
-.award-title { display: block; margin-top: 2px; font-size: var(--fs-xl); font-weight: 900; line-height: 1.2; }
+.award-title { display: block; margin-top: 2px; font-size: var(--fs-md); font-weight: 900; line-height: 1.25; }
 .award-head:hover .award-title { color: var(--link-hover); }
-.badges { display: grid; gap: 12px; margin: 12px 0 0; padding: 0; list-style: none; }
-.badge-row { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; }
-.badge-row h3 { margin: 0; font-size: var(--fs-md); font-weight: 900; }
-.badge-row p { font-size: var(--fs-sm); font-weight: 600; line-height: 1.5; color: color-mix(in srgb, var(--text) 85%, transparent); }
-.badge-row .md { margin-top: 2px; }
+.award-why { font-size: var(--fs-sm); font-weight: 600; line-height: 1.5; color: color-mix(in srgb, var(--text) 85%, transparent); }
+.award-why :is(h1, h2, h3, h4, h5, h6) { margin: 0.9em 0 0.2em; font-size: 1em; font-weight: 900; color: var(--text); }
+.award-why li + li { margin-top: 0.3em; }
+/* pinned to the bottom of its box, so every box in a row has it in the same place */
+.award-more { align-self: flex-start; margin-top: auto; }
+.award-hero { display: grid; grid-template-columns: minmax(0, 280px) minmax(0, 1fr); gap: 28px; align-items: start; margin-top: 26px; padding: 22px; }
+.award-hero-text { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.award-hero .award-name h2 { margin: 0; font-family: var(--font-heading); font-size: 2rem; line-height: 1; text-transform: uppercase; }
+.award-hero-title { margin-top: 6px; font-size: var(--fs-xl); font-weight: 900; line-height: 1.2; }
+.award-hero-title:hover { color: var(--link-hover); }
+.award-hero .award-why { margin-top: 6px; font-size: 1rem; }
+.dialog.award-dialog { width: min(100% - 32px, 920px); max-height: min(85vh, 760px); overflow: hidden; }
+/* only the write-up scrolls, so the award and the Close button stay in view */
+.award-dialog > * { flex: none; }
+.award-dialog[open] { display: flex; flex-direction: column; gap: 10px; }
+.award-dialog .award-name h2 { margin: 0; font-family: var(--font-heading); font-size: 1.75rem; line-height: 1; text-transform: uppercase; }
+.award-dialog .award-why { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 6px; font-size: 1rem; }
+.award-dialog .md p { margin: 0.5em 0; }
+.award-dialog .dialog-actions { margin-top: 8px; }
 
 .badge {
   display: grid;
@@ -666,7 +699,9 @@ body::-webkit-scrollbar-thumb { border-color: var(--stage); }
 .badge.is-mini { display: inline-grid; width: 26px; height: 26px; margin-right: 10px; border-width: 2px; box-shadow: 0 2px 0 var(--ink), inset 0 -3px 0 #00000022; vertical-align: middle; }
 .badge.is-mini svg { width: 14px; height: 14px; }
 .select .badge.is-mini { display: none; }
-@media (max-width: 767px) { .award-grid { grid-template-columns: 1fr; } }
+@media (max-width: 999px) { .award-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 639px) { .award-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 767px) { .award-hero { grid-template-columns: minmax(0, 1fr); } .award-hero-album { width: 100%; max-width: 280px; margin-inline: auto; } }
 
 /* ---------- Year in Gaming ---------- */
 .yig-block { margin-top: 44px; }
@@ -1049,7 +1084,10 @@ textarea.in { resize: vertical; min-height: 120px; }
 .goal-edit-stretch { display: grid; gap: 8px; margin-top: 4px; padding-top: 12px; border-top: 2px dashed color-mix(in srgb, var(--ink) 15%, transparent); }
 
 .dialog { width: min(100% - 32px, 512px); padding: 24px; border: 3px solid var(--ink); border-radius: var(--r-lg); background: var(--paper); color: var(--text); box-shadow: var(--shadow-soft); }
-.dialog::backdrop { background: color-mix(in srgb, var(--page) 70%, transparent); backdrop-filter: blur(2px); }
+/* no blur behind it: redrawing a blurred copy of the page made scrolling inside the dialog lag */
+.dialog::backdrop { background: color-mix(in srgb, var(--page) 82%, transparent); }
+/* the page stays put while a dialog is open, and a scroll that reaches the end of the dialog's text stops there */
+html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .dialog p { margin: 8px 0 20px; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .dialog-title { font-size: var(--fs-xl); font-weight: 400; color: var(--title); }
@@ -1060,13 +1098,6 @@ textarea.in { resize: vertical; min-height: 120px; }
 .md-split > label textarea { height: 100%; min-height: 420px; resize: vertical; }
 .md-split > div > .alabel { margin-top: 0; }
 .read-meta { font-weight: 700; letter-spacing: 0; text-transform: none; color: color-mix(in srgb, var(--text) 63%, transparent); }
-
-@media (max-width: 639px) { .card-grid { grid-template-columns: 1fr; } }
-
-@media (max-width: 899px) { .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 639px) { .card-grid { grid-template-columns: 1fr; } }
-@media (max-width: 1099px) and (min-width: 640px) { .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 639px) { .card-grid { grid-template-columns: 1fr; } }
 
 @media (max-width: 1099px) and (min-width: 640px) { .related .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 639px) { .related .card-grid { grid-template-columns: 1fr; } }

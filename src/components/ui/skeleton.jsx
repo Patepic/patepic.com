@@ -53,11 +53,12 @@ export const ReviewSkeleton = () => (
 
 export const AwardSkeleton = () => (
   <article className="award skel-wait" aria-hidden="true">
+    <Lines widths={["60%"]} />
     <div className="award-head">
       <span className="award-cover skel-deck" />
       <Lines widths={["30%", "70%"]} />
     </div>
-    <span className="skel-badges"><Lines widths={["80%", "64%"]} /></span>
+    <Lines widths={["90%", "64%"]} />
   </article>
 );
 

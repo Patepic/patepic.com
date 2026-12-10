@@ -9,7 +9,7 @@ import { getElement, ElementBadge } from "../lib/elements";
 import { ReviewCard } from "../components/ReviewCard";
 import { heroArt, igdbImage } from "../lib/igdb";
 import { awardBadge } from "../lib/awards";
-import { byReviewDate, withCollectorNumbers } from "../lib/year";
+import { awardsOut, byReviewDate, withCollectorNumbers } from "../lib/year";
 import { CONTENT_TYPES } from "../lib/contentType";
 import { ACQUIRED, DISCLOSURES } from "../lib/acquired";
 import { FitArt, SectionHeading } from "../components/paper";
@@ -130,7 +130,7 @@ export default function ReviewDetail() {
   const tierColor = getTierColor(tier);
   const element = getElement(tier);
   const genres = toList(review.genre);
-  const awards = toList(review.awards).map((a) => (typeof a === "string" ? { name: a } : a)).filter((a) => a?.name);
+  const awards = awardsOut(review.date) ? toList(review.awards).map((a) => (typeof a === "string" ? { name: a } : a)).filter((a) => a?.name) : [];
   const cons = toList(review.cons);
   const cover = heroArt(review, "1080p");
 

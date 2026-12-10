@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { byReviewDate, getYearFromDate, defaultYearInGamingYear } from "../../lib/year";
+import { awardsReleaseDate, byReviewDate, getYearFromDate, defaultYearInGamingYear } from "../../lib/year";
 import { compareReviewsByRank } from "../../lib/tier";
 import { normalizeAwards } from "../../lib/awards";
 import { playHours } from "../../lib/playtime";
@@ -75,9 +75,13 @@ export function useYearInGamingData(reviews, year = defaultYearInGamingYear()) {
     const highestScore = Math.max(...scores);
     const lowestScore = Math.min(...scores);
 
-    // Game of the Year: the review given that award, then the Featured review, then the tier list's #1.
+    // Game of the Year: until the awards are out, the highest scored game so far (ties in tier list order); after,
+    // the review given that award, then the Featured review, then the tier list's #1.
     const ranked = [...yearReviews].sort(compareReviewsByRank);
-    const goty = withAward(yearReviews, "game of the year") || yearReviews.find((r) => r.isFeatured) || ranked[0];
+    const bestScored = [...ranked].sort((a, b) => (parseFloat(b.rating) || 0) - (parseFloat(a.rating) || 0))[0];
+    const goty = new Date() < awardsReleaseDate(year)
+      ? bestScored
+      : withAward(yearReviews, "game of the year") || yearReviews.find((r) => r.isFeatured) || ranked[0];
 
     // Highest rated, among the games tied for the top score: Game of the Year, then the Favorite, then the newest.
     // Only this year's reviews are in the running, so a Favorite from another year never counts.

@@ -63,3 +63,13 @@ async def require_admin(
     if payload.get("type") != "access" or payload.get("role") and payload.get("role") != "admin":
         raise HTTPException(status_code=403, detail="Forbidden")
     return payload
+
+
+async def is_admin(credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme)) -> bool:
+    """Whether the request carries a valid admin token, for public routes that show the admin a little more."""
+    if credentials is None or not credentials.credentials:
+        return False
+    try:
+        return await require_admin(credentials) is not None
+    except HTTPException:
+        return False

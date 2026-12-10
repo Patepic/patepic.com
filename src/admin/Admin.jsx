@@ -478,10 +478,15 @@ function ReviewEditor({ review, allReviews, onClose, onSaved }) {
                       </SelectContent>
                     </Select>
                   </label>
-                  <label className="alabel">
-                    Why it won
-                    <textarea className="in" rows={2} value={award.explanation} onChange={(e) => update({ explanation: e.target.value })} />
-                  </label>
+                  <div>
+                    <label className="alabel">
+                      Why it won
+                      <textarea className="in" rows={2} value={award.explanation} onChange={(e) => update({ explanation: e.target.value })} />
+                    </label>
+                    {award.explanation.trim() && (
+                      <div className="md-preview is-small md award-why"><ReactMarkdown remarkPlugins={[remarkGfm]}>{award.explanation}</ReactMarkdown></div>
+                    )}
+                  </div>
                   <button type="button" className="icon-btn" onClick={() => removeListItem("awards", i)} aria-label="Remove award"><XIcon className="w-4 h-4" /></button>
                 </div>
               );

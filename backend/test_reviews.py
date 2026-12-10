@@ -4,6 +4,7 @@ import os
 os.environ.setdefault("MONGO_URL", "mongodb://localhost:1")
 os.environ.setdefault("DB_NAME", "test")
 
+from fastapi import Response
 from mongomock_motor import AsyncMongoMockClient
 
 import server
@@ -101,5 +102,24 @@ def test_each_award_goes_to_one_game_a_year(monkeypatch):
         # another year is fine, and so is the winner keeping its own award when edited
         await server.check_award_clashes("2027-01-01", goty)
         await server.check_award_clashes("2026-05-01", goty, exclude_slug="winner")
+
+    run(scenario())
+
+
+def test_awards_stay_hidden_until_they_go_out(monkeypatch):
+    monkeypatch.setattr(server, "db", AsyncMongoMockClient()["test"])
+    award = [{"name": "Game of the Year", "explanation": ""}]
+
+    async def scenario():
+        await server.db.reviews.insert_one({"slug": "out", "title": "Out", "date": "2025-05-01", "awards": award, "created_at": "1"})
+        await server.db.reviews.insert_one({"slug": "soon", "title": "Soon", "date": "2099-05-01", "awards": award, "created_at": "2"})
+
+        visitor = {r["slug"]: r["awards"] for r in await server.list_reviews(Response(), admin=False)}
+        assert visitor == {"out": award, "soon": []}
+        assert (await server.get_review("soon", Response(), admin=False))["awards"] == []
+
+        # the admin edits every review, so it always gets the awards; saving can't wipe them
+        admin = {r["slug"]: r["awards"] for r in await server.list_reviews(Response(), admin=True)}
+        assert admin == {"out": award, "soon": award}
 
     run(scenario())

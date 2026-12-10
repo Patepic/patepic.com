@@ -34,6 +34,12 @@ export const awardsReleaseDate = (year) => {
   return new Date(Date.UTC(year, 11, 1 + ((6 - firstDay + 7) % 7) + 7, RELEASE_HOUR_UTC));
 };
 
+/** Whether a review's year has had its awards handed out; until then its awards stay hidden, whatever the data says. */
+export const awardsOut = (date, now = new Date()) => {
+  const year = getYearFromDate(date);
+  return !year || now >= awardsReleaseDate(year);
+};
+
 /** Last year's page, until this year's awards come out, when this year's opens. Never before the first year. */
 export function defaultYearInGamingYear(today = new Date()) {
   const year = today.getUTCFullYear();

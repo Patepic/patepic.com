@@ -27,6 +27,7 @@ from auth import (
     verify_password,
     create_access_token,
     require_admin,
+    is_admin,
 )
 from twitch import get_playing_game
 from igdb import search_games, get_game_images
@@ -367,20 +368,29 @@ async def send_contact(request: Request, req: ContactRequest):
         raise HTTPException(status_code=500, detail="Failed to send email")
 
 
+def hide_unreleased_awards(doc: dict) -> dict:
+    """A review without its awards while its year's awards aren't out yet; the admin still gets them, to edit."""
+    year = extract_review_year(doc.get("date"))
+    if doc.get("awards") and year and datetime.now(timezone.utc) < awards_release(year):
+        return {**doc, "awards": []}
+    return doc
+
+
 @api_router.get("/reviews")
-async def list_reviews(response: Response):
+async def list_reviews(response: Response, admin: bool = Depends(is_admin)):
     # checked on every load, so a save in the admin shows straight away; visitors on patepic.com get the worker's saved copy
     response.headers["Cache-Control"] = "no-cache"
-    return await db.reviews.find({}, {"_id": 0}).sort("created_at", -1).to_list(length=None)
+    reviews = await db.reviews.find({}, {"_id": 0}).sort("created_at", -1).to_list(length=None)
+    return reviews if admin else [hide_unreleased_awards(r) for r in reviews]
 
 
 @api_router.get("/reviews/{slug}")
-async def get_review(slug: str, response: Response):
+async def get_review(slug: str, response: Response, admin: bool = Depends(is_admin)):
     doc = await find_review(slug)
     if not doc:
         raise HTTPException(status_code=404, detail="Review not found")
     response.headers["Cache-Control"] = "no-cache"
-    return doc
+    return doc if admin else hide_unreleased_awards(doc)
 
 
 HIGHLIGHT_KEYS = ("moments", "changed", "surprises", "disappointments", "nextYear")
@@ -595,13 +605,14 @@ async def me(admin=Depends(require_admin)):
     return {"id": admin.get("sub"), "email": admin.get("email"), "role": "admin"}
 
 
+# 503, not 502: Cloudflare in front of the API swaps a 502 for its own page without CORS headers, hiding the reason
 @api_router.get("/admin/igdb/search")
 async def admin_igdb_search(q: str = Query(..., min_length=1, max_length=100), admin=Depends(require_admin)):
     try:
         return await search_games(q)
     except Exception as e:
         logger.error(f"IGDB search failed: {e}")
-        raise HTTPException(status_code=502, detail=f"IGDB search failed: {e}")
+        raise HTTPException(status_code=503, detail=f"IGDB search failed: {e}")
 
 
 @api_router.get("/admin/igdb/games/{game_id}")
@@ -610,7 +621,7 @@ async def admin_igdb_game(game_id: int, admin=Depends(require_admin)):
         game = await get_game_images(game_id)
     except Exception as e:
         logger.error(f"IGDB lookup failed: {e}")
-        raise HTTPException(status_code=502, detail=f"IGDB lookup failed: {e}")
+        raise HTTPException(status_code=503, detail=f"IGDB lookup failed: {e}")
     if not game:
         raise HTTPException(status_code=404, detail="Game not found on IGDB")
     return game
